@@ -12,7 +12,7 @@ function App() {
     <BrowserRouter>
       <UsuarioProvider>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Denegado />} />
           <Route path="/denegado" element={<Denegado />} >
           </Route>
 
