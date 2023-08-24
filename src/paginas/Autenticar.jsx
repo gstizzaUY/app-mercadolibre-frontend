@@ -5,8 +5,8 @@ import { Buffer } from 'buffer';
 
 const Autenticar = () => {
 
-    const { token } = useParams();
-    const decodedToken = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
+    const { encodedToken } = useParams();
+    const decodedToken = Buffer.from(encodedToken.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
     // Guardar una cookie con el token jwt
     localStorage.setItem('token', decodedToken);
     // Redireccionar al usuario a la página principal
