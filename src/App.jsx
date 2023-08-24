@@ -11,11 +11,11 @@ function App() {
     <BrowserRouter>
       <UsuarioProvider>
         <Routes>
-          <Route path="/denegado" element={<Denegado />} >
-          </Route>
+          <Route path="/denegado" element={<Denegado />} ></Route>
+          <Route path="/" element={<Denegado />} ></Route>
 
           <Route path="/app/:token" element={<RutaProtegida />} >
-            <Route index element={< Home />} />
+            {/* <Route index element={< Home />} /> */}
             <Route path="/app/suscripcion-exitosa" element={<SuscripcionExitosa />} />
 
           </Route>
