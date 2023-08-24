@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext } from "react";
 import clienteAxios from "../config/axios";
-import { useParams } from "react-router-dom";
+import { io } from 'socket.io-client';
 
 const UsuarioContext = createContext();
 const UsuarioProvider = ({ children }) => {
@@ -10,14 +10,11 @@ const UsuarioProvider = ({ children }) => {
     const [preguntasRespondidas, setPreguntasRespondidas] = useState([]);
     const [numNot, setNumNot] = useState(0);
 
-    const { token } = useParams();
-    console.log(token);
+    const decodedToken = localStorage.getItem('token');
     useEffect(() => {
         const obtenerUsuario = async () => {
-            // Obtener el token y decodificarlo
-            // Decodificar el token según esta codificacion en el servidor: Buffer.from(token).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            const decodedToken = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('binary');
-            console.log(decodedToken);
+            // Obtener el usuario de localStorage
+            const decodedToken = localStorage.getItem('token');
             // Si existe la cookie jwt
             if (decodedToken) {
                 // Obtener el token jwt

@@ -4,6 +4,7 @@ import { UsuarioProvider } from './context/UsuarioProvider';
 import Denegado from './paginas/Denegado';
 import RutaProtegida from './layout/RutaProtegida';
 import SuscripcionExitosa from './paginas/SuscripcionExitosa';
+import Autenticar from './paginas/Autenticar';
 
 function App() {
 
@@ -11,11 +12,12 @@ function App() {
     <BrowserRouter>
       <UsuarioProvider>
         <Routes>
-          <Route path="/denegado" element={<Denegado />} ></Route>
-          <Route path="/" element={<Denegado />} ></Route>
+          <Route path="/:token" element={<Autenticar />} />
+          <Route path="/denegado" element={<Denegado />} >
+          </Route>
 
-          <Route path="/app/:token" element={<RutaProtegida />} >
-            {/* <Route index element={< Home />} /> */}
+          <Route path="/app" element={<RutaProtegida />} >
+            <Route index element={< Home />} />
             <Route path="/app/suscripcion-exitosa" element={<SuscripcionExitosa />} />
 
           </Route>
