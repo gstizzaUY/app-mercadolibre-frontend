@@ -5,11 +5,11 @@ import { Buffer } from 'buffer';
 
 const Autenticar = () => {
 
-    const { encodedToken } = useParams();
-    console.log(encodedToken);
-    const decodedToken = Buffer.from(encodedToken.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
+    const { token } = useParams();
+    console.log(token);
+    const decodedToken = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
     // Guardar una cookie con el token jwt
-    localStorage.setItem('token', decodedToken);
+    localStorage.setItem('token', token);
     // Redireccionar al usuario a la página principal
     window.location.href = '/app';
 
