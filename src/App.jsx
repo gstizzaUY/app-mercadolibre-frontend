@@ -5,7 +5,6 @@ import Denegado from './paginas/Denegado';
 import RutaProtegida from './layout/RutaProtegida';
 import SuscripcionExitosa from './paginas/SuscripcionExitosa';
 
-
 function App() {
 
   return (
@@ -15,7 +14,7 @@ function App() {
           <Route path="/denegado" element={<Denegado />} >
           </Route>
 
-          <Route path="/app" element={<RutaProtegida />} >
+          <Route path="/app/:token" element={<RutaProtegida />} >
             <Route index element={< Home />} />
             <Route path="/app/suscripcion-exitosa" element={<SuscripcionExitosa />} />
 
@@ -23,7 +22,7 @@ function App() {
         </Routes>
       </UsuarioProvider>
     </BrowserRouter>
-  )
+  );
 }
 
 export default App

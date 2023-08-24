@@ -1,8 +1,8 @@
 import { useState, useEffect, createContext } from "react";
 import clienteAxios from "../config/axios";
+import { useParams } from "react-router-dom";
 
 const UsuarioContext = createContext();
-
 const UsuarioProvider = ({ children }) => {
     const [usuario, setUsuario] = useState({});
     const [loading, setLoading] = useState(true);
@@ -10,14 +10,17 @@ const UsuarioProvider = ({ children }) => {
     const [preguntasRespondidas, setPreguntasRespondidas] = useState([]);
     const [numNot, setNumNot] = useState(0);
 
+    const { token } = useParams();
     useEffect(() => {
         const obtenerUsuario = async () => {
-            // Obtener la cookie jwt de autenticación del usuario
-            const jwtCookie = document.cookie.split(';').find(cookie => cookie.startsWith('jwt='));
+            // Obtener el token y decodificarlo
+            // Decodificar el token 
+            const decodedToken = Buffer.from(token, 'base64').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            console.log(decodedToken);
             // Si existe la cookie jwt
-            if (jwtCookie) {
+            if (decodedToken) {
                 // Obtener el token jwt
-                const jwt = jwtCookie.split('=')[1];
+                const jwt = decodedToken;
                 // Obtener el usuario autenticado
                 const { data } = await clienteAxios.get('/auth-app/usuario-app', {
                     headers: {
@@ -26,14 +29,12 @@ const UsuarioProvider = ({ children }) => {
                 });
                 // Guardar el usuario autenticado en el estado
                 setUsuario(data);
-
                 // Obtener las preguntas por responder del usuario autenticado
                 const preguntasResponder = await clienteAxios.get(`/obtener-preguntas/por-responder/${data._id}`);
                 // Guardar las preguntas por responder del usuario autenticado en el estado
                 setPreguntasPorResponder(preguntasResponder.data);
                 // obtener el número de preguntas por responder
                 setNumNot(preguntasResponder.data.length);
-
                 // Obtener las preguntas respondidas del usuario autenticado
                 const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${data._id}`);
                 // Guardar las preguntas respondidas del usuario autenticado en el estado
