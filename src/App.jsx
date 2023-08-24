@@ -12,7 +12,7 @@ function App() {
     <BrowserRouter>
       <UsuarioProvider>
         <Routes>
-          <Route path="/" element={<div>Servidor</div>} />
+          <Route exact path="/" element={<div>Servidor</div>} />
           <Route path="/:token" element={<Autenticar />} />
           <Route path="/denegado" element={<Denegado />} >
           </Route>
