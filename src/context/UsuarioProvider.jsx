@@ -11,11 +11,12 @@ const UsuarioProvider = ({ children }) => {
     const [numNot, setNumNot] = useState(0);
 
     const { token } = useParams();
+    console.log(token);
     useEffect(() => {
         const obtenerUsuario = async () => {
             // Obtener el token y decodificarlo
-            // Decodificar el token 
-            const decodedToken = Buffer.from(token, 'base64').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            // Decodificar el token según esta codificacion en el servidor: Buffer.from(token).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            const decodedToken = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('binary');
             console.log(decodedToken);
             // Si existe la cookie jwt
             if (decodedToken) {
