@@ -14,13 +14,11 @@ const UsuarioProvider = ({ children }) => {
     useEffect(() => {
         const obtenerUsuario = async () => {
             // Obtener el usuario de localStorage
-            const decodedToken = localStorage.getItem('token');
-            console.log(decodedToken);
+            const jwt = localStorage.getItem('token');
+            console.log('jwt: ', jwt);
 
             // Si existe la cookie jwt
-            if (decodedToken) {
-                // Obtener el token jwt
-                const jwt = decodedToken;
+            if (jwt) {
                 // Obtener el usuario autenticado
                 const { data } = await clienteAxios.get('/auth-app/usuario-app', {
                     headers: {
