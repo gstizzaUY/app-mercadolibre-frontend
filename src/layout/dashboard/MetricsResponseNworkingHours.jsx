@@ -46,7 +46,7 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="h5">
+      <Typography component="p" variant="body1">
         Lun a Vie de 18 a 24hs
       </Typography>
       {/* <Typography variant='body1' sx={{ flex: 1 }}>

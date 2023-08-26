@@ -33,7 +33,7 @@ export default function MetricsResponseTotal() {
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
       <Typography variant="h4" color="primary" gutterBottom mt={3}>
-        Total:
+        Total
       </Typography>
       <Typography variant="h2" color={
         usuario.mercadolibre.metrics.responses.total.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
@@ -48,7 +48,7 @@ export default function MetricsResponseTotal() {
       </Typography>
 
 
-      <Typography component="p" variant="h5">
+      <Typography component="p" variant="body1">
         Últimos 14 días
       </Typography>
       {/* <Typography variant='body1' sx={{ flex: 1 }}>

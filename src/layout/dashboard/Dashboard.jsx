@@ -381,15 +381,15 @@ function DashboardContent() {
             >
               <MenuIcon />
             </IconButton>
-            <Typography
-              component="h1"
-              variant="h4"
-              noWrap
-              sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '-0,35px' }}
-            >
-              Meli-GPT
+            <ListItemIcon>
+              <SmartToyIcon sx={{ color: userTheme == 'ligth' ? '#422AFB' : '#FFFFFF' }} />
+            </ListItemIcon>
+            <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px' }}>
+              YoBot
             </Typography>
-
+            <Typography component="h6" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 400, letterSpacing: '0,35px' }}>
+              ChatGpt para mercadolibre
+            </Typography>
             <IconButton onClick={handleMostrarPreguntas} sx={{ color: '#ffffff' }} >
               <Typography
                 variant="body1"

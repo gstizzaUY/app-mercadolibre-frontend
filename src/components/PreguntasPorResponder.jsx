@@ -153,6 +153,13 @@ const TablaPreguntasPorResponder = () => {
                             enableStickyFooter
                             muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
                             muiTableHeadCellProps={{ sx: { backgroundColor: '#f5c3f5' } }}
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
+                                    <Typography variant="h4" color="primary" gutterBottom>
+                                        Preguntas Por Responder
+                                    </Typography>
+                                </Box>
+                            )}
                             initialState={{
                                 sorting: [{ id: 'updatedAt', desc: true }],
                             }}

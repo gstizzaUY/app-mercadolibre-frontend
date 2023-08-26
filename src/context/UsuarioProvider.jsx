@@ -15,8 +15,6 @@ const UsuarioProvider = ({ children }) => {
         const obtenerUsuario = async () => {
             // Obtener el usuario de localStorage
             const jwt = localStorage.getItem('token');
-            console.log('jwt: ', jwt);
-
             // Si existe la cookie jwt
             if (jwt) {
                 // Obtener el usuario autenticado

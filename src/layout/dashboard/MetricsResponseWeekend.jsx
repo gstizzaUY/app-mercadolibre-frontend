@@ -33,7 +33,7 @@ export default function MetricsResponseTotal() {
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
       <Typography variant="h4" color="primary" gutterBottom mt={3}>
-        Fin de Semana:
+        Fin de Semana
       </Typography>
       <Typography variant="h2" color={
         usuario.mercadolibre.metrics.responses.weekend.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
@@ -46,7 +46,7 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="h5">
+      <Typography component="p" variant="body1">
         Sábado y Domingo
       </Typography>
       {/* <Typography variant='body1' sx={{ flex: 1 }}>

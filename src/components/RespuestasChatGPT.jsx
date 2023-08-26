@@ -3,17 +3,15 @@ import useUsuario from '../hooks/useUsuario';
 import { io } from 'socket.io-client';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { Box, Grid, Typography, Link } from '@mui/material';
+import { Box, Grid, Typography, Link, Button } from '@mui/material';
 import { ThemeProvider } from '@mui/material';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
-
 
 const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
     const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
-
 
     useEffect(() => {
         const socket = io(import.meta.env.VITE_BACKEND_URL, {
@@ -39,7 +37,6 @@ const RespuestasChatGPT = () => {
             socket.disconnect();
         };
     }, []);
-
 
     const columns = [
         {
@@ -87,7 +84,6 @@ const RespuestasChatGPT = () => {
         },
     ];
 
-
     return (
         <>
             <div style={{ margin: '25px' }}>
@@ -101,6 +97,13 @@ const RespuestasChatGPT = () => {
                             enableColumnOrdering
                             enableStickyHeader
                             enableStickyFooter
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
+                                    <Typography variant="h4" color="primary" gutterBottom>
+                                        Respuestas de YoBot
+                                    </Typography>
+                                </Box>
+                            )}
                             muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
                             initialState={{
                                 sorting: [{ id: 'updatedAt', desc: true }],

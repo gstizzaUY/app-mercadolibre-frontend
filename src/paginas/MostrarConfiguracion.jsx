@@ -343,7 +343,13 @@ const MostrarConfiguracion = () => {
                         Configuración
                     </Typography> */}
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
-                        <FormGroup sx={{ p: 2, m: 2, display: 'flex', flexDirection: 'column' }}>
+                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            Respuestas Automáticas
+                        </Typography>
+                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                            Selecciona si quieres que YoBot responda automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
+                        </Typography>
+                        <FormGroup sx={{ p: 1, m: 1, display: 'flex', flexDirection: 'column' }}>
                             <FormControlLabel
                                 control={
                                     <Switch
@@ -358,7 +364,13 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
-                        <FormGroup sx={{ p: 2, m: 2, display: 'flex', flexDirection: 'column' }}>
+                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            Tema de la Interfaz
+                        </Typography>
+                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                            Selecciona el tema de la interfaz de YoBot.
+                        </Typography>
+                        <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
                             <FormControlLabel
                                 control={
                                     <Switch
@@ -374,10 +386,11 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prompt Precio
+                            Instrucciones para preguntas relacionadas con el precio
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            El prompt precio es el texto que se le muestra al modelo para que responda preguntas sobre el precio de un producto.
+                            Da instrucciones al modelo para que responda preguntas sobre el precio de un producto. Por ejemplo:
+                            El precio es el indicado en la publicación. Puedes ver el precio en la publicación. No se hacen descuentos por cantidad. No se aceptan permutas. <span style={{ fontWeight: 'bold' }}>Importante: </span>Por ahora el modelo no es bueno al leer el precio por lo que no confie que el modelo responda con el precio preciso.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-precio"
@@ -404,10 +417,10 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prompt Medios de Pago
+                            Instrucciones para preguntas relacionadas con los medios de pago
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            El prompt medios de pago es el texto que se le muestra al modelo para que responda preguntas sobre los medios de pago.
+                            Da instrucciones al modelo para que responda preguntas sobre los medios de pago de un producto. Por ejemplo: Da instrucciones al modelo sobre cómo responder preguntas sobre los medios de pago de un producto. Por ejemplo: Con VISA se puede pagar hasta en 12 pagos sin interés. O puedes pagar en las siguientes redes de cobranza: .....
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-medios-pago"
@@ -434,10 +447,10 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prompt Garantía
+                            Instrucciones para preguntas relacionadas con la garantía
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            El prompt garantía es el texto que se le muestra al modelo para que responda preguntas sobre la garantía de un producto.
+                            Da instrucciones al modelo para que responda preguntas sobre la garantía de un producto. Por ejemplo: El producto tiene garantía de 6 meses. La garantía cubre defectos de fabricación. La garantía no cubre daños por mal uso.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-garantia"
@@ -464,10 +477,10 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prompt Envíos
+                            Instrucciones para preguntas relacionadas con los envíos
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            El prompt envíos es el texto que se le muestra al modelo para que responda preguntas sobre los envíos de un producto.
+                            Da instrucciones al modelo para que responda preguntas sobre los envíos de un producto. Por ejemplo: El envío es gratis a todo el país. El envío se realiza por MercadoEnvíos.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-envio"
@@ -494,10 +507,10 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prompt Condición del Producto
+                            Instrucciones para preguntas relacionadas con la condición del producto
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            El prompt condición del producto es el texto que se le muestra al modelo para que responda preguntas sobre la condición del producto.
+                            Da instrucciones al modelo para que responda preguntas sobre la condición del producto. Por ejemplo: El producto es nuevo. El producto es usado. El producto es reacondicionado.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-condicion-producto"
@@ -524,10 +537,10 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prompt Otros
+                            Otras instrucciones importantes
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            El prompt otros es el texto que se le muestra al modelo para que responda preguntas sobre otros temas.
+                            Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-otros"
@@ -554,10 +567,12 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prueba tus prompts
+                            Prueba tu configuración
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Prueba tus prompts con el modelo de ChatGPT. Escribe una pregunta y el modelo te responderá.
+                            De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.
+                            Usa una URL de un producto de mercadolibre para que YoBot pueda responder.
+                            Afina tus instrucciones hasta que el modelo responda de la forma que quieres.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-url"
