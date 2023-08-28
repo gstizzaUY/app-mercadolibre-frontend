@@ -15,8 +15,9 @@ const UsuarioProvider = ({ children }) => {
         const obtenerUsuario = async () => {
             // Obtener el usuario de localStorage
             const jwt = localStorage.getItem('token');
-            // Si existe la cookie jwt
-            if (jwt) {
+            console.log('jwt: ', jwt);
+            // Si existe el token jwt o no es nulo o no está vacío o undefined
+            if (jwt && jwt !== 'null' && jwt !== 'undefined' && jwt !== '') {
                 // Obtener el usuario autenticado
                 const { data } = await clienteAxios.get('/auth-app/usuario-app', {
                     headers: {
