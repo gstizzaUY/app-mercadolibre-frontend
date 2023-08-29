@@ -374,7 +374,7 @@ function DashboardContent() {
               aria-label="open drawer"
               onClick={toggleDrawer}
               sx={{
-                color: userTheme == 'light' ? '#3965FF' : '#FFFFFF',
+                color: userTheme == 'light' ? '#3f2781' : '#FFFFFF',
                 marginRight: '36px',
                 ...(open && { display: 'none' }),
               }}
