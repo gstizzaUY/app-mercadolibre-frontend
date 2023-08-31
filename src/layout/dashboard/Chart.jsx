@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
-import { Typography } from '@mui/material';
+import { Container, Typography } from '@mui/material';
 import { darkTheme, mdTheme } from './Dashboard';
 import useUsuario from '../../hooks/useUsuario';
 
