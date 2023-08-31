@@ -402,7 +402,7 @@ function DashboardContent() {
         </AppBar>
 
         {/* Barra Lateral */}
-        <Drawer variant="permanent" open={open}>
+        <Drawer variant="temporary" open={open}>
           <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1], }}>
             {/* Botón Toggle */}
             <IconButton onClick={toggleDrawer}>
@@ -454,6 +454,7 @@ function DashboardContent() {
             </ListItemButton>
           </List>
         </Drawer>
+
         <Box
           component="main"
           sx={{
