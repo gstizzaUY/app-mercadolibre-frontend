@@ -298,6 +298,12 @@ function DashboardContent() {
     }),
   );
 
+  const container = window !== undefined ? () => window().document.body : undefined;
+
+  const toggleDrawer = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
 
   const handleMostrarPreguntas = () => {
     setMostrarConfiguracion(false);
@@ -345,7 +351,6 @@ function DashboardContent() {
     setMostrarDashboard(false);
     setMostrarCuenta(true);
   };
-
   const handleMostrarDashboard = () => {
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
@@ -358,9 +363,6 @@ function DashboardContent() {
       setMostrarDashboard(false);
       alert("Para acceder al dashboard, debe tener una suscripción activa");
     }
-  };
-  const toggleDrawer = () => {
-    setOpen(!open);
   };
 
   return (
