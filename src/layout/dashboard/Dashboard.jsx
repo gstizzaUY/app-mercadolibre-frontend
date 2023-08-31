@@ -298,7 +298,7 @@ function DashboardContent() {
     if (window.innerWidth < 600) {
       return;
     }
-    setOpen(!open);
+    setOpen(open);
   };
 
 
