@@ -216,8 +216,6 @@ function DashboardContent() {
   const [playSound] = useSound(notificacion);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
-  const { window } = props;
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     setUserTheme(usuario.config.theme);
@@ -272,36 +270,8 @@ function DashboardContent() {
     }),
   }));
 
-  const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
-    ({ theme, open }) => ({
-      '& .MuiDrawer-paper': {
-        position: 'relative',
-        whiteSpace: 'nowrap',
-        width: drawerWidth,
-        transition: theme.transitions.create('width', {
-          easing: theme.transitions.easing.sharp,
-          duration: theme.transitions.duration.enteringScreen,
-        }),
-        boxSizing: 'border-box',
-        ...(!open && {
-          overflowX: 'hidden',
-          transition: theme.transitions.create('width', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-          }),
-          width: theme.spacing(7),
-          [theme.breakpoints.up('sm')]: {
-            width: theme.spacing(9),
-          },
-        }),
-      },
-    }),
-  );
-
-  const container = window !== undefined ? () => window().document.body : undefined;
-
   const toggleDrawer = () => {
-    setMobileOpen(!mobileOpen);
+    setOpen(!open);
   };
 
 
