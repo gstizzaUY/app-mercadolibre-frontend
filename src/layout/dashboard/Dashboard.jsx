@@ -413,25 +413,25 @@ function DashboardContent() {
           <Divider />
           <List component="nav">
 
-            <ListItemButton primary="Dashboard" onClick={handleMostrarDashboard}>
+            <ListItemButton onClick={handleMostrarDashboard}>
               <ListItemIcon>
                 <DashboardIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
               </ListItemIcon>
-              <ListItemText />
+              <ListItemText primary="Dashboard" />
             </ListItemButton>
-            <ListItemButton>
 
+            <ListItemButton onClick={handleMostrarPreguntas}>
               <ListItemIcon>
                 <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
               </ListItemIcon>
-              <ListItemText primary="Preguntas" onClick={handleMostrarPreguntas} />
+              <ListItemText primary="Preguntas" />
             </ListItemButton>
 
-            <ListItemButton>
+            <ListItemButton onClick={handleMostrarRespuestasChatGPT}>
               <ListItemIcon>
                 <SmartToyIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
               </ListItemIcon>
-              <ListItemText primary="Yobot Respondió" onClick={handleMostrarRespuestasChatGPT} />
+              <ListItemText primary="Yobot Respondió" />
             </ListItemButton>
 
             <Divider />
