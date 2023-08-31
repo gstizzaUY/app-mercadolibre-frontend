@@ -19,7 +19,7 @@ export default function Chart() {
       <Typography variant="body2" color="secondary" gutterBottom>
         Tecnología ChatGpt de OpenAI para responder preguntas de usuarios en mercadolibre
       </Typography>
-      <Typography variant="body1" gutterBottom>
+      <Typography variant="body1" gutterBottom sx={{ overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
         YoBot responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar YoBot para respoder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen.<br /> YoBot te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.
       </Typography>
 
