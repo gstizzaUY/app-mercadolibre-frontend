@@ -100,49 +100,49 @@ const mdTheme = createTheme({
     },
   },
   typography: {
-    fontFamily: 'DM Sans, sans-serif',
+    fontFamily: 'Varela Round, DM Sans, sans-serif',
     h1: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
 
     },
     h2: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
       fontSize: '3.2rem',
     },
     h3: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
     },
     h4: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
       letterSpacing: '-0.5px',
       fontWeight: 700,
       fontSize: '1.5rem',
     },
     h6: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
       color: '#1B2559',
       letterSpacing: '-0.5px',
       fontWeight: 700,
       fontSize: '2.1rem',
     },
     h5: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
     },
     subtitle1: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
     },
     subtitle2: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
     },
     button: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
       fontWeight: 700,
     },
     overline: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
     },
     body1: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
       color: '#718096',
       fontWeight: 400,
       fontSize: '1rem',
@@ -150,7 +150,7 @@ const mdTheme = createTheme({
       //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
     },
     body2: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
       color: '#1B2559',
       fontWeight: 600,
       fontSize: '1.25rem',
@@ -158,7 +158,7 @@ const mdTheme = createTheme({
       //textShadow: '0.5px 0.5px 0.5px rgba(0, 0, 0, 0.25)',
     },
     caption: {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: 'Varela Round, DM Sans, sans-serif ',
     },
 
   },
