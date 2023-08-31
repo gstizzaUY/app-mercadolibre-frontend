@@ -89,7 +89,7 @@ const mdTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#11047A !important',
+      main: '#3e2680 !important',
     },
     secondary: {
       main: '#422AFB !important',
