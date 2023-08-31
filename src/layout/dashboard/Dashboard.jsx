@@ -42,50 +42,6 @@ import notificacion from '../../assets/notification-begin.mp3';
 
 const drawerWidth = 240;
 
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  transition: theme.transitions.create(['width', 'margin'], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    marginLeft: drawerWidth,
-    width: `calc(100% - ${drawerWidth}px)`,
-    transition: theme.transitions.create(['width', 'margin'], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}));
-
-const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
-  ({ theme, open }) => ({
-    '& .MuiDrawer-paper': {
-      position: 'relative',
-      whiteSpace: 'nowrap',
-      width: drawerWidth,
-      transition: theme.transitions.create('width', {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.enteringScreen,
-      }),
-      boxSizing: 'border-box',
-      ...(!open && {
-        overflowX: 'hidden',
-        transition: theme.transitions.create('width', {
-          easing: theme.transitions.easing.sharp,
-          duration: theme.transitions.duration.leavingScreen,
-        }),
-        width: theme.spacing(7),
-        [theme.breakpoints.up('sm')]: {
-          width: theme.spacing(9),
-        },
-      }),
-    },
-  }),
-);
-
 const mdTheme = createTheme({
   palette: {
     mode: 'light',
@@ -167,7 +123,6 @@ const mdTheme = createTheme({
     borderRadius: 8,
   },
 });
-
 const darkTheme = createTheme({
   palette: {
     mode: 'dark',
@@ -261,11 +216,12 @@ function DashboardContent() {
   const [playSound] = useSound(notificacion);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
+  const { window } = props;
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     setUserTheme(usuario.config.theme);
   }, [usuario.config.theme]);
-
   useEffect(() => {
     const socket = io(import.meta.env.VITE_BACKEND_URL, {
       auth: { userId: usuario._id }
@@ -298,7 +254,6 @@ function DashboardContent() {
       socket.disconnect();
     };
   }, []);
-
   const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
   })(({ theme, open }) => ({
