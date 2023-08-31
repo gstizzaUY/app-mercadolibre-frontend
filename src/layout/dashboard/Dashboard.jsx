@@ -438,7 +438,7 @@ function DashboardContent() {
               <ListItemIcon>
                 <SmartToyIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
               </ListItemIcon>
-              <ListItemText primary="Respuestas ChatGpt" onClick={handleMostrarRespuestasChatGPT} />
+              <ListItemText primary="Yobot Respondió" onClick={handleMostrarRespuestasChatGPT} />
             </ListItemButton>
 
             <Divider />
