@@ -41,7 +41,6 @@ import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
 
 const drawerWidth = 240;
-
 const mdTheme = createTheme({
   palette: {
     mode: 'light',
@@ -269,7 +268,6 @@ function DashboardContent() {
       }),
     }),
   }));
-
   const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
     ({ theme, open }) => ({
       '& .MuiDrawer-paper': {
@@ -295,11 +293,9 @@ function DashboardContent() {
       },
     }),
   );
-
   const toggleDrawer = () => {
     setOpen(!open);
   };
-
 
   const handleMostrarPreguntas = () => {
     setMostrarConfiguracion(false);
@@ -365,6 +361,8 @@ function DashboardContent() {
     <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
       <Box sx={{ display: 'flex' }}>
         <CssBaseline />
+
+        {/* Barra Principal */}
         <AppBar position="absolute" open={open} >
           <Toolbar sx={{ pr: '24px' }}>
             <IconButton
@@ -379,10 +377,6 @@ function DashboardContent() {
             >
               <MenuIcon />
             </IconButton>
-            {/* <ListItemIcon>
-              <SmartToyIcon sx={{ color: userTheme == 'ligth' ? '#422AFB' : '#FFFFFF' }} />
-            </ListItemIcon> */}
-            {/* Insertan imagen del logo de Yobot*/}
             <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo-yobot" border="0" width="50" height="50" />
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px' }}>
               YoBot
@@ -406,28 +400,27 @@ function DashboardContent() {
 
           </Toolbar>
         </AppBar>
+
+        {/* Barra Lateral */}
         <Drawer variant="permanent" open={open}>
-          <Toolbar
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              px: [1],
-            }}
-          >
+          <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1], }}>
+            {/* Botón Toggle */}
             <IconButton onClick={toggleDrawer}>
               <ChevronLeftIcon />
             </IconButton>
           </Toolbar>
+
           <Divider />
           <List component="nav">
-            <ListItemButton>
+
+            <ListItemButton primary="Dashboard" onClick={handleMostrarDashboard}>
               <ListItemIcon>
                 <DashboardIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
               </ListItemIcon>
-              <ListItemText primary="Dashboard" onClick={handleMostrarDashboard} />
+              <ListItemText />
             </ListItemButton>
             <ListItemButton>
+
               <ListItemIcon>
                 <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
               </ListItemIcon>
