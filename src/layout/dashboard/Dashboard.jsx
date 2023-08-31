@@ -388,7 +388,7 @@ function DashboardContent() {
               YoBot
             </Typography>
             <Typography component="h6" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 400, letterSpacing: '0,35px' }}>
-              ChatGpt para mercadolibre
+              mercadolibre + chatgpt
             </Typography>
             <IconButton onClick={handleMostrarPreguntas} sx={{ color: '#ffffff' }} >
               <Typography
