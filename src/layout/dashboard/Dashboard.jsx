@@ -381,9 +381,11 @@ function DashboardContent() {
             >
               <MenuIcon />
             </IconButton>
-            <ListItemIcon>
+            {/* <ListItemIcon>
               <SmartToyIcon sx={{ color: userTheme == 'ligth' ? '#422AFB' : '#FFFFFF' }} />
-            </ListItemIcon>
+            </ListItemIcon> */}
+            {/* Insertan imagen del logo de Yobot*/}
+            <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo-yobot" border="0" width="50" height="50" />
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px' }}>
               YoBot
             </Typography>
