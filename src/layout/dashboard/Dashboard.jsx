@@ -401,7 +401,7 @@ function DashboardContent() {
               >
                 Preguntas para Responder:
               </Typography>
-              <Badge badgeContent={numNot} color={numNot > 0 ? 'secondary' : 'danger'}>
+              <Badge badgeContent={numNot} color={numNot > 0 ? 'secondary' : 'primary'}>
                 <NotificationsIcon />
               </Badge>
             </IconButton>
