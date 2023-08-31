@@ -408,7 +408,7 @@ function DashboardContent() {
 
           </Toolbar>
         </AppBar>
-        <Drawer variant="temporary" open={open}>
+        <Drawer variant="permanent" open={open}>
           <Toolbar
             sx={{
               display: 'flex',
