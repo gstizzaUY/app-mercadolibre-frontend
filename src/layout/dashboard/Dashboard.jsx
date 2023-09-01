@@ -126,7 +126,7 @@ const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#3e2680	 !important',
+      main: '#2E86C1	 !important',
     },
     secondary: {
       main: '#17f9ff !important',
@@ -382,9 +382,9 @@ function DashboardContent() {
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px', paddingLeft: 1 }}>
               YoBot
             </Typography>
-            <Typography component="h6" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 400, letterSpacing: '0,35px' }}>
+            {/* <Typography component="h6" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 400, letterSpacing: '0,35px' }}>
               mercadolibre + chatgpt
-            </Typography>
+            </Typography> */}
             <IconButton onClick={handleMostrarPreguntas} sx={{ color: '#ffffff' }} >
               <Typography
                 variant="body1"
