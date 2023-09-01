@@ -99,7 +99,8 @@ const RespuestasChatGPT = () => {
                             enableStickyFooter
                             muiTableHeadCellProps={{
                                 sx: (theme) => ({
-                                    background: '#000000'
+                                    // establecer el fondo en color negro
+                                    backgroundColor: theme.palette.background.paper,
                                 }),
                             }}
                             renderTopToolbarCustomActions={({ table }) => (
