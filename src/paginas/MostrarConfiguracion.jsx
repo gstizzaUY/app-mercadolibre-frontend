@@ -13,7 +13,6 @@ import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import { ThemeProvider } from '@mui/material/styles';
 import { Typography, Container } from '@mui/material';
 
-
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario, loading } = useUsuario();
     const { numNot, setNumNot } = useUsuario();
@@ -66,65 +65,37 @@ const MostrarConfiguracion = () => {
     const handleChatGPTEnabled = async (event) => {
         const newChatGPTEnabled = !checked;
         setChecked(newChatGPTEnabled);
-        // Actualizar la base de datos
         try { await actualizarConfiguracion(usuario._id, { chatGPTEnabled: newChatGPTEnabled }); }
         catch (error) { console.log(error); }
     };
     const actualizarConfiguracion = async (id, configuracion) => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/chatgpt-enabled/${id}`, configuracion);
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
-                config: {
-                    ...prevState.config,
-                    chatGPTEnabled: data.config.chatGPTEnabled,
-                },
+                config: { ...prevState.config, chatGPTEnabled: data.config.chatGPTEnabled, },
             }));
-        } catch (error) {
-            console.log(error);
-        }
+        } catch (error) { console.log(error); }
     };
-
     const handleUserTheme = async (event) => {
         setUserTheme(event.target.checked ? 'dark' : 'light');
         try {
             await actualizarTheme(usuario._id, { theme: userTheme === 'dark' ? 'light' : 'dark' });
-        } catch (error) {
-            console.log(error);
-        }
+        } catch (error) { console.log(error); }
     };
     const actualizarTheme = async (id, configuracion) => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/theme/${id}`, configuracion);
-            console.log(data);
-            // Actualizar el estado de theme en el usuario
-            setUsuario((prevState) => ({
-                ...prevState,
-                config: {
-                    ...prevState.config,
-                    theme: data.config.theme,
-                },
-            }));
-        } catch (error) {
-            console.log(error);
-        }
+            setUsuario((prevState) => ({ ...prevState, config: { ...prevState.config, theme: data.config.theme, }, }));
+        } catch (error) { console.log(error); }
     };
-
-    const handleEditarPromptPrecio = () => {
-        setEditarPromptPrecio(true);
-    };
+    const handleEditarPromptPrecio = () => { setEditarPromptPrecio(true); };
     const handleActualizarPromptPrecio = async () => {
         setEditarPromptPrecio(false);
         try {
             const { data } = await clienteAxios.put(`/configuracion/prompts/precio/${usuario._id}`, {
-                config: {
-                    prompts: {
-                        precio: textoPrecio,
-                    }
-                }
+                config: { prompts: { precio: textoPrecio, } }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -139,13 +110,8 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    const handleChangePromptPrecio = (event) => {
-        setTextoPrecio(event.target.value);
-    };
-
-    const handleEditarPromptMediosPago = () => {
-        setEditarPromptMediosPago(true);
-    };
+    const handleChangePromptPrecio = (event) => { setTextoPrecio(event.target.value); };
+    const handleEditarPromptMediosPago = () => { setEditarPromptMediosPago(true); };
     const handleActualizarPromptMediosPago = async () => {
         setEditarPromptMediosPago(false);
         try {
@@ -171,13 +137,8 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    const handleChangePromptMediosPago = (event) => {
-        setTextoMediosPago(event.target.value);
-    };
-
-    const handleEditarPromptGarantia = () => {
-        setEditarPromptGarantia(true);
-    };
+    const handleChangePromptMediosPago = (event) => { setTextoMediosPago(event.target.value); };
+    const handleEditarPromptGarantia = () => { setEditarPromptGarantia(true); };
     const handleActualizarPromptGarantia = async () => {
         setEditarPromptGarantia(false);
         try {
@@ -203,13 +164,8 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    const handleChangePromptGarantia = (event) => {
-        setTextoGarantia(event.target.value);
-    };
-
-    const handleEditarPromptEnvio = () => {
-        setEditarPromptEnvio(true);
-    };
+    const handleChangePromptGarantia = (event) => { setTextoGarantia(event.target.value); };
+    const handleEditarPromptEnvio = () => { setEditarPromptEnvio(true); };
     const handleActualizarPromptEnvio = async () => {
         setEditarPromptEnvio(false);
         try {
@@ -339,9 +295,6 @@ const MostrarConfiguracion = () => {
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="lg" style={{ marginTop: "30px" }}>
-                    {/* <Typography variant="h6" color={'primary'} gutterBottom sx={{ marginLeft: '25px', marginTop: '20px' }}>
-                        Configuración
-                    </Typography> */}
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Respuestas Automáticas
@@ -401,6 +354,7 @@ const MostrarConfiguracion = () => {
                             value={textoPrecio}
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
+                            maxLenght={10}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
@@ -615,5 +569,4 @@ const MostrarConfiguracion = () => {
         </>
     );
 };
-
 export default MostrarConfiguracion;
