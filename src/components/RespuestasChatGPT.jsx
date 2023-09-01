@@ -99,7 +99,7 @@ const RespuestasChatGPT = () => {
                             enableStickyFooter
                             muiTableHeadCellProps={{
                                 sx: (theme) => ({
-                                    backgroundColor: '#000000'
+                                    background: '#000000'
                                 }),
                             }}
                             renderTopToolbarCustomActions={({ table }) => (
