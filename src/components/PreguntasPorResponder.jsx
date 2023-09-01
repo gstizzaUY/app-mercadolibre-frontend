@@ -154,7 +154,7 @@ const TablaPreguntasPorResponder = () => {
                             muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
                             muiTableHeadCellProps={{
                                 sx: (theme) => ({
-                                    backgroundColor: theme.palette.background.paper,
+                                    backgroundColor: theme.palette.background.default,
                                 }),
                             }}
                             renderTopToolbarCustomActions={({ table }) => (
