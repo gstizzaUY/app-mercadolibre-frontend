@@ -354,7 +354,7 @@ const MostrarConfiguracion = () => {
                             value={textoPrecio}
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
-                            maxLenght={10}
+                            maxLenght={50}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
