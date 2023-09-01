@@ -133,7 +133,7 @@ const darkTheme = createTheme({
     },
     background: {
       default: '#565869 !important',
-      paper: '#353740 !important',
+      paper: '#000000 !important',
     },
   },
   typography: {
@@ -294,11 +294,7 @@ function DashboardContent() {
     }),
   );
   const toggleDrawer = () => {
-    {/* Si es una pantalla de móvil, no abrir. Si es un desktop permitir desplegar */ }
-    if (window.innerWidth < 600) {
-      return;
-    }
-    setOpen(open);
+    setOpen(!open);
   };
 
 
