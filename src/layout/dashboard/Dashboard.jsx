@@ -132,8 +132,8 @@ const darkTheme = createTheme({
       main: '#17f9ff !important',
     },
     background: {
-      default: '#000000',
-      paper: '#000000',
+      default: '#353740 !important',
+      paper: '#000000 !important',
     },
   },
   typography: {
