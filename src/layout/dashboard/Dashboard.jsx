@@ -183,7 +183,7 @@ const darkTheme = createTheme({
       color: '#FFFFFF',
       fontWeight: 400,
       fontSize: '1rem',
-      letterSpacing: '0.7px',
+      letterSpacing: '0.5px',
       //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
     },
     body2: {
@@ -191,7 +191,7 @@ const darkTheme = createTheme({
       color: '#FFFFFF',
       fontWeight: 600,
       fontSize: '1.25rem',
-      letterSpacing: '0.7px',
+      letterSpacing: '0.5px',
       //textShadow: '0.5px 0.5px 0.5px rgba(0, 0, 0, 0.25)',
     },
     caption: {
