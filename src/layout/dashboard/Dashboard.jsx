@@ -132,7 +132,7 @@ const darkTheme = createTheme({
       main: '#17f9ff !important',
     },
     background: {
-      default: '#565869 !important',
+      default: '#353740 !important',
       paper: '#000000 !important',
     },
   },
@@ -380,7 +380,7 @@ function DashboardContent() {
             </IconButton>
             <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo-yobot" border="0" width="50" height="50" />
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px' }}>
-              YoBot
+              {' '}YoBot
             </Typography>
             <Typography component="h6" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 400, letterSpacing: '0,35px' }}>
               mercadolibre + chatgpt
