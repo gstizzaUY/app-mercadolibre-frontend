@@ -97,6 +97,11 @@ const RespuestasChatGPT = () => {
                             enableColumnOrdering
                             enableStickyHeader
                             enableStickyFooter
+                            muiTableHeadCellProps={{
+                                sx: (theme) => ({
+                                    backgroundColor: '#000000'
+                                }),
+                            }}
                             renderTopToolbarCustomActions={({ table }) => (
                                 <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
                                     <Typography variant="h4" color="primary" gutterBottom>
