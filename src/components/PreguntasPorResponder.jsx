@@ -155,7 +155,7 @@ const TablaPreguntasPorResponder = () => {
                             muiTableHeadCellProps={{
                                 //no useTheme hook needed, just use the `sx` prop with the theme callback
                                 sx: (theme) => ({
-                                    color: theme.palette.primary.main,
+                                    backgroundColor: theme.palette.primary.main,
                                 }),
                             }}
                             renderTopToolbarCustomActions={({ table }) => (
