@@ -126,7 +126,7 @@ const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#2E86C1	 !important',
+      main: '#2E86C1 !important',
     },
     secondary: {
       main: '#17f9ff !important',
