@@ -64,7 +64,7 @@ const CuentaUsuario = ({ userData }) => {
                                 <Grid item xs={12}>
                                     <br />
                                     {/* Mostrar botón de Actualizar Suscripción Mensual */}
-                                    <Button variant="contained" color="#2E86C1" onClick={async () => {
+                                    <Button sx={{ background: '#2E86C1' }} variant="contained" onClick={async () => {
                                         setLoading(true);
                                         const crearSuscripcion = await clienteAxios.post('/payment/create-suscription', {
                                             payer: usuario._id,
