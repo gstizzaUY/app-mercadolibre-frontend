@@ -152,7 +152,12 @@ const TablaPreguntasPorResponder = () => {
                             enableStickyHeader
                             enableStickyFooter
                             muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
-                            muiTableHeadCellProps={{ sx: { background: '#f5c3f5' } }}
+                            muiTableHeadCellProps={{
+                                //no useTheme hook needed, just use the `sx` prop with the theme callback
+                                sx: (theme) => ({
+                                    color: theme.palette.primary.main,
+                                }),
+                            }}
                             renderTopToolbarCustomActions={({ table }) => (
                                 <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
                                     <Typography variant="h4" color="primary" gutterBottom>
