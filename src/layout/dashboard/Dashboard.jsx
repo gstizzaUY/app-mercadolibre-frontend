@@ -133,7 +133,7 @@ const darkTheme = createTheme({
     },
     background: {
       default: '#353740 !important',
-      paper: '#000000 !important',
+      paper: '#000000',
     },
   },
   typography: {

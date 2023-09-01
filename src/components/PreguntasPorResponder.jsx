@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
 import { io } from 'socket.io-client';
@@ -8,8 +9,6 @@ import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography } from '@mui/material';
-
 
 const TablaPreguntasPorResponder = () => {
     const { usuario, setUsuario, preguntasPorResponder, setPreguntasPorResponder, preguntasRespondidas, setPreguntasRespondidas, numNot, setNumNot } = useUsuario();
@@ -19,20 +18,11 @@ const TablaPreguntasPorResponder = () => {
     const [playSound] = useSound(notificacion);
     const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
 
-
     useEffect(() => {
-        const socket = io(import.meta.env.VITE_BACKEND_URL, {
-            auth: { userId: usuario._id }
-        });
-        socket.on('connect_error', (err) => {
-            console.log(`connect_error due to ${err.message}`);
-        });
-        socket.on('connect', () => {
-            console.log('conectado');
-        });
-        socket.on('disconnect', () => {
-            console.log('desconectado');
-        });
+        const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
+        socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
+        socket.on('connect', () => { console.log('conectado'); });
+        socket.on('disconnect', () => { console.log('desconectado'); });
         socket.on('preguntas', (preguntas) => {
             const seller_id = preguntas[0].seller_id;
             if (seller_id == usuario.mercadolibre.user.user_id) {
@@ -40,9 +30,7 @@ const TablaPreguntasPorResponder = () => {
                 setPreguntasPorResponder(preguntas);
             }
         });
-        return () => {
-            socket.disconnect();
-        };
+        return () => { socket.disconnect(); };
     }, []);
 
     const handleSaveRowEdits = async ({ }) => {
@@ -64,7 +52,6 @@ const TablaPreguntasPorResponder = () => {
                 const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
                 setPreguntasPorResponder(data);
                 setNumNot(data.length);
-
                 const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
                 setPreguntasRespondidas(respuestas.data);
             }, 1500);
@@ -73,10 +60,7 @@ const TablaPreguntasPorResponder = () => {
         }
     };
 
-    const handleCancelRowEdits = () => {
-        // Reset validation errors when canceling row edits
-        setValidationErrors({});
-    };
+    const handleCancelRowEdits = () => { setValidationErrors({}); };
 
     const columns = [
         {
@@ -154,7 +138,7 @@ const TablaPreguntasPorResponder = () => {
                             muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
                             muiTableHeadCellProps={{
                                 sx: (theme) => ({
-                                    backgroundColor: theme.palette.background.default,
+                                    backgroundColor: theme.palette.background.paper,
                                 }),
                             }}
                             renderTopToolbarCustomActions={({ table }) => (
@@ -164,9 +148,7 @@ const TablaPreguntasPorResponder = () => {
                                     </Typography>
                                 </Box>
                             )}
-                            initialState={{
-                                sorting: [{ id: 'updatedAt', desc: true }],
-                            }}
+                            initialState={{ sorting: [{ id: 'updatedAt', desc: true }], }}
                             renderRowActions={({ row }) => (
                                 <Box sx={{ display: 'flex', gap: '1rem' }}>
                                     <Button variant="contained" size="small" color="primary" sx={{ borderRadius: '2px' }} onClick={() => handleClickOpen(row)}>Editar</Button>
@@ -200,9 +182,9 @@ const TablaPreguntasPorResponder = () => {
                                                 href={row.original.item.permalink}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                sx={{ textDecoration: 'none' }} // Quitamos el subrayado del enlace
+                                                sx={{ textDecoration: 'none' }}
                                             >
-                                                <Typography variant="subtitle2"> {/* Agregamos subrayado al título */}
+                                                <Typography variant="subtitle2">
                                                     {row.original.item.title}
                                                 </Typography>
                                             </Link>
