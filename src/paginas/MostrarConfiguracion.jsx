@@ -635,10 +635,10 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Comparte el siguiente link a tus colaboradores
+                            Comparte el siguiente link con tus colaboradores
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Tus colaboradores podrán responder preguntas de tus publicaciones desde su celular o computadora.
+                            Tus colaboradores podrán ver y/o responder preguntas de tus publicaciones desde su celular o computadora.<br />
                             Tus colaboradores no podrán realizar otros cambios en tu cuenta de mercadolibre.
                         </Typography>
                         <TextField
