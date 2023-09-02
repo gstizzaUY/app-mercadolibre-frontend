@@ -355,7 +355,7 @@ const MostrarConfiguracion = () => {
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
                             error={textoPrecio.length > 200}
-                            helperText={textoPrecio.length > 200 ? 'El texto es muy largo' : ''}
+                            helperText={textoPrecio.length > 200 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 100 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
