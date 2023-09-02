@@ -630,6 +630,16 @@ const MostrarConfiguracion = () => {
                             </Button>
                         </Box>
                     </Paper>
+
+                    <Paper elevation={0} sx={{ p: 2, m: 3, display: 'flex', flexDirection: 'column' }}>
+                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            Comparte el siguiente link a tus colaboradores
+                        </Typography>
+                        <TextField>
+                            {`https://app-mercadolibre-frontend.vercel.app/${localStorage.getItem('token')}`}
+                        </TextField>
+                    </Paper>
+
                 </Container>
             </ThemeProvider>
         </>
