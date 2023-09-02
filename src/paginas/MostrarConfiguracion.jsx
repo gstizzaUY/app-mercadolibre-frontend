@@ -37,6 +37,9 @@ const MostrarConfiguracion = () => {
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [pruebasDiarias, setPruebasDiarias] = useState(15);
 
+    const jwt64 = localStorage.getItem('jwt64');
+    console.log(jwt64);
+
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
         setTextoPrecio(usuario.config.prompts.precio);
