@@ -637,6 +637,10 @@ const MostrarConfiguracion = () => {
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Comparte el siguiente link a tus colaboradores
                         </Typography>
+                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                            Tus colaboradores podrán responder preguntas de tus publicaciones desde su celular o computadora.
+                            Tus colaboradores no podrán realizar otros cambios en tu cuenta de mercadolibre.
+                        </Typography>
                         <TextField
                             id="outlined-multiline-flexible-urlColaboradores"
                             label="Link para colaboradores"
