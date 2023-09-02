@@ -354,8 +354,8 @@ const MostrarConfiguracion = () => {
                             value={textoPrecio}
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
-                            error={textoPrecio.length > 200}
-                            helperText={textoPrecio.length > 200 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 100 caracteres` : ''}
+                            error={textoPrecio.length > 500}
+                            helperText={textoPrecio.length > 500 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 100 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
@@ -363,12 +363,12 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoPrecio.length < 200 ? (
+                                textoPrecio.length < 500 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
                                         Actualizar
                                     </Button>
                                 ) : (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio} disabled>
+                                    < Button variant="contained" size="medium" sx={{ margin: '8px', color: 'grey', bgcolor: 'red' }} disabled>
                                         Actualizar
                                     </Button>
                                 )
