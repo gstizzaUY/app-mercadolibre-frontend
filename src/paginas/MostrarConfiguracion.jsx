@@ -354,8 +354,8 @@ const MostrarConfiguracion = () => {
                             value={textoPrecio}
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
-                            error={textoPrecio.length > 350}
-                            helperText={textoPrecio.length > 350 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 350 caracteres` : ''}
+                            error={textoPrecio.length > 450}
+                            helperText={textoPrecio.length > 450 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 450 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
@@ -363,7 +363,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoPrecio.length < 350 ? (
+                                textoPrecio.length < 450 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
                                         Actualizar
                                     </Button>
@@ -392,8 +392,8 @@ const MostrarConfiguracion = () => {
                             value={textoMediosPago}
                             disabled={!editarPromptMediosPago}
                             onChange={handleChangePromptMediosPago}
-                            error={textoMediosPago.length > 350}
-                            helperText={textoMediosPago.length > 350 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 350 caracteres` : ''}
+                            error={textoMediosPago.length > 450}
+                            helperText={textoMediosPago.length > 450 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 450 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptMediosPago ? (
@@ -401,7 +401,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoMediosPago.length < 350 ? (
+                                textoMediosPago.length < 450 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptMediosPago}>
                                         Actualizar
                                     </Button>
@@ -430,8 +430,8 @@ const MostrarConfiguracion = () => {
                             value={textoGarantia}
                             disabled={!editarPromptGarantia}
                             onChange={handleChangePromptGarantia}
-                            error={textoGarantia.length > 350}
-                            helperText={textoGarantia.length > 350 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 350 caracteres` : ''}
+                            error={textoGarantia.length > 450}
+                            helperText={textoGarantia.length > 450 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 450 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptGarantia ? (
@@ -439,7 +439,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoGarantia.length < 350 ? (
+                                textoGarantia.length < 450 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptGarantia}>
                                         Actualizar
                                     </Button>
@@ -468,8 +468,8 @@ const MostrarConfiguracion = () => {
                             value={textoEnvio}
                             disabled={!editarPromptEnvio}
                             onChange={handleChangePromptEnvio}
-                            error={textoEnvio.length > 350}
-                            helperText={textoEnvio.length > 350 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 350 caracteres` : ''}
+                            error={textoEnvio.length > 450}
+                            helperText={textoEnvio.length > 450 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 450 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptEnvio ? (
@@ -477,7 +477,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoEnvio.length < 350 ? (
+                                textoEnvio.length < 450 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptEnvio}>
                                         Actualizar
                                     </Button>
@@ -506,8 +506,8 @@ const MostrarConfiguracion = () => {
                             value={textoCondicionProducto}
                             disabled={!editarPromptCondicionProducto}
                             onChange={handleChangePromptCondicionProducto}
-                            error={textoCondicionProducto.length > 350}
-                            helperText={textoCondicionProducto.length > 350 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 350 caracteres` : ''}
+                            error={textoCondicionProducto.length > 450}
+                            helperText={textoCondicionProducto.length > 450 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 450 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptCondicionProducto ? (
@@ -515,7 +515,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoCondicionProducto.length < 350 ? (
+                                textoCondicionProducto.length < 450 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptCondicionProducto}>
                                         Actualizar
                                     </Button>
@@ -593,8 +593,8 @@ const MostrarConfiguracion = () => {
                             minRows={4}
                             value={preguntaPrueba}
                             onChange={handleChangePreguntaPrueba}
-                            error={preguntaPrueba.length > 200}
-                            helperText={preguntaPrueba.length > 200 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 200 caracteres` : ''}
+                            error={preguntaPrueba.length > 500}
+                            helperText={preguntaPrueba.length > 500 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 500 caracteres` : ''}
                         />
                         <br />
                         <TextField
@@ -607,7 +607,7 @@ const MostrarConfiguracion = () => {
                             value={respuestaPrueba}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {urlPrueba.length < 200 && preguntaPrueba.length < 200 ? (
+                            {urlPrueba.length < 200 && preguntaPrueba.length < 500 ? (
                                 <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
                                     Probar
                                 </Button>
