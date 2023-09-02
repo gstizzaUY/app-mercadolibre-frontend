@@ -363,9 +363,15 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
-                                    Actualizar
-                                </Button>
+                                textoPrecio.length > 200 ? (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
+                                        Actualizar
+                                    </Button>
+                                ) : (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
+                                        Actualizar
+                                    </Button>
+                                )
                             )}
                         </Box>
                     </Paper>
