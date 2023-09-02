@@ -355,7 +355,7 @@ const MostrarConfiguracion = () => {
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
                             error={textoPrecio.length > 350}
-                            helperText={textoPrecio.length > 350 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 100 caracteres` : ''}
+                            helperText={textoPrecio.length > 350 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 350 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
@@ -392,6 +392,8 @@ const MostrarConfiguracion = () => {
                             value={textoMediosPago}
                             disabled={!editarPromptMediosPago}
                             onChange={handleChangePromptMediosPago}
+                            error={textoMediosPago.length > 350}
+                            helperText={textoMediosPago.length > 350 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 350 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptMediosPago ? (
@@ -399,9 +401,15 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptMediosPago}>
-                                    Actualizar
-                                </Button>
+                                textoMediosPago.length < 350 ? (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptMediosPago}>
+                                        Actualizar
+                                    </Button>
+                                ) : (
+                                    < Button variant="contained" size="medium" disabled>
+                                        Actualizar
+                                    </Button>
+                                )
                             )}
                         </Box>
                     </Paper>
@@ -422,6 +430,8 @@ const MostrarConfiguracion = () => {
                             value={textoGarantia}
                             disabled={!editarPromptGarantia}
                             onChange={handleChangePromptGarantia}
+                            error={textoGarantia.length > 350}
+                            helperText={textoGarantia.length > 350 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 350 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptGarantia ? (
@@ -429,9 +439,15 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptGarantia}>
-                                    Actualizar
-                                </Button>
+                                textoGarantia.length < 350 ? (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptGarantia}>
+                                        Actualizar
+                                    </Button>
+                                ) : (
+                                    < Button variant="contained" size="medium" disabled>
+                                        Actualizar
+                                    </Button>
+                                )
                             )}
                         </Box>
                     </Paper>
@@ -452,6 +468,8 @@ const MostrarConfiguracion = () => {
                             value={textoEnvio}
                             disabled={!editarPromptEnvio}
                             onChange={handleChangePromptEnvio}
+                            error={textoEnvio.length > 350}
+                            helperText={textoEnvio.length > 350 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 350 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptEnvio ? (
@@ -459,9 +477,15 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptEnvio}>
-                                    Actualizar
-                                </Button>
+                                textoEnvio.length < 350 ? (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptEnvio}>
+                                        Actualizar
+                                    </Button>
+                                ) : (
+                                    < Button variant="contained" size="medium" disabled>
+                                        Actualizar
+                                    </Button>
+                                )
                             )}
                         </Box>
                     </Paper>
@@ -482,6 +506,8 @@ const MostrarConfiguracion = () => {
                             value={textoCondicionProducto}
                             disabled={!editarPromptCondicionProducto}
                             onChange={handleChangePromptCondicionProducto}
+                            error={textoCondicionProducto.length > 350}
+                            helperText={textoCondicionProducto.length > 350 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 350 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptCondicionProducto ? (
@@ -489,9 +515,15 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptCondicionProducto}>
-                                    Actualizar
-                                </Button>
+                                textoCondicionProducto.length < 350 ? (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptCondicionProducto}>
+                                        Actualizar
+                                    </Button>
+                                ) : (
+                                    < Button variant="contained" size="medium" disabled>
+                                        Actualizar
+                                    </Button>
+                                )
                             )}
                         </Box>
                     </Paper>
@@ -512,6 +544,8 @@ const MostrarConfiguracion = () => {
                             value={textoOtros}
                             disabled={!editarPromptOtros}
                             onChange={handleChangePromptOtros}
+                            error={textoOtros.length > 500}
+                            helperText={textoOtros.length > 500 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 500 caracteres` : ''}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptOtros ? (
@@ -519,9 +553,15 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
-                                    Actualizar
-                                </Button>
+                                textoOtros.length < 500 ? (
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
+                                        Actualizar
+                                    </Button>
+                                ) : (
+                                    < Button variant="contained" size="medium" disabled>
+                                        Actualizar
+                                    </Button>
+                                )
                             )}
                         </Box>
                     </Paper>
@@ -541,6 +581,8 @@ const MostrarConfiguracion = () => {
                             minRows={2}
                             value={urlPrueba}
                             onChange={handleUrlPrueba}
+                            error={urlPrueba.length > 200}
+                            helperText={urlPrueba.length > 200 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 200 caracteres` : ''}
                         />
                         <br />
                         <TextField
@@ -551,6 +593,8 @@ const MostrarConfiguracion = () => {
                             minRows={4}
                             value={preguntaPrueba}
                             onChange={handleChangePreguntaPrueba}
+                            error={preguntaPrueba.length > 200}
+                            helperText={preguntaPrueba.length > 200 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 200 caracteres` : ''}
                         />
                         <br />
                         <TextField
@@ -563,9 +607,15 @@ const MostrarConfiguracion = () => {
                             value={respuestaPrueba}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
-                                Probar
-                            </Button>
+                            {urlPrueba.length < 200 && preguntaPrueba.length < 200 ? (
+                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
+                                    Probar
+                                </Button>
+                            ) : (
+                                <Button variant="contained" size="medium" disabled>
+                                    Probar
+                                </Button>
+                            )}
                             <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleLimpiarPrueba}>
                                 Limpiar
                             </Button>
