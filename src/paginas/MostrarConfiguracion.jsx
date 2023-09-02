@@ -11,7 +11,7 @@ import Box from '@mui/material/Box';
 import { io } from 'socket.io-client';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import { ThemeProvider } from '@mui/material/styles';
-import { Typography, Container } from '@mui/material';
+import { Typography, Container, Snackbar } from '@mui/material';
 
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario, loading } = useUsuario();
@@ -36,8 +36,14 @@ const MostrarConfiguracion = () => {
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [pruebasDiarias, setPruebasDiarias] = useState(15);
-
     const jwt64 = localStorage.getItem('jwt64');
+    const [open, setOpen] = useState(false)
+
+    const handleClick = () => {
+        setOpen(true)
+        navigator.clipboard.writeText(window.location.toString())
+    }
+
 
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
@@ -647,8 +653,15 @@ const MostrarConfiguracion = () => {
                             value={`https://app-mercadolibre-frontend.vercel.app/${jwt64}`}
                             disabled
                             multiline
+                            onClick={handleClick}
                         >
                         </TextField>
+                        <Snackbar
+                            open={open}
+                            onClose={() => setOpen(false)}
+                            autoHideDuration={2000}
+                            message="Copied to clipboard"
+                        />
                     </Paper>
 
                 </Container>
