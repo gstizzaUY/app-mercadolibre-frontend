@@ -37,13 +37,6 @@ const MostrarConfiguracion = () => {
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [pruebasDiarias, setPruebasDiarias] = useState(15);
     const jwt64 = localStorage.getItem('jwt64');
-    const [open, setOpen] = useState(false)
-
-    const handleClick = () => {
-        setOpen(true)
-        navigator.clipboard.writeText(window.location.toString())
-    }
-
 
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
@@ -653,15 +646,8 @@ const MostrarConfiguracion = () => {
                             value={`https://app-mercadolibre-frontend.vercel.app/${jwt64}`}
                             disabled
                             multiline
-                            onClick={handleClick}
                         >
                         </TextField>
-                        <Snackbar
-                            open={open}
-                            onClose={() => setOpen(false)}
-                            autoHideDuration={2000}
-                            message="Copied to clipboard"
-                        />
                     </Paper>
 
                 </Container>
