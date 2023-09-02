@@ -636,7 +636,7 @@ const MostrarConfiguracion = () => {
                             Comparte el siguiente link a tus colaboradores
                         </Typography>
                         <TextField>
-                            {`https://app-mercadolibre-frontend.vercel.app/${localStorage.getItem('token')}`}
+                            {`https://app-mercadolibre-frontend.vercel.app/${localStorage.getItem('jwt64')}`}
                         </TextField>
                     </Paper>
 
