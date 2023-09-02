@@ -646,6 +646,7 @@ const MostrarConfiguracion = () => {
                             label="Link para colaboradores"
                             value={`https://app-mercadolibre-frontend.vercel.app/${jwt64}`}
                             disabled
+                            multiline
                         >
                         </TextField>
                     </Paper>
