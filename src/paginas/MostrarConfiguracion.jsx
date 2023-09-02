@@ -38,7 +38,6 @@ const MostrarConfiguracion = () => {
     const [pruebasDiarias, setPruebasDiarias] = useState(15);
 
     const jwt64 = localStorage.getItem('jwt64');
-    console.log(jwt64);
 
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
@@ -638,8 +637,12 @@ const MostrarConfiguracion = () => {
                         <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Comparte el siguiente link a tus colaboradores
                         </Typography>
-                        <TextField>
-                            {`https://app-mercadolibre-frontend.vercel.app/${localStorage.getItem('jwt64')}`}
+                        <TextField
+                            id="outlined-multiline-flexible-urlColaboradores"
+                            label="Link para colaboradores"
+                            value={`https://app-mercadolibre-frontend.vercel.app/${jwt64}`}
+                            disabled
+                        >
                         </TextField>
                     </Paper>
 
