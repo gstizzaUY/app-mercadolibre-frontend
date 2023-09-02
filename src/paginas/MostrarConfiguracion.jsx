@@ -368,7 +368,7 @@ const MostrarConfiguracion = () => {
                                         Actualizar
                                     </Button>
                                 ) : (
-                                    < Button variant="contained" size="medium" color='danger' disabled>
+                                    < Button variant="contained" size="medium" disabled>
                                         Actualizar
                                     </Button>
                                 )
