@@ -35,6 +35,7 @@ const MostrarConfiguracion = () => {
     const [preguntaPrueba, setPreguntaPrueba] = useState('');
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
+    const [pruebasDiarias, setPruebasDiarias] = useState(15);
 
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
@@ -265,7 +266,13 @@ const MostrarConfiguracion = () => {
     const handleChangePreguntaPrueba = (event) => {
         setPreguntaPrueba(event.target.value);
     };
+
     const handleSubmitPrueba = async () => {
+        setPruebasDiarias(pruebasDiarias - 1);
+        if (pruebasDiarias === 0) {
+            alert('Has alcanzado el límite de pruebas diarias. Por favor, vuelve mañana.');
+            return;
+        }
         try {
             const { data } = await clienteAxios.post(`/configuracion/prueba/${usuario._id}`, {
                 urlPrueba: urlPrueba,
@@ -574,6 +581,8 @@ const MostrarConfiguracion = () => {
                             De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.
                             Usa una URL de un producto de mercadolibre para que YoBot pueda responder.
                             Afina tus instrucciones hasta que el modelo responda de la forma que quieres.
+                            Tienes 15 pruebas diarias para probar tu configuración.
+                            Te quedan {pruebasDiarias} pruebas diarias.
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-url"
