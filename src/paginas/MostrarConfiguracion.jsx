@@ -354,7 +354,6 @@ const MostrarConfiguracion = () => {
                             value={textoPrecio}
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
-                            inputProps={{ maxLength: 200 }}
                             error={textoPrecio.length > 200}
                             helperText={textoPrecio.length > 200 ? 'El texto es muy largo' : ''}
                         />
