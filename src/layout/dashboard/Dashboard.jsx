@@ -51,8 +51,8 @@ const mdTheme = createTheme({
       main: '#422AFB !important',
     },
     background: {
-      default: '#edf2f4 !important',
-      paper: '#8d99ae !important',
+      default: '#dfe6e9 !important',
+      paper: '#b2bec3 !important',
     },
   },
   typography: {
