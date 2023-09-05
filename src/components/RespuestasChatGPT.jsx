@@ -38,11 +38,6 @@ const RespuestasChatGPT = () => {
         };
     }, []);
 
-    const tableStyle = {
-        overflow: 'auto', // scroll
-        marginRight: '20px',
-    };
-
     const columns = [
         {
             accessorKey: 'item.title',
@@ -93,9 +88,8 @@ const RespuestasChatGPT = () => {
         <>
             <div style={{ margin: '25px' }}>
                 <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                    <div style={{ display: 'grid' }}>
+                    <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
                         <MaterialReactTable
-                            style={tableStyle}
                             columns={columns}
                             data={preguntasRespondidas}
                             localization={MRT_Localization_ES}
@@ -190,7 +184,7 @@ const RespuestasChatGPT = () => {
                                 </Box>
                             )}
                         />
-                    </div>
+                    </Container>
                 </ThemeProvider>
             </div >
         </>
