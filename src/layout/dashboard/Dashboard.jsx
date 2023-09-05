@@ -180,7 +180,7 @@ const darkTheme = createTheme({
     },
     body1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '##353b48',
+      color: '#353b48',
       fontWeight: 400,
       fontSize: '1rem',
       letterSpacing: '0.1px',
@@ -188,7 +188,7 @@ const darkTheme = createTheme({
     },
     body2: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '##353b48',
+      color: '#353b48',
       fontWeight: 600,
       fontSize: '1.25rem',
       letterSpacing: '0.1px',
