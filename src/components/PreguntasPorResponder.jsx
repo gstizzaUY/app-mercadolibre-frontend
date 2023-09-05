@@ -98,7 +98,7 @@ const TablaPreguntasPorResponder = () => {
         },
         {
             accessorKey: 'answer.text',
-            header: 'Respuesta chatGPT',
+            header: 'Sugerencia de YoBot',
             size: 120,
             Cell: ({ cell }) =>
                 <Typography variant="body1">

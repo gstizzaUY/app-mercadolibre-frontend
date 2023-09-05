@@ -75,7 +75,7 @@ const RespuestasChatGPT = () => {
         },
         {
             accessorKey: 'answer.text',
-            header: 'Respuesta chatGPT',
+            header: 'YoBot Respondió',
             size: 120,
             Cell: ({ cell }) =>
                 <Typography variant="body1">

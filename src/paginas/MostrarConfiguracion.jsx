@@ -609,7 +609,7 @@ const MostrarConfiguracion = () => {
                         <br />
                         <TextField
                             id="outlined-multiline-flexible-respuesta"
-                            label="Respuesta de ChatGPT"
+                            label="Respuesta de YoBot"
                             multiline
                             maxRows={4}
                             minRows={4}
