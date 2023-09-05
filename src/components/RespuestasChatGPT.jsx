@@ -94,6 +94,7 @@ const RespuestasChatGPT = () => {
                 <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                     <div style={{ display: 'grid' }}>
                         <MaterialReactTable
+                            style={tableStyle}
                             columns={columns}
                             data={preguntasRespondidas}
                             localization={MRT_Localization_ES}
