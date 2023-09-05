@@ -247,7 +247,7 @@ const TablaPreguntasPorResponder = () => {
                                     <FormControl sx={{ mt: 2, minWidth: 120 }}>
                                         <TextField
                                             id="outlined-multiline-flexible"
-                                            label="Respuesta chatGPT"
+                                            label="Sugerencia de YoBot"
                                             multiline
                                             fullWidth
                                             maxRows={6}
