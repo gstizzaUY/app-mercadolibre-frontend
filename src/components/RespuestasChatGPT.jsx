@@ -40,7 +40,7 @@ const RespuestasChatGPT = () => {
 
     const tableStyle = {
         overflow: 'auto', // scroll
-        margin: 'auto',
+        marginRight: '20px',
     };
 
     const columns = [
