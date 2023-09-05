@@ -99,7 +99,7 @@ const mdTheme = createTheme({
     },
     body1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#718096',
+      color: '#2f3640',
       fontWeight: 400,
       fontSize: '1rem',
       letterSpacing: '-0.25px',
@@ -180,7 +180,7 @@ const darkTheme = createTheme({
     },
     body1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#2f3640',
+      color: '#AAB7B8',
       fontWeight: 400,
       fontSize: '1rem',
       letterSpacing: '0.1px',
@@ -188,7 +188,7 @@ const darkTheme = createTheme({
     },
     body2: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#2f3640',
+      color: '#AAB7B8',
       fontWeight: 600,
       fontSize: '1.25rem',
       letterSpacing: '0.1px',
