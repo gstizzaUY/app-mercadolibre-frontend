@@ -416,21 +416,21 @@ function DashboardContent() {
 
             <ListItemButton onClick={handleMostrarDashboard}>
               <ListItemIcon>
-                <DashboardIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
+                <DashboardIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Dashboard" />
             </ListItemButton>
 
             <ListItemButton onClick={handleMostrarPreguntas}>
               <ListItemIcon>
-                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
+                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Preguntas" />
             </ListItemButton>
 
             <ListItemButton onClick={handleMostrarRespuestasChatGPT}>
               <ListItemIcon>
-                <SmartToyIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
+                <SmartToyIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Yobot Respondió" />
             </ListItemButton>
@@ -442,14 +442,14 @@ function DashboardContent() {
 
             <ListItemButton onClick={handleMostrarConfiguracion}  >
               <ListItemIcon>
-                <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
+                <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon >
               <ListItemText primary="Configuración" />
             </ListItemButton>
 
             <ListItemButton onClick={handleMostrarCuenta}  >
               <ListItemIcon>
-                <AccountBoxIcon sx={{ color: userTheme == 'light' ? '#422AFB' : '#FFFFFF' }} />
+                <AccountBoxIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Mi Cuenta" />
             </ListItemButton>
