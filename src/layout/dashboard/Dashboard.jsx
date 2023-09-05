@@ -76,7 +76,7 @@ const mdTheme = createTheme({
     },
     h6: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#1B2559',
+      color: '#353b48',
       letterSpacing: '-0.5px',
       fontWeight: 700,
       fontSize: '2.1rem',
