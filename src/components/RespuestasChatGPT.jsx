@@ -39,7 +39,8 @@ const RespuestasChatGPT = () => {
     }, []);
 
     const tableStyle = {
-        overflow: 'auto' // scroll
+        overflow: 'auto', // scroll
+        margin: 'auto',
     };
 
     const columns = [
