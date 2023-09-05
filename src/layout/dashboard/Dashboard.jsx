@@ -48,7 +48,7 @@ const mdTheme = createTheme({
       main: '#3e2680 !important',
     },
     secondary: {
-      main: '#422AFB !important',
+      main: '#192a56 !important',
     },
     background: {
       default: '#ffffff !important',
@@ -107,7 +107,7 @@ const mdTheme = createTheme({
     },
     body2: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#1B2559',
+      color: '#192a56',
       fontWeight: 600,
       fontSize: '1.25rem',
       letterSpacing: '-0.5px',
