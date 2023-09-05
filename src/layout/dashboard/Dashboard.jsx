@@ -202,7 +202,7 @@ const darkTheme = createTheme({
 });
 
 function DashboardContent() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [mostrarPreguntas, setMostrarPreguntas] = useState(false);
   const [mostrarRespuestas_ChatGPT, setMostrarRespuestas_ChatGPT] = useState(false);
   const [mostrarConfiguracion, setMostrarConfiguracion] = useState(false);
