@@ -489,7 +489,7 @@ function DashboardContent() {
 
                         {/* Título */}
                         <Grid item xs={12}>
-                          <Typography variant="h6" component="h1" gutterBottom mt={3}>
+                          <Typography variant="h4" gutterBottom mt={3}>
                             Tiempos de Respuesta Promedios:
                           </Typography>
                         </Grid>
