@@ -40,8 +40,8 @@ const RespuestasChatGPT = () => {
 
     const columns = [
         {
-            accessorKey: 'item_id',
-            header: 'Item ID',
+            accessorKey: 'item.title',
+            header: 'Producto',
             size: 50,
             Cell: ({ cell }) =>
                 <Typography variant="body1">
