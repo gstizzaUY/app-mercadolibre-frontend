@@ -52,7 +52,7 @@ const mdTheme = createTheme({
     },
     background: {
       default: '#8ecae6 !important',
-      paper: '#219ebc !important',
+      paper: '#023047 !important',
     },
   },
   typography: {
