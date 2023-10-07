@@ -58,52 +58,7 @@ const CuentaUsuario = ({ userData }) => {
                                 <Typography variant="body1">Fecha Fin: {' '}{formatDate(usuario.paypal.suscription.finish_time)}</Typography>
                             </Grid>
                         </Grid>
-                        {/* Mostrar Botón Actualizar Suscripción si el usuario tiene una suscripción activa o finalizó su período free*/}
-                        {(usuario.paypal.suscription.status !== 'ACTIVE' || usuario.paypal.suscription.status == 'TRIAL') && (
-                            <Grid container spacing={2} >
-                                <Grid item xs={12}>
-                                    <br />
-                                    {/* Mostrar botón de Actualizar Suscripción Mensual */}
-                                    <Button variant="contained" color="primary" onClick={async () => {
-                                        setLoading(true);
-                                        const crearSuscripcion = await clienteAxios.post('/payment/create-suscription', {
-                                            payer: usuario._id,
-                                            plan: import.meta.env.VITE_PAYPAL_PLAN_MENSUAL_ID
-                                        });
-                                        if (crearSuscripcion.status === 200) {
-                                            setLoading(false);
-                                            window.location.href = crearSuscripcion.data.urlRedirect, '_blank';
-                                        } else {
-                                            console.log(crearSuscripcion);
-                                        }
-                                    }
-                                    }>
-                                        Suscribite por U$S 49,99 al mes
-                                        {loading && <CircularProgress size={24} style={{ marginLeft: 10, color: "white" }} />}
-                                    </Button>
-                                </Grid>
-                                <Grid item xs={12}>
-                                    {/* Mostrar botón de Actualizar Suscripción Anual */}
-                                    <Button variant="contained" color="primary" onClick={async () => {
-                                        setLoading(true);
-                                        const crearSuscripcion = await clienteAxios.post('/payment/create-suscription', {
-                                            payer: usuario._id,
-                                            plan: import.meta.env.VITE_PAYPAL_PLAN_ANUAL_ID
-                                        });
-                                        if (crearSuscripcion.status === 200) {
-                                            setLoading(false);
-                                            window.location.href = crearSuscripcion.data.urlRedirect, '_blank';
-                                        } else {
-                                            console.log(crearSuscripcion);
-                                        }
-                                    }
-                                    }>
-                                        Suscribite por U$S 499,99 al año
-                                        {loading && <CircularProgress size={24} style={{ marginLeft: 10, color: "white" }} />}
-                                    </Button>
-                                </Grid>
-                            </Grid>
-                        )}
+
 
                     </Paper>
                 </Container>
