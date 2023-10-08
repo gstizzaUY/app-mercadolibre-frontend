@@ -35,7 +35,7 @@ const MostrarConfiguracion = () => {
     const [preguntaPrueba, setPreguntaPrueba] = useState('');
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
-    const [pruebasDiarias, setPruebasDiarias] = useState(15);
+    const [pruebasDiarias, setPruebasDiarias] = useState(100);
     const jwt64 = localStorage.getItem('jwt64');
 
     useEffect(() => {
@@ -591,8 +591,8 @@ const MostrarConfiguracion = () => {
                             minRows={2}
                             value={urlPrueba}
                             onChange={handleUrlPrueba}
-                            error={urlPrueba.length > 200}
-                            helperText={urlPrueba.length > 200 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 200 caracteres` : ''}
+                            error={urlPrueba.length > 400}
+                            helperText={urlPrueba.length > 400 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 400 caracteres` : ''}
                         />
                         <br />
                         <TextField
@@ -617,7 +617,7 @@ const MostrarConfiguracion = () => {
                             value={respuestaPrueba}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {urlPrueba.length < 200 && preguntaPrueba.length < 500 ? (
+                            {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
                                 <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
                                     Probar
                                 </Button>
