@@ -43,162 +43,179 @@ import notificacion from '../../assets/notification-begin.mp3';
 const drawerWidth = 240;
 const mdTheme = createTheme({
   palette: {
-    mode: 'light',
-    primary: {
-      main: '#3e2680 !important',
-    },
-    secondary: {
-      main: '#192a56 !important',
-    },
-    background: {
-      default: '#ffffff !important',
-      paper: '#f5f6fa !important',
-    },
+      mode: 'light',
+      primary: {
+          main: '#3e2680 !important',
+      },
+      secondary: {
+          main: '#192a56 !important',
+      },
+      background: {
+          default: '#ffffff !important',
+          paper: '#f5f6fa !important',
+      },
   },
   typography: {
-    fontFamily: 'Varela Round, DM Sans, sans-serif',
-    h1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
+      h1: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 700,
+          fontSize: '3.5rem',
+      },
+      h2: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 600,
+          fontSize: '3.2rem',
+      },
+      h3: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '2.5rem',
+      },
+      h4: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1.5rem',
+      },
+      h5: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1.4rem',
+      },
+      h6: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          color: '#353b48',
+          fontWeight: 400,
+          fontSize: '1.3rem',
+      },
 
-    },
-    h2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      fontSize: '3.2rem',
-    },
-    h3: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    h4: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      letterSpacing: '-0.5px',
-      fontWeight: 700,
-      fontSize: '1.5rem',
-    },
-    h6: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#353b48',
-      letterSpacing: '-0.5px',
-      fontWeight: 700,
-      fontSize: '2.1rem',
-    },
-    h5: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    subtitle1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    subtitle2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    button: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      fontWeight: 700,
-    },
-    overline: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    body1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#2f3640',
-      fontWeight: 400,
-      fontSize: '1rem',
-      letterSpacing: '-0.25px',
-      //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
-    },
-    body2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#192a56',
-      fontWeight: 600,
-      fontSize: '1.25rem',
-      letterSpacing: '-0.5px',
-      //textShadow: '0.5px 0.5px 0.5px rgba(0, 0, 0, 0.25)',
-    },
-    caption: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
+      subtitle1: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1.1rem',
+      },
+      subtitle2: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1rem',
+      },
+      button: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 700,
+      },
+      overline: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+      },
+      body1: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          color: '#2f3640',
+          fontWeight: 400,
+          fontSize: '1rem',
+          letterSpacing: '-0.25px',
+          //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
+      },
+      body2: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          color: '#192a56',
+          fontWeight: 600,
+          fontSize: '0.8rem',
+      },
+      caption: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+      },
 
   },
   shape: {
-    borderRadius: 8,
+      borderRadius: 8,
   },
 });
 const darkTheme = createTheme({
   palette: {
-    mode: 'dark',
-    primary: {
-      main: '#2E86C1 !important',
-    },
-    secondary: {
-      main: '#17f9ff !important',
-    },
-    background: {
-      default: '#353740 !important',
-      paper: '#000000 !important',
-    },
+      mode: 'dark',
+      primary: {
+          main: '#2E86C1 !important',
+      },
+      secondary: {
+          main: '#17f9ff !important',
+      },
+      background: {
+          default: '#353740 !important',
+          paper: '#000000 !important',
+      },
   },
   typography: {
-    fontFamily: 'Varela Round, DM Sans, sans-serif',
-    h1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
+      h1: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 700,
+          fontSize: '3.5rem',
+      },
+      h2: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontSize: '3.2rem',
+          fontWeight: 600,
+          fontSize: '3.2rem',
+      },
+      h3: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '2.5rem',
+      },
+      h4: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1.2rem',
+      },
+      h5: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1.4rem',
+      },
+      h6: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          color: '#AAB7B8',
+          fontWeight: 400,
+          fontSize: '1.3rem',
+      },
 
-    },
-    h2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      fontSize: '3.2rem',
-    },
-    h3: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    h4: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      letterSpacing: '-0.5px',
-      fontWeight: 700,
-      fontSize: '1.5rem',
-    },
-    h6: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#AAB7B8',
-      letterSpacing: '-0.5px',
-      fontWeight: 700,
-      fontSize: '2.1rem',
-    },
-    h5: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    subtitle1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    subtitle2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    button: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      fontWeight: 700,
-    },
-    overline: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
-    body1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#AAB7B8',
-      fontWeight: 400,
-      fontSize: '1rem',
-      letterSpacing: '0.1px',
-      //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
-    },
-    body2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-      color: '#AAB7B8',
-      fontWeight: 600,
-      fontSize: '1.25rem',
-      letterSpacing: '0.1px',
-      //textShadow: '0.5px 0.5px 0.5px rgba(0, 0, 0, 0.25)',
-    },
-    caption: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
-    },
+      subtitle1: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1.1rem',
+      },
+      subtitle2: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 400,
+          fontSize: '1rem',
+      },
+      button: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          fontWeight: 700,
+      },
+      overline: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+      },
+      body1: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          color: '#AAB7B8',
+          fontWeight: 400,
+          fontSize: '1rem',
+          letterSpacing: '0.1px',
+          //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
+      },
+      body2: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+          color: '#AAB7B8',
+          fontWeight: 600,
+          fontSize: '0.8rem',
+      },
+      caption: {
+          fontFamily: 'Varela Round, DM Sans, sans-serif',
+      },
   },
-
+  shape: {
+      borderRadius: 8,
+  },
 });
 
 function DashboardContent() {

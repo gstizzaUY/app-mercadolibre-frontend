@@ -24,7 +24,7 @@ export default function Chart() {
               <Typography
                 variant="h4"
                 color="primary"
-                align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens7
+                align= 'left'
                 mt={2}
                 mb={2}
               >
