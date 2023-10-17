@@ -2,6 +2,8 @@ import * as React from 'react';
 import { useState } from 'react';
 import { ThemeProvider, useTheme } from '@mui/material/styles';
 import { Container, Typography, useMediaQuery } from '@mui/material';
+import Grid from '@mui/material/Grid';
+import Paper from '@mui/material/Paper';
 import { darkTheme, mdTheme } from './Dashboard';
 import useUsuario from '../../hooks/useUsuario';
 
