@@ -4,6 +4,10 @@ import { ThemeProvider, useTheme } from '@mui/material/styles';
 import { Container, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { darkTheme, mdTheme } from './Dashboard';
 import useUsuario from '../../hooks/useUsuario';
 
