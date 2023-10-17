@@ -20,26 +20,17 @@ export default function Chart() {
   return (
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
       <Container maxWidth="lg" style={{ marginTop: "5px" }}>
-        <Grid container spacing={3}>
+        <Grid container spacing={1}>
           <Grid item xs={12} md={12} lg={12}>
-            <Paper
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                // modificar la altura del paper según el tamaño de la pantalla
-                height: 50,
-              }}
-            >
               <Typography
                 variant="h4"
                 color="primary"
                 gutterBottom
                 align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens7
-                mt={3}
+                mt={2}
               >
                 Bienvenidos a YoBot!
               </Typography>
-            </Paper>
           </Grid>
 
           <Grid item xs={12} md={12} lg={12}>
