@@ -479,7 +479,7 @@ function DashboardContent() {
                               p: 2,
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 340,
+                              height: 440,
                             }}
                           >
                             <Chart />
