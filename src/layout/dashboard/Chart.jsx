@@ -25,7 +25,6 @@ export default function Chart() {
               <Typography
                 variant="h4"
                 color="primary"
-                gutterBottom
                 align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens7
                 mt={2}
               >
