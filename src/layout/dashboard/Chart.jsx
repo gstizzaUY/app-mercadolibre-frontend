@@ -34,14 +34,26 @@ export default function Chart() {
               >
                 Bienvenidos a YoBot!
               </Typography>
-
-              {!isMobile && (
-                <Typography variant="body1" gutterBottom>
-                  YoBot responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar YoBot para respoder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen. YoBot te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.
-                </Typography>
-              )}
-
             </Paper>
+          </Grid>
+
+          <Grid item xs={12} md={12} lg={12}>
+          <Accordion>
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon />}
+                aria-controls="panel1a-content"
+                id="panel1a-header"
+              >
+                <Typography>Responde automáticamente con tecnología de ChatGPT</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography>
+                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+                  malesuada lacus ex, sit amet blandit leo lobortis eget.
+                </Typography>
+              </AccordionDetails>
+            </Accordion>
+
           </Grid>
         </Grid>
       </Container>
