@@ -34,7 +34,8 @@ export default function Chart() {
                 variant="h4"
                 color="primary"
                 gutterBottom
-                align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens
+                align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens7
+                mt={3}
               >
                 Bienvenidos a YoBot!
               </Typography>
