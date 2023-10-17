@@ -55,7 +55,7 @@ export default function MetricsResponseTotal() {
             // mostrar el resultado en minutos
             Math.round((usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
          usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-         usuario.mercadolibre.metrics.responses.weekend.response_time) / 3) + 'min'
+         usuario.mercadolibre.metrics.responses.weekend.response_time) / 3) + ' min'
 
         }
       </Typography>
