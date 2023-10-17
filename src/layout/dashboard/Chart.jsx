@@ -19,7 +19,6 @@ export default function Chart() {
 
   return (
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-      <Container maxWidth="lg" style={{ marginTop: "5px" }}>
         <Grid>
           <Grid item xs={12} md={12} lg={12}>
               <Typography
@@ -50,7 +49,6 @@ export default function Chart() {
 
           </Grid>
         </Grid>
-      </Container>
     </ThemeProvider>
   );
 }
