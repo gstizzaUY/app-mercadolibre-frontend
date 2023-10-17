@@ -27,7 +27,7 @@ export default function Chart() {
                 display: 'flex',
                 flexDirection: 'column',
                 // modificar la altura del paper según el tamaño de la pantalla
-                height: isMobile ? 400 : 240,
+                height: 240,
               }}
             >
               <Typography
@@ -52,8 +52,7 @@ export default function Chart() {
               </AccordionSummary>
               <AccordionDetails>
                 <Typography>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-                  malesuada lacus ex, sit amet blandit leo lobortis eget.
+                YoBot responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar YoBot para respoder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen. YoBot te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.
                 </Typography>
               </AccordionDetails>
             </Accordion>
