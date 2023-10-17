@@ -27,7 +27,7 @@ export default function Chart() {
                 display: 'flex',
                 flexDirection: 'column',
                 // modificar la altura del paper según el tamaño de la pantalla
-                height: 240,
+                height: 50,
               }}
             >
               <Typography
