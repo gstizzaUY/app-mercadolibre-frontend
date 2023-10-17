@@ -26,6 +26,7 @@ export default function Chart() {
                 color="primary"
                 align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens7
                 mt={2}
+                mb={2}
               >
                 Bienvenidos a YoBot!
               </Typography>
