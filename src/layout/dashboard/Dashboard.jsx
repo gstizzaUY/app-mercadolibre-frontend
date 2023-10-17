@@ -297,7 +297,6 @@ function DashboardContent() {
     setOpen(!open);
   };
 
-
   const handleMostrarPreguntas = () => {
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
@@ -471,7 +470,7 @@ function DashboardContent() {
                 mostrarCuenta ? <CuentaUsuario /> :
                   mostrarDashboard ?
 
-                    <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+                    <Container maxWidth="lg" sx={{ mt: 1, mb: 1 }}>
                       <Grid container spacing={3}>
                         {/* Chart */}
                         <Grid item xs={12} md={12} lg={12}>
