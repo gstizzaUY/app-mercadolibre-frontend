@@ -37,8 +37,8 @@ export default function MetricsResponseTotal() {
       </Typography>
       <Typography variant="h2" color={
         (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
-        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-        usuario.mercadolibre.metrics.responses.weekends.response_time) / 3 < 60 ? '#58D68D' : 'error'} gutterBottom>
+         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekend.response_time) / 3 < 60 ? '#58D68D' : 'error'} gutterBottom>
         {/* usuario.mercadolibre.metrics.responses.total.response_time < 60 ? '#58D68D' : 'error'} gutterBottom> */}
         {
           usuario.mercadolibre.metrics.responses.total.response_time > 60 ?
