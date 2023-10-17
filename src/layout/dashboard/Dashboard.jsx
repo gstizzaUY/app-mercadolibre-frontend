@@ -474,15 +474,15 @@ function DashboardContent() {
                       <Grid container spacing={3}>
                         {/* Chart */}
                         <Grid item xs={12} md={12} lg={12}>
-                          <Paper
+                          {/* <Paper
                             sx={{
                               display: 'flex',
                               flexDirection: 'column',
                               height: 240,
                             }}
-                          >
+                          > */}
                             <Chart />
-                          </Paper>
+                          {/* </Paper> */}
                         </Grid>
 
                         {/* Título */}
