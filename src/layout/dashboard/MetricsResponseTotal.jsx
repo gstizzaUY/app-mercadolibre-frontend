@@ -41,11 +41,21 @@ export default function MetricsResponseTotal() {
          usuario.mercadolibre.metrics.responses.weekend.response_time) / 3 < 60 ? '#58D68D' : 'error'} gutterBottom>
         {/* usuario.mercadolibre.metrics.responses.total.response_time < 60 ? '#58D68D' : 'error'} gutterBottom> */}
         {
-          usuario.mercadolibre.metrics.responses.total.response_time > 60 ?
+        (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekend.response_time) > 60 ?
             // mostrar el resultado en horas con minutos
-            `${Math.floor(usuario.mercadolibre.metrics.responses.total.response_time / 60)}h ${usuario.mercadolibre.metrics.responses.total.response_time % 60} min` :
+            `${Math.floor(
+        (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekend.response_time) / 60)}h 
+         ${        (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekend.response_time) % 60} min` :
             // mostrar el resultado en minutos
-            `${usuario.mercadolibre.metrics.responses.total.response_time} min`
+            `${        (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
+         usuario.mercadolibre.metrics.responses.weekend.response_time)} min`
 
         }
       </Typography>
