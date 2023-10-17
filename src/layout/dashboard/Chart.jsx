@@ -22,7 +22,8 @@ export default function Chart() {
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
-                height: 240,
+                // modificar la altura del paper según el tamaño de la pantalla
+                height: isMobile ? 400 : 240,
               }}
             >
               <Typography
