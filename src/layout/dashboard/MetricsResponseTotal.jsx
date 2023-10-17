@@ -63,16 +63,10 @@ export default function MetricsResponseTotal() {
 
       </Typography>
 
-
       <Typography component="p" variant="body1">
         Últimos 14 días
       </Typography>
-      {/* <Typography variant='body1' sx={{ flex: 1 }}>
-        el 10 de agosto, 2023
-      </Typography> */}
-      <div>
-      </div>
+
     </ThemeProvider>
   );
-
 }

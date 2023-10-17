@@ -9,7 +9,6 @@ export default function Chart() {
   const { usuario, setUsuario } = useUsuario();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
 
   return (
@@ -23,14 +22,7 @@ export default function Chart() {
         >
           Bienvenidos a YoBot!
         </Typography>
-        {/* <Typography
-          variant="body2"
-          color="secondary"
-          gutterBottom
-          align={isMobile ? 'center' : 'left'} // Center on mobile, left on larger screens
-        >
-          Tecnología ChatGpt de OpenAI para responder preguntas de usuarios en mercadolibre
-        </Typography> */}
+
         {!isMobile && (
           <Typography variant="body1" gutterBottom>
             YoBot responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar YoBot para respoder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen. YoBot te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.
