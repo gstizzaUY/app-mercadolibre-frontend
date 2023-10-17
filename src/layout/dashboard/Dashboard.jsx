@@ -478,7 +478,7 @@ function DashboardContent() {
                             sx={{
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 440,
+                              height: 400,
                             }}
                           >
                             <Chart />
