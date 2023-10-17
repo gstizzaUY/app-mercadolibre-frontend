@@ -470,7 +470,7 @@ function DashboardContent() {
                 mostrarCuenta ? <CuentaUsuario /> :
                   mostrarDashboard ?
 
-                    <Container maxWidth="lg" sx={{ mt: 1, mb: 1 }}>
+                    <Container maxWidth="lg" sx={{ mt: 2, mb: 1 }}>
                       <Grid container spacing={3}>
                         {/* Chart */}
                         <Grid item xs={12} md={12} lg={12}>
@@ -479,7 +479,7 @@ function DashboardContent() {
                               p: 2,
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 240,
+                              height: 340,
                             }}
                           >
                             <Chart />
