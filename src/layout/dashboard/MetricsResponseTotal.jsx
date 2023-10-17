@@ -33,7 +33,7 @@ export default function MetricsResponseTotal() {
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
       <Typography variant="h4" color="primary" gutterBottom mt={3}>
-        Total
+        Promedio Total
       </Typography>
       <Typography variant="h2" color={
         (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
