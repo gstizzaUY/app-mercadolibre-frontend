@@ -200,8 +200,6 @@ const darkTheme = createTheme({
           color: '#AAB7B8',
           fontWeight: 400,
           fontSize: '1rem',
-          letterSpacing: '0.1px',
-          //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
       },
       body2: {
           fontFamily: 'Varela Round, DM Sans, sans-serif',
