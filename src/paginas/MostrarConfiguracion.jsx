@@ -312,7 +312,7 @@ const MostrarConfiguracion = () => {
                         gutterBottom>
                         Configuración
                     </Typography>
-                    <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
+                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Respuestas Automáticas
                         </Typography>
