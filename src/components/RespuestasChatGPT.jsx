@@ -46,7 +46,7 @@ const RespuestasChatGPT = () => {
             header: 'Producto',
             size: 50,
             Cell: ({ cell }) =>
-                <Typography variant= {isMobile ? 'caption' : 'h6'}>
+                <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
                 </Typography>
         },
@@ -71,7 +71,7 @@ const RespuestasChatGPT = () => {
             header: 'Pregunta',
             size: 120,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'h6'}>
+            <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
                 </Typography>
         },
@@ -80,7 +80,7 @@ const RespuestasChatGPT = () => {
             header: 'YoBot Respondió',
             size: 150,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'h6'}>
+            <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
                 </Typography>
         },
