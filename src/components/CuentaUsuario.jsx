@@ -25,19 +25,19 @@ const CuentaUsuario = ({ userData }) => {
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" style={{ marginTop: "30px" }}>
                     <Paper elevation={0} style={{ padding: "20px" }}>
-                        <Typography variant="h4" gutterBottom color={'primary'}>
+                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Cuenta Vinculada
                         </Typography>
                         <Grid container spacing={2} alignItems="center">
                             <Grid item xs={12} sm={6}>
                                 <Typography variant="body1">Usuario Mercadolibre:</Typography>
                                 <Link href={usuario.mercadolibre.user.permalink}>
-                                    <Typography variant="body2">{usuario.mercadolibre.user.nickname}</Typography>
+                                    <Typography variant="h6" fontWeight={700}>{usuario.mercadolibre.user.nickname}</Typography>
                                 </Link>
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <Typography variant="body1">País:&nbsp;</Typography>
-                                <Typography variant="body2">{usuario.mercadolibre.user.country_id}</Typography>
+                                <Typography variant="h6" fontWeight={700}>{usuario.mercadolibre.user.country_id}</Typography>
                             </Grid>
                         </Grid>
                     </Paper>
