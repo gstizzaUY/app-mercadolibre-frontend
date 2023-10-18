@@ -51,7 +51,7 @@ const RespuestasChatGPT = () => {
                 </Typography>
         },
         {
-            accessorKey: 'updatedAt',
+            accessorKey: 'createdAt',
             header: 'Fecha',
             size: 90,
             // formatear la fecha
