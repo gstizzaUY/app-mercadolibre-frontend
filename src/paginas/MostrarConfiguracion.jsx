@@ -304,7 +304,7 @@ const MostrarConfiguracion = () => {
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Respuestas Automáticas
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
