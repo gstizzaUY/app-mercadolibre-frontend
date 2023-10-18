@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import {Typography, useMediaQuery} from '@mui/material';
+import { Typography, useMediaQuery } from '@mui/material';
 import { ThemeProvider, useTheme } from '@mui/material/styles';
 import { darkTheme, mdTheme } from './Dashboard';
 import useUsuario from '../../hooks/useUsuario';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import Typography from '@mui/material/Typography';
-import { ThemeProvider } from '@mui/material/styles';
+import { Typography, useMediaQuery } from '@mui/material';
+import { ThemeProvider, useTheme } from '@mui/material/styles';
 import { darkTheme, mdTheme } from './Dashboard';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
@@ -32,7 +32,12 @@ export default function MetricsResponseTotal() {
   return (
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-      <Typography variant="body1" color="primary" gutterBottom mt={3} fontWeight={700}>
+      <Typography
+        variant={isMobile ? "body1" : "h4"}
+        color="primary"
+        gutterBottom mt={3}
+        fontWeight={700}
+        textAlign={'center'}>
         Fin de Semana
       </Typography>
       <Typography variant="h3" fontWeight={700} color={
