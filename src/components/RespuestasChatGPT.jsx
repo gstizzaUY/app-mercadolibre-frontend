@@ -110,7 +110,7 @@ const RespuestasChatGPT = () => {
                                 backgroundColor: theme.palette.background.paper,
                             }),
                         }}
-                        muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 350px)' } }}
+                        muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 370px)' } }}
                         initialState={{
                             sorting: [{ id: 'updatedAt', desc: true }],
                         }}
