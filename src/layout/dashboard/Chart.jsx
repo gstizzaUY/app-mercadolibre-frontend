@@ -33,8 +33,8 @@ export default function Chart() {
               </Typography>
           </Grid>
 
-          <Grid item xs={12} md={9} lg={9} xl={9}>
-          <Accordion align= 'center'>
+          <Grid item xs={12} md={12} lg={12} xl={12}>
+          <Accordion>
               <AccordionSummary
                 expandIcon={<ExpandMoreIcon />}
                 aria-controls="panel1a-content"
