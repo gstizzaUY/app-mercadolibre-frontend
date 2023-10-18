@@ -84,6 +84,15 @@ const RespuestasChatGPT = () => {
                     {cell.getValue()}
                 </Typography>
         },
+        {
+            accessorKey: 'answer.date_created',
+            header: 'Fecha Respuesta',
+            size: 150,
+            Cell: ({ cell }) =>
+            <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    {cell.getValue()}
+                </Typography>
+        },
     ];
 
     return (
