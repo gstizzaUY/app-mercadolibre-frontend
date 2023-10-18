@@ -35,7 +35,7 @@ export default function MetricsResponseTotal() {
       <Typography variant="body1" color="primary" gutterBottom mt={3} fontWeight={700}>
         Horario No Laboral
       </Typography>
-      <Typography variant="h5" color={
+      <Typography variant="h4" color={
         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
         {
           usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time > 60 ?
@@ -46,7 +46,7 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="body2">
+      <Typography component="p" variant="body1">
         Lun a Vie de 18 a 24hs
       </Typography>
       <div>
