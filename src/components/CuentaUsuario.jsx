@@ -23,7 +23,7 @@ const CuentaUsuario = ({ userData }) => {
     return (
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                <Container maxWidth="lg" style={{ marginTop: "30px" }}>
+                <Container maxWidth="xl" style={{ marginTop: "30px" }}>
                     <Paper elevation={0} style={{ padding: "20px" }}>
                         <Typography variant="h4" gutterBottom color={'primary'}>
                             Cuenta Vinculada

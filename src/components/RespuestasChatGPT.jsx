@@ -88,7 +88,7 @@ const RespuestasChatGPT = () => {
         <>
             <div style={{ margin: '25px' }}>
                 <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                    <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+                    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                         <MaterialReactTable
                             columns={columns}
                             data={preguntasRespondidas}

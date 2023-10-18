@@ -485,7 +485,7 @@ function DashboardContent() {
                 mostrarCuenta ? <CuentaUsuario /> :
                   mostrarDashboard ?
 
-                    <Container maxWidth="lg" sx={{ mt: 2, mb: 1 }}>
+                    <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
                       <Grid container spacing={3}>
                         {/* Chart */}
                         <Grid item xs={12}>
