@@ -120,7 +120,7 @@ const TablaPreguntasPorResponder = () => {
 
     return (
         <>
-            <div style={{ margin: '5px' }}>
+            {/* <div style={{ margin: '5px' }}> */}
                 <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
                     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
                         <MaterialReactTable
@@ -264,7 +264,7 @@ const TablaPreguntasPorResponder = () => {
                         </Dialog>
                     </Container>
                 </ThemeProvider>
-            </div>
+            {/* </div> */}
         </>
     );
 };
