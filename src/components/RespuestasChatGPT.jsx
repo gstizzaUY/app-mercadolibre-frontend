@@ -52,7 +52,7 @@ const RespuestasChatGPT = () => {
         },
         {
             accessorKey: 'createdAt',
-            header: 'Fecha',
+            header: 'Pregunta Creada en',
             size: 90,
             // formatear la fecha
             Cell: ({ cell }) => {
@@ -76,17 +76,8 @@ const RespuestasChatGPT = () => {
                 </Typography>
         },
         {
-            accessorKey: 'answer.text',
-            header: 'YoBot Respondió',
-            size: 150,
-            Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
-                </Typography>
-        },
-        {
             accessorKey: 'updatedAt',
-            header: 'Fecha Respuesta',
+            header: 'Respuesta hecha en',
             size: 90,
             Cell: ({ cell }) => {
                 const date = new Date(cell.getValue());
@@ -98,6 +89,15 @@ const RespuestasChatGPT = () => {
                 const formattedDate = `${day}/${month}/${year} ${hours}:${minutes}`;
                 return <Typography variant= {isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
             },
+        },
+        {
+            accessorKey: 'answer.text',
+            header: 'YoBot Respondió',
+            size: 150,
+            Cell: ({ cell }) =>
+            <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    {cell.getValue()}
+                </Typography>
         },
     ];
 
