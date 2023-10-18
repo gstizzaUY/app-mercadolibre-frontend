@@ -40,7 +40,7 @@ export default function MetricsResponseTotal() {
         gutterBottom mt={3}
         fontWeight={700}
         textAlign={'center'}>
-        { insMobile ? 'H. No Laboral' : 'Horario No Laboral'}
+        { isMobile ? 'H. No Laboral' : 'Horario No Laboral'}
       </Typography>
       <Typography variant="h3" textAlign={'center'} fontWeight={700} color={
         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
