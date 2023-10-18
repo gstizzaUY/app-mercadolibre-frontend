@@ -508,7 +508,7 @@ function DashboardContent() {
                         <Grid item xs={6} md={4} lg={3}>
                           <Paper
                             sx={{
-                              p: 2,
+                              p: 1,
                               display: 'flex',
                               flexDirection: 'column',
                               height: 240,
@@ -521,7 +521,7 @@ function DashboardContent() {
                         <Grid item xs={6} md={4} lg={3}>
                           <Paper
                             sx={{
-                              p: 2,
+                              p: 1,
                               display: 'flex',
                               flexDirection: 'column',
                               height: 240,
@@ -534,7 +534,7 @@ function DashboardContent() {
                         <Grid item xs={6} md={4} lg={3}>
                           <Paper
                             sx={{
-                              p: 2,
+                              p: 1,
                               display: 'flex',
                               flexDirection: 'column',
                               height: 240,
@@ -547,7 +547,7 @@ function DashboardContent() {
                         <Grid item xs={6} md={4} lg={3}>
                           <Paper
                             sx={{
-                              p: 2,
+                              p: 1,
                               display: 'flex',
                               flexDirection: 'column',
                               height: 240,
