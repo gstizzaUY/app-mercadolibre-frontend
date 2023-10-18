@@ -402,7 +402,6 @@ const MostrarConfiguracion = () => {
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-medios-pago"
-                            //label="De instrucciones al modelo para que responda preguntas sobre medios de pago"
                             multiline
                             maxRows={4}
                             minRows={4}
@@ -411,6 +410,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePromptMediosPago}
                             error={textoMediosPago.length > 450}
                             helperText={textoMediosPago.length > 450 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 450 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptMediosPago ? (
@@ -440,7 +440,6 @@ const MostrarConfiguracion = () => {
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-garantia"
-                            // label="De instrucciones al modelo para que responda preguntas sobre garantía"
                             multiline
                             maxRows={4}
                             minRows={4}
@@ -449,6 +448,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePromptGarantia}
                             error={textoGarantia.length > 450}
                             helperText={textoGarantia.length > 450 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 450 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptGarantia ? (
@@ -478,7 +478,6 @@ const MostrarConfiguracion = () => {
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-envio"
-                            // label="De instrucciones al modelo para que responda preguntas sobre envío"
                             multiline
                             maxRows={4}
                             minRows={4}
@@ -487,6 +486,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePromptEnvio}
                             error={textoEnvio.length > 450}
                             helperText={textoEnvio.length > 450 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 450 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptEnvio ? (
@@ -516,7 +516,6 @@ const MostrarConfiguracion = () => {
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-condicion-producto"
-                            // label="De instrucciones al modelo para que responda preguntas sobre la condición del producto"
                             multiline
                             maxRows={4}
                             minRows={4}
@@ -525,6 +524,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePromptCondicionProducto}
                             error={textoCondicionProducto.length > 450}
                             helperText={textoCondicionProducto.length > 450 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 450 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptCondicionProducto ? (
@@ -554,7 +554,6 @@ const MostrarConfiguracion = () => {
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-otros"
-                            //label="De instrucciones al modelo para que responda preguntas sobre otros temas"
                             multiline
                             maxRows={4}
                             minRows={4}
@@ -563,6 +562,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePromptOtros}
                             error={textoOtros.length > 1500}
                             helperText={textoOtros.length > 1500 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 1500 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptOtros ? (
@@ -602,6 +602,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleUrlPrueba}
                             error={urlPrueba.length > 400}
                             helperText={urlPrueba.length > 400 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 400 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <br />
                         <TextField
@@ -614,6 +615,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePreguntaPrueba}
                             error={preguntaPrueba.length > 500}
                             helperText={preguntaPrueba.length > 500 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 500 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <br />
                         <TextField
@@ -624,6 +626,7 @@ const MostrarConfiguracion = () => {
                             minRows={4}
                             disabled
                             value={respuestaPrueba}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
@@ -658,6 +661,7 @@ const MostrarConfiguracion = () => {
                             value={`https://app-mercadolibre-frontend.vercel.app/${jwt64}`}
                             disabled
                             multiline
+                            sx={{ padding: '10px'}}
                         >
                         </TextField>
                     </Paper>
