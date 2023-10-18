@@ -602,7 +602,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleUrlPrueba}
                             error={urlPrueba.length > 400}
                             helperText={urlPrueba.length > 400 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 400 caracteres` : ''}
-                            sx={{ paddingx: '10px', paddingBottom: '10px'}}
+                            sx={{ padding: '5px' }}
                         />
                         <br />
                         <TextField
@@ -615,7 +615,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePreguntaPrueba}
                             error={preguntaPrueba.length > 500}
                             helperText={preguntaPrueba.length > 500 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 500 caracteres` : ''}
-                            sx={{ paddingx: '10px', paddingBottom: '10px'}}
+                            sx={{ padding: '5px' }}
                         />
                         <br />
                         <TextField
@@ -626,7 +626,7 @@ const MostrarConfiguracion = () => {
                             minRows={4}
                             disabled
                             value={respuestaPrueba}
-                            sx={{ paddingx: '10px', paddingBottom: '10px'}}
+                            sx={{ padding: '5px' }}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
