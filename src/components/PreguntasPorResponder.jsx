@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography, useTheme, useMediaQuery } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
 import { io } from 'socket.io-client';
@@ -17,6 +17,8 @@ const TablaPreguntasPorResponder = () => {
     const [selectedRow, setSelectedRow] = useState(null); // Nuevo estado para mantener la fila seleccionada
     const [playSound] = useSound(notificacion);
     const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     useEffect(() => {
         const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
@@ -120,150 +122,149 @@ const TablaPreguntasPorResponder = () => {
 
     return (
         <>
-            {/* <div style={{ margin: '5px' }}> */}
-                <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
-                    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                        <MaterialReactTable
-                            columns={columns}
-                            data={preguntasPorResponder}
-                            localization={MRT_Localization_ES}
-                            editingMode="modal" //default
-                            enableEditing
-                            enableColumnOrdering={true}
-                            positionActionsColumn="last"
-                            onEditingRowSave={handleSaveRowEdits}
-                            onEditingRowCancel={handleCancelRowEdits}
-                            enableStickyHeader
-                            enableStickyFooter
-                            muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
-                            muiTableHeadCellProps={{
-                                sx: (theme) => ({
-                                    backgroundColor: theme.palette.background.paper,
-                                }),
-                            }}
-                            renderTopToolbarCustomActions={({ table }) => (
-                                <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
-                                    <Typography variant="h4" color="primary" gutterBottom>
-                                        Preguntas Por Responder
-                                    </Typography>
-                                </Box>
-                            )}
-                            initialState={{ sorting: [{ id: 'updatedAt', desc: true }], }}
-                            renderRowActions={({ row }) => (
-                                <Box sx={{ display: 'flex', gap: '1rem' }}>
-                                    <Button variant="contained" size="small" color="primary" sx={{ borderRadius: '2px' }} onClick={() => handleClickOpen(row)}>Editar</Button>
-                                </Box>
-                            )}
-                            renderDetailPanel={({ row }) => (
-                                <Box
-                                    sx={{
-                                        display: 'grid',
-                                        margin: 'auto',
-                                        width: '100%',
-                                    }}
-                                >
+            <Typography
+                variant= {isMobile ? 'h4' : 'h2'}
+                fontWeight={700}
+                color="primary"
+                gutterBottom>
+                Preguntas Por Responder
+            </Typography>
+            <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
+                <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                    <MaterialReactTable
+                        columns={columns}
+                        data={preguntasPorResponder}
+                        localization={MRT_Localization_ES}
+                        editingMode="modal" //default
+                        enableEditing
+                        enableColumnOrdering={true}
+                        positionActionsColumn="last"
+                        onEditingRowSave={handleSaveRowEdits}
+                        onEditingRowCancel={handleCancelRowEdits}
+                        enableStickyHeader
+                        enableStickyFooter
+                        muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
+                        muiTableHeadCellProps={{
+                            sx: (theme) => ({
+                                backgroundColor: theme.palette.background.paper,
+                            }),
+                        }}
+                        initialState={{ sorting: [{ id: 'updatedAt', desc: true }], }}
+                        renderRowActions={({ row }) => (
+                            <Box sx={{ display: 'flex', gap: '1rem' }}>
+                                <Button variant="contained" size="small" color="primary" sx={{ borderRadius: '2px' }} onClick={() => handleClickOpen(row)}>Editar</Button>
+                            </Box>
+                        )}
+                        renderDetailPanel={({ row }) => (
+                            <Box
+                                sx={{
+                                    display: 'grid',
+                                    margin: 'auto',
+                                    width: '100%',
+                                }}
+                            >
 
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12} md={2}> {/* Ajustamos el ancho de la primera columna */}
-                                            <img
-                                                src={row.original.item.secure_thumbnail}
-                                                alt={row.original.item.title}
-                                                style={{
-                                                    maxWidth: '100%',
-                                                    height: 'auto',
-                                                    display: 'block',
-                                                    marginLeft: 'auto',
-                                                    marginRight: 'auto',
-                                                }}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} md={8}> {/* Ajustamos el ancho de la segunda columna */}
-                                            <Link
-                                                href={row.original.item.permalink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                sx={{ textDecoration: 'none' }}
-                                            >
-                                                <Typography variant="subtitle2">
-                                                    {row.original.item.title}
-                                                </Typography>
-                                            </Link>
-                                            <Typography variant="caption">
-                                                Condición: {row.original.item.condition}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption">
-                                                Precio: {row.original.item.currency_id}{' '}
-                                            </Typography>
-                                            <Typography variant="caption">
-                                                {row.original.item.price}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption">
-                                                Ventas: {row.original.item.sold_quantity}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption">
-                                                Stock: {row.original.item.available_quantity}
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} md={2}>
-                                            <Link href={row.original.from.permalink} target="_blank" rel="noopener noreferrer">
-                                                <Typography variant="caption">
-                                                    Cliente: {row.original.from.nickname}
-                                                </Typography>
-                                            </Link>
-                                            <br />
-                                            <Typography variant="caption">
-                                                Ciudad: {row.original.from.address.city}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption">
-                                                {row.original.from.address.state}
-                                            </Typography>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            )}
-                        />
-                        <Dialog
-                            fullWidth={true}
-                            maxWidth="md"
-                            open={open}
-                            onClose={handleClose}
-                        >
-                            <DialogTitle>Editar Respuesta de chatGPT</DialogTitle>
-                            <DialogContent>
-                                <Box
-                                    noValidate
-                                    component="form"
-                                    sx={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        m: 'auto',
-                                        width: 'full'
-                                    }}
-                                >
-                                    <FormControl sx={{ mt: 2, minWidth: 120 }}>
-                                        <TextField
-                                            id="outlined-multiline-flexible"
-                                            label="Sugerencia de YoBot"
-                                            multiline
-                                            fullWidth
-                                            maxRows={6}
-                                            value={editarRespuesta}
-                                            onChange={(e) => setEditarRespuesta(e.target.value)}
+                                <Grid container spacing={2}>
+                                    <Grid item xs={12} md={2}> {/* Ajustamos el ancho de la primera columna */}
+                                        <img
+                                            src={row.original.item.secure_thumbnail}
+                                            alt={row.original.item.title}
+                                            style={{
+                                                maxWidth: '100%',
+                                                height: 'auto',
+                                                display: 'block',
+                                                marginLeft: 'auto',
+                                                marginRight: 'auto',
+                                            }}
                                         />
-                                    </FormControl>
-                                </Box>
-                            </DialogContent>
-                            <DialogActions>
-                                <Button variant="outlined" onClick={handleClose}>Cerrar</Button>
-                                <Button variant="contained" color="secondary" onClick={handleSaveRowEdits}>Enviar a Mercadolibre</Button>
-                            </DialogActions>
-                        </Dialog>
-                    </Container>
-                </ThemeProvider>
+                                    </Grid>
+                                    <Grid item xs={12} md={8}> {/* Ajustamos el ancho de la segunda columna */}
+                                        <Link
+                                            href={row.original.item.permalink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            sx={{ textDecoration: 'none' }}
+                                        >
+                                            <Typography variant="subtitle2">
+                                                {row.original.item.title}
+                                            </Typography>
+                                        </Link>
+                                        <Typography variant="caption">
+                                            Condición: {row.original.item.condition}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption">
+                                            Precio: {row.original.item.currency_id}{' '}
+                                        </Typography>
+                                        <Typography variant="caption">
+                                            {row.original.item.price}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption">
+                                            Ventas: {row.original.item.sold_quantity}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption">
+                                            Stock: {row.original.item.available_quantity}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item xs={12} md={2}>
+                                        <Link href={row.original.from.permalink} target="_blank" rel="noopener noreferrer">
+                                            <Typography variant="caption">
+                                                Cliente: {row.original.from.nickname}
+                                            </Typography>
+                                        </Link>
+                                        <br />
+                                        <Typography variant="caption">
+                                            Ciudad: {row.original.from.address.city}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption">
+                                            {row.original.from.address.state}
+                                        </Typography>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                        )}
+                    />
+                    <Dialog
+                        fullWidth={true}
+                        maxWidth="md"
+                        open={open}
+                        onClose={handleClose}
+                    >
+                        <DialogTitle>Editar Respuesta de chatGPT</DialogTitle>
+                        <DialogContent>
+                            <Box
+                                noValidate
+                                component="form"
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    m: 'auto',
+                                    width: 'full'
+                                }}
+                            >
+                                <FormControl sx={{ mt: 2, minWidth: 120 }}>
+                                    <TextField
+                                        id="outlined-multiline-flexible"
+                                        label="Sugerencia de YoBot"
+                                        multiline
+                                        fullWidth
+                                        maxRows={6}
+                                        value={editarRespuesta}
+                                        onChange={(e) => setEditarRespuesta(e.target.value)}
+                                    />
+                                </FormControl>
+                            </Box>
+                        </DialogContent>
+                        <DialogActions>
+                            <Button variant="outlined" onClick={handleClose}>Cerrar</Button>
+                            <Button variant="contained" color="secondary" onClick={handleSaveRowEdits}>Enviar a Mercadolibre</Button>
+                        </DialogActions>
+                    </Dialog>
+                </Container>
+            </ThemeProvider>
             {/* </div> */}
         </>
     );
