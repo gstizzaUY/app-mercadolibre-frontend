@@ -486,7 +486,7 @@ function DashboardContent() {
                   mostrarDashboard ?
 
                     <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
-                      <Grid container spacing={3}>
+                      <Grid container spacing={2}>
                         {/* Chart */}
                         <Grid item xs={12}>
                             <Chart />
