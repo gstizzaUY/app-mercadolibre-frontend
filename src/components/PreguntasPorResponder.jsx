@@ -143,7 +143,7 @@ const TablaPreguntasPorResponder = () => {
                         onEditingRowCancel={handleCancelRowEdits}
                         enableStickyHeader
                         enableStickyFooter
-                        muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
+                        muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 400px)' } }}
                         muiTableHeadCellProps={{
                             sx: (theme) => ({
                                 backgroundColor: theme.palette.background.paper,
