@@ -32,7 +32,7 @@ export default function MetricsResponseTotal() {
   return (
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-      <Typography variant="body1" color="primary" gutterBottom mt={3} fontWeight={700}>
+      <Typography variant="body1" color="primary" gutterBottom mt={3} fontWeight={700} textAlign={'center'}>
         Promedio Total
       </Typography>
       <Typography variant="h3" fontWeight={700} color={(
