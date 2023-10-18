@@ -32,10 +32,10 @@ export default function MetricsResponseTotal() {
   return (
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-      <Typography variant="h4" color="primary" gutterBottom mt={3}>
+      <Typography variant="body1" color="primary" gutterBottom mt={3} fontWeight={700}>
         Horario No Laboral
       </Typography>
-      <Typography variant="h2" color={
+      <Typography variant="h5" color={
         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
         {
           usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time > 60 ?
@@ -46,12 +46,9 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="body1">
+      <Typography component="p" variant="body2">
         Lun a Vie de 18 a 24hs
       </Typography>
-      {/* <Typography variant='body1' sx={{ flex: 1 }}>
-        el 10 de agosto, 2023
-      </Typography> */}
       <div>
       </div>
     </ThemeProvider>
