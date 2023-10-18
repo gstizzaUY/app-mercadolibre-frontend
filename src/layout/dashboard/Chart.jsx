@@ -34,7 +34,7 @@ export default function Chart() {
           </Grid>
 
           <Grid item xs={12} md={9} lg={9} xl={9}>
-          <Accordion>
+          <Accordion align= 'center'>
               <AccordionSummary
                 expandIcon={<ExpandMoreIcon />}
                 aria-controls="panel1a-content"
