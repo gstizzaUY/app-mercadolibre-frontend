@@ -85,7 +85,7 @@ const RespuestasChatGPT = () => {
                 </Typography>
         },
         {
-            accessorKey: 'answer.date_created',
+            accessorKey: 'updatedAt',
             header: 'Fecha Respuesta',
             size: 90,
             Cell: ({ cell }) => {
