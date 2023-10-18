@@ -93,7 +93,7 @@ const RespuestasChatGPT = () => {
         {
             accessorKey: 'answer.text',
             header: 'YoBot Respondió',
-            size: 200,
+            size: 300,
             Cell: ({ cell }) =>
             <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
