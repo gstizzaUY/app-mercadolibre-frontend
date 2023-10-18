@@ -303,8 +303,15 @@ const MostrarConfiguracion = () => {
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                <Typography
+                        variant={isMobile ? 'h5' : 'h5'}
+                        fontWeight={700}
+                        color="primary"
+                        gutterBottom>
+                        Configuración
+                    </Typography>
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Respuestas Automáticas
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -325,7 +332,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Tema de la Interfaz
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -346,7 +353,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Instrucciones para preguntas relacionadas con el precio
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -385,7 +392,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Instrucciones para preguntas relacionadas con los medios de pago
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -423,7 +430,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Instrucciones para preguntas relacionadas con la garantía
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -461,7 +468,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Instrucciones para preguntas relacionadas con los envíos
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -499,7 +506,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Instrucciones para preguntas relacionadas con la condición del producto
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -537,7 +544,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Otras instrucciones importantes
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -575,7 +582,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Prueba tu configuración
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
@@ -636,7 +643,7 @@ const MostrarConfiguracion = () => {
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 1, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h4" color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                             Comparte el siguiente link con tus colaboradores
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
