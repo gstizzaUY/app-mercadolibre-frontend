@@ -46,7 +46,7 @@ const RespuestasChatGPT = () => {
             header: 'Producto',
             size: 50,
             Cell: ({ cell }) =>
-                <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                <Typography variant={isMobile ? 'caption' : 'body2'} fontWeight={400}>
                     {cell.getValue()}
                 </Typography>
         },
@@ -63,7 +63,7 @@ const RespuestasChatGPT = () => {
                 const hours = date.getHours().toString().padStart(2, '0');
                 const minutes = date.getMinutes().toString().padStart(2, '0');
                 const formattedDate = `${day}/${month}/${year} ${hours}:${minutes}`;
-                return <Typography variant= {isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
+                return <Typography variant={isMobile ? 'caption' : 'body2'} fontWeight={400}>{formattedDate}</Typography>
             },
         },
         {
@@ -71,7 +71,7 @@ const RespuestasChatGPT = () => {
             header: 'Pregunta',
             size: 120,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'body2'} fontWeight={400}>
+                <Typography variant={isMobile ? 'caption' : 'body2'} fontWeight={400}>
                     {cell.getValue()}
                 </Typography>
         },
@@ -80,7 +80,7 @@ const RespuestasChatGPT = () => {
             header: 'YoBot Respondió',
             size: 150,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                <Typography variant={isMobile ? 'caption' : 'body2'} fontWeight={400}>
                     {cell.getValue()}
                 </Typography>
         },
@@ -90,7 +90,7 @@ const RespuestasChatGPT = () => {
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                <Typography
+                    <Typography
                         variant={isMobile ? 'h5' : 'h5'}
                         fontWeight={700}
                         color="primary"
