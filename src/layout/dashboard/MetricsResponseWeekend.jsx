@@ -9,6 +9,8 @@ import clienteAxios from '../../config/axios';
 export default function MetricsResponseTotal() {
   const { usuario, setUsuario } = useUsuario();
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     const ObtenerMetricaUsuario = async () => {
