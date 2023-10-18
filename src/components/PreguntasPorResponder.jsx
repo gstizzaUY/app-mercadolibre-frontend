@@ -125,7 +125,7 @@ const TablaPreguntasPorResponder = () => {
             <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <Typography
-                        variant={isMobile ? 'h5' : 'h3'}
+                        variant={isMobile ? 'h5' : 'h5'}
                         fontWeight={700}
                         color="primary"
                         gutterBottom>
