@@ -10,8 +10,8 @@ import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import { io } from 'socket.io-client';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
-import { ThemeProvider, useTheme, useMediaQuery } from '@mui/material/styles';
-import { Typography, Container, Snackbar } from '@mui/material';
+import { ThemeProvider } from '@mui/material/styles';
+import { Typography, Container, Snackbar, useTheme, useMediaQuery } from '@mui/material';
 
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario, loading } = useUsuario();
