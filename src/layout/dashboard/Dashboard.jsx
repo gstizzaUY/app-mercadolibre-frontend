@@ -511,7 +511,7 @@ function DashboardContent() {
                               p: 1,
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 240,
+                              height: 200,
                             }}
                           >
                             <MetricsResponseTotal />
@@ -524,7 +524,7 @@ function DashboardContent() {
                               p: 1,
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 240,
+                              height: 200,
                             }}
                           >
                             <MetricsResponseWorkingHours />
@@ -537,7 +537,7 @@ function DashboardContent() {
                               p: 1,
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 240,
+                              height: 200,
                             }}
                           >
                             <MetricsResponseNworkingHours />
@@ -550,7 +550,7 @@ function DashboardContent() {
                               p: 1,
                               display: 'flex',
                               flexDirection: 'column',
-                              height: 240,
+                              height: 200,
                             }}
                           >
                             <MetricsResponseWeekend />
