@@ -69,7 +69,7 @@ const RespuestasChatGPT = () => {
         {
             accessorKey: 'text',
             header: 'Pregunta',
-            size: 120,
+            size: 150,
             Cell: ({ cell }) =>
             <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
