@@ -87,7 +87,7 @@ const RespuestasChatGPT = () => {
                 const hours = date.getHours().toString().padStart(2, '0');
                 const minutes = date.getMinutes().toString().padStart(2, '0');
                 const formattedDate = `${day}/${month}/${year} ${hours}:${minutes}`;
-                return <p variant= {isMobile ? 'caption' : 'body1'}>{formattedDate}</p>
+                return <Typography variant= {isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
             },
         },
         {
