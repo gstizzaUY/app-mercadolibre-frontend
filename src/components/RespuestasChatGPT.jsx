@@ -71,7 +71,7 @@ const RespuestasChatGPT = () => {
             header: 'Pregunta',
             size: 120,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'body1'}>
+            <Typography variant= {isMobile ? 'caption' : 'body2'} fontWeight={400}>
                     {cell.getValue()}
                 </Typography>
         },
