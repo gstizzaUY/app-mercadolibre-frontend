@@ -641,10 +641,10 @@ const MostrarConfiguracion = () => {
                             <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleLimpiarPrueba}>
                                 Limpiar
                             </Button>
-                            <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px' }}>
+                        </Box>
+                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px' }}>
                                 Te quedan {pruebasDiarias} pruebas diarias.
                             </Typography>
-                        </Box>
                     </Paper>
 
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
