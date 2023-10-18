@@ -32,10 +32,10 @@ export default function MetricsResponseTotal() {
   return (
 
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-      <Typography variant="h4" color="primary" gutterBottom mt={3}>
+      <Typography variant="body1" color="primary" gutterBottom mt={3} fontWeight={700}>
         Fin de Semana
       </Typography>
-      <Typography variant="h2" color={
+      <Typography variant="h3" fontWeight={700} color={
         usuario.mercadolibre.metrics.responses.weekend.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
         {
           usuario.mercadolibre.metrics.responses.weekend.response_time > 60 ?
