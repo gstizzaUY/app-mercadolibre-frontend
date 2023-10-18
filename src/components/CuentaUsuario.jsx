@@ -2,12 +2,14 @@ import { useState } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from "../config/axios";
 import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
-import { Button, CircularProgress, Container, Typography, Grid, Link, Paper, ThemeProvider, colors } from '@mui/material';
+import { Button, CircularProgress, Container, Typography, Grid, Link, Paper, ThemeProvider, colors, useTheme, useMediaQuery } from '@mui/material';
 
 const CuentaUsuario = ({ userData }) => {
     const { usuario, setUsuario } = useUsuario();
     const [loading, setLoading] = useState(false);
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     const formatDate = (date) => {
         return new Date(date).toLocaleDateString('es-ES', {
