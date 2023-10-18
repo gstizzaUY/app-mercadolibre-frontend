@@ -86,107 +86,107 @@ const RespuestasChatGPT = () => {
 
     return (
         <>
-            <div style={{ margin: '25px' }}>
-                <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                        <MaterialReactTable
-                            columns={columns}
-                            data={preguntasRespondidas}
-                            localization={MRT_Localization_ES}
-                            editingMode="modal" //default
-                            enableColumnOrdering
-                            enableStickyHeader
-                            enableStickyFooter
-                            muiTableHeadCellProps={{
-                                sx: (theme) => ({
-                                    backgroundColor: theme.palette.background.paper,
-                                }),
-                            }}
-                            renderTopToolbarCustomActions={({ table }) => (
-                                <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
-                                    <Typography variant="h4" color="primary" gutterBottom>
-                                        Respuestas de YoBot
-                                    </Typography>
-                                </Box>
-                            )}
-                            muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
-                            initialState={{
-                                sorting: [{ id: 'updatedAt', desc: true }],
-                            }}
-                            renderDetailPanel={({ row }) => (
-                                <Box
-                                    sx={{
-                                        display: 'grid',
-                                        margin: 'auto',
-                                        width: '100%',
-                                    }}
-                                >
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12} md={2}> {/* Ajustamos el ancho de la primera columna */}
-                                            <img
-                                                src={row.original.item.secure_thumbnail}
-                                                alt={row.original.item.title}
-                                                style={{
-                                                    maxWidth: '100%',
-                                                    height: 'auto',
-                                                    display: 'block',
-                                                    marginLeft: 'auto',
-                                                    marginRight: 'auto',
-                                                }}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} md={8}> {/* Ajustamos el ancho de la segunda columna */}
-                                            <Link
-                                                href={row.original.item.permalink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                sx={{ textDecoration: 'none' }} // Quitamos el subrayado del enlace
-                                            >
-                                                <Typography variant="subtitle2"> {/* Agregamos subrayado al título */}
-                                                    {row.original.item.title}
-                                                </Typography>
-                                            </Link>
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                Condición: {row.original.item.condition}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                Precio: {row.original.item.currency_id}{' '}
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                {row.original.item.price}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                Ventas: {row.original.item.sold_quantity}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                Stock: {row.original.item.available_quantity}
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} md={2}>
-                                            <Link href={row.original.from.permalink} target="_blank" rel="noopener noreferrer">
-                                                <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                    Cliente: {row.original.from.nickname}
-                                                </Typography>
-                                            </Link>
-                                            <br />
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                Ciudad: {row.original.from.address.city}
-                                            </Typography>
-                                            <br />
-                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
-                                                {row.original.from.address.state}
-                                            </Typography>
-                                        </Grid>
+            {/* <div style={{ margin: '25px' }}> */}
+            <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
+                <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                    <MaterialReactTable
+                        columns={columns}
+                        data={preguntasRespondidas}
+                        localization={MRT_Localization_ES}
+                        editingMode="modal" //default
+                        enableColumnOrdering
+                        enableStickyHeader
+                        enableStickyFooter
+                        muiTableHeadCellProps={{
+                            sx: (theme) => ({
+                                backgroundColor: theme.palette.background.paper,
+                            }),
+                        }}
+                        renderTopToolbarCustomActions={({ table }) => (
+                            <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
+                                <Typography variant="h4" color="primary" gutterBottom>
+                                    Respuestas de YoBot
+                                </Typography>
+                            </Box>
+                        )}
+                        muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
+                        initialState={{
+                            sorting: [{ id: 'updatedAt', desc: true }],
+                        }}
+                        renderDetailPanel={({ row }) => (
+                            <Box
+                                sx={{
+                                    display: 'grid',
+                                    margin: 'auto',
+                                    width: '100%',
+                                }}
+                            >
+                                <Grid container spacing={2}>
+                                    <Grid item xs={12} md={2}> {/* Ajustamos el ancho de la primera columna */}
+                                        <img
+                                            src={row.original.item.secure_thumbnail}
+                                            alt={row.original.item.title}
+                                            style={{
+                                                maxWidth: '100%',
+                                                height: 'auto',
+                                                display: 'block',
+                                                marginLeft: 'auto',
+                                                marginRight: 'auto',
+                                            }}
+                                        />
                                     </Grid>
-                                </Box>
-                            )}
-                        />
-                    </Container>
-                </ThemeProvider>
-            </div >
+                                    <Grid item xs={12} md={8}> {/* Ajustamos el ancho de la segunda columna */}
+                                        <Link
+                                            href={row.original.item.permalink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            sx={{ textDecoration: 'none' }} // Quitamos el subrayado del enlace
+                                        >
+                                            <Typography variant="subtitle2"> {/* Agregamos subrayado al título */}
+                                                {row.original.item.title}
+                                            </Typography>
+                                        </Link>
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            Condición: {row.original.item.condition}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            Precio: {row.original.item.currency_id}{' '}
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            {row.original.item.price}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            Ventas: {row.original.item.sold_quantity}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            Stock: {row.original.item.available_quantity}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item xs={12} md={2}>
+                                        <Link href={row.original.from.permalink} target="_blank" rel="noopener noreferrer">
+                                            <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                                Cliente: {row.original.from.nickname}
+                                            </Typography>
+                                        </Link>
+                                        <br />
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            Ciudad: {row.original.from.address.city}
+                                        </Typography>
+                                        <br />
+                                        <Typography variant="caption" sx={{ color: '#888', marginBottom: 1 }}>
+                                            {row.original.from.address.state}
+                                        </Typography>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                        )}
+                    />
+                </Container>
+            </ThemeProvider>
+            {/* </div > */}
         </>
     );
 };
