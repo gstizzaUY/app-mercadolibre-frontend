@@ -122,15 +122,15 @@ const TablaPreguntasPorResponder = () => {
 
     return (
         <>
-            <Typography
-                variant= {isMobile ? 'h4' : 'h2'}
-                fontWeight={700}
-                color="primary"
-                gutterBottom>
-                Preguntas Por Responder
-            </Typography>
             <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                    <Typography
+                        variant={isMobile ? 'h5' : 'h3'}
+                        fontWeight={700}
+                        color="primary"
+                        gutterBottom>
+                        Preguntas Por Responder
+                    </Typography>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasPorResponder}
