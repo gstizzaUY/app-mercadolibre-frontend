@@ -498,7 +498,7 @@ function DashboardContent() {
                           variant= {isMobile ? 'body1' : 'h6'}
                           color="primary"
                           fontWeight={700} 
-                          gutterBottom mt={3}>
+                          gutterBottom mt={2}>
                             Tiempos de Respuesta Promedios:
                           </Typography>
                         </Grid>
