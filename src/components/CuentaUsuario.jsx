@@ -26,7 +26,7 @@ const CuentaUsuario = ({ userData }) => {
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" style={{ marginTop: "30px" }}>
-                <Typography
+                    <Typography
                         variant={isMobile ? 'h5' : 'h5'}
                         fontWeight={700}
                         color="primary"
@@ -34,7 +34,7 @@ const CuentaUsuario = ({ userData }) => {
                         Cuenta
                     </Typography>
                     <Paper elevation={0} style={{ padding: "20px" }}>
-                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                             Cuenta Vinculada
                         </Typography>
                         <Grid container spacing={2} alignItems="center">
@@ -54,7 +54,7 @@ const CuentaUsuario = ({ userData }) => {
                 </Container>
                 <Container maxWidth="xl" style={{ marginTop: "30px" }}>
                     <Paper elevation={0} style={{ padding: "20px" }}>
-                        <Typography variant="h4" gutterBottom color={'primary'}>
+                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                             Suscripción
                         </Typography>
                         <Grid container spacing={2}>
