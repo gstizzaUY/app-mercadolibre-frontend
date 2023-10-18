@@ -110,13 +110,6 @@ const RespuestasChatGPT = () => {
                                 backgroundColor: theme.palette.background.paper,
                             }),
                         }}
-                        renderTopToolbarCustomActions={({ table }) => (
-                            <Box sx={{ display: 'flex', gap: '1rem', p: '4px' }}>
-                                <Typography variant="h4" color="primary" gutterBottom>
-                                    Respuestas de YoBot
-                                </Typography>
-                            </Box>
-                        )}
                         muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
                         initialState={{
                             sorting: [{ id: 'updatedAt', desc: true }],
