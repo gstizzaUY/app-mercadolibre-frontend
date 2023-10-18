@@ -42,7 +42,7 @@ export default function MetricsResponseTotal() {
         textAlign={'center'}>
         Horario Laboral
       </Typography>
-      <Typography variant="h3" fontWeight={700} color={
+      <Typography variant="h3" textAlign={'center'} fontWeight={700} color={
         usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
         {
           usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time > 60 ?
@@ -53,15 +53,9 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="body1">
+      <Typography component="p" variant="body1" textAlign={'center'}>
         Lun a Vie de 9 a 18hs
       </Typography>
-      {/* <Typography variant='body1' sx={{ flex: 1 }}>
-        el 10 de agosto, 2023
-      </Typography> */}
-      <div>
-      </div>
     </ThemeProvider>
   );
-
 }

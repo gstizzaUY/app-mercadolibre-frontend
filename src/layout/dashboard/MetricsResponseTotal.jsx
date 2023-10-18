@@ -42,7 +42,7 @@ export default function MetricsResponseTotal() {
         textAlign={'center'}>
         Promedio Total
       </Typography>
-      <Typography variant="h3" fontWeight={700} color={(
+      <Typography variant="h3" textAlign={'center'} fontWeight={700} color={(
         usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
         usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
         usuario.mercadolibre.metrics.responses.weekend.response_time) / 3 < 60 ? '#58D68D' : 'error'} gutterBottom>
@@ -70,7 +70,7 @@ export default function MetricsResponseTotal() {
 
       </Typography>
 
-      <Typography component="p" variant="body1">
+      <Typography component="p" variant="body1" textAlign={'center'}>
         Últimos 14 días
       </Typography>
 

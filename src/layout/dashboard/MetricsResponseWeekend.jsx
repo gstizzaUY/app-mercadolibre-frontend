@@ -42,7 +42,7 @@ export default function MetricsResponseTotal() {
         textAlign={'center'}>
         Fin de Semana
       </Typography>
-      <Typography variant="h3" fontWeight={700} color={
+      <Typography variant="h3" textAlign={'center'} fontWeight={700} color={
         usuario.mercadolibre.metrics.responses.weekend.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
         {
           usuario.mercadolibre.metrics.responses.weekend.response_time > 60 ?
@@ -53,15 +53,9 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="body1">
+      <Typography component="p" variant="body1" textAlign={'center'}>
         Sábado y Domingo
       </Typography>
-      {/* <Typography variant='body1' sx={{ flex: 1 }}>
-        el 10 de agosto, 2023
-      </Typography> */}
-      <div>
-      </div>
     </ThemeProvider>
   );
-
 }
