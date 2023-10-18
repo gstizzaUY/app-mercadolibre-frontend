@@ -53,7 +53,7 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="body1" textAlign={'center'}>
+      <Typography component="p" variant="body2" textAlign={'center'}>
         Lun a Vie de 9 a 18hs
       </Typography>
     </ThemeProvider>

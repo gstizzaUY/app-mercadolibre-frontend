@@ -70,7 +70,7 @@ export default function MetricsResponseTotal() {
 
       </Typography>
 
-      <Typography component="p" variant="body1" textAlign={'center'}>
+      <Typography component="p" variant="body2" textAlign={'center'}>
         Últimos 14 días
       </Typography>
 
