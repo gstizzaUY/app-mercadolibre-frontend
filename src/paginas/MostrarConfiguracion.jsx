@@ -642,7 +642,7 @@ const MostrarConfiguracion = () => {
                                 Limpiar
                             </Button>
                         </Box>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px' }}>
+                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px', textAlign: 'center' }}>
                                 Te quedan {pruebasDiarias} pruebas diarias.
                             </Typography>
                     </Paper>
