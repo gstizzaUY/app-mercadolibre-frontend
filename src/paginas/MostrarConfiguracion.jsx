@@ -364,7 +364,6 @@ const MostrarConfiguracion = () => {
                         </Typography>
                         <TextField
                             id="outlined-multiline-flexible-precio"
-                            //label="De instrucciones al modelo para que responda preguntas sobre el precio"
                             multiline
                             maxRows={4}
                             minRows={4}
@@ -373,6 +372,7 @@ const MostrarConfiguracion = () => {
                             onChange={handleChangePromptPrecio}
                             error={textoPrecio.length > 450}
                             helperText={textoPrecio.length > 450 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 450 caracteres` : ''}
+                            sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             {!editarPromptPrecio ? (
