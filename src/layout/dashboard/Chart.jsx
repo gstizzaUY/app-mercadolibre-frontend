@@ -22,7 +22,7 @@ export default function Chart() {
         <Grid>
           <Grid item xs={12} md={12} lg={12}>
               <Typography
-                variant= {isMobile ? 'h4' : 'h2'}
+                variant= {isMobile ? 'h4' : 'h3'}
                 fontWeight={700}
                 color="primary"
                 align= 'left'
