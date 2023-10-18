@@ -44,7 +44,7 @@ const RespuestasChatGPT = () => {
         {
             accessorKey: 'item.title',
             header: 'Producto',
-            size: 300,
+            size: 350,
             Cell: ({ cell }) =>
                 <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
@@ -53,7 +53,7 @@ const RespuestasChatGPT = () => {
         {
             accessorKey: 'createdAt',
             header: 'Pregunta Creada en',
-            size: 90,
+            size: 60,
             // formatear la fecha
             Cell: ({ cell }) => {
                 const date = new Date(cell.getValue());
@@ -78,7 +78,7 @@ const RespuestasChatGPT = () => {
         {
             accessorKey: 'updatedAt',
             header: 'Respuesta hecha en',
-            size: 90,
+            size: 60,
             Cell: ({ cell }) => {
                 const date = new Date(cell.getValue());
                 const day = date.getDate().toString().padStart(2, '0');
