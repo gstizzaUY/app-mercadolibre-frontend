@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { styled, createTheme, ThemeProvider } from '@mui/material/styles';
+import { styled, createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
 import MuiDrawer from '@mui/material/Drawer';
 import Box from '@mui/material/Box';
 import MuiAppBar from '@mui/material/AppBar';
@@ -230,6 +230,8 @@ function DashboardContent() {
   const [playSound] = useSound(notificacion);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     setUserTheme(usuario.config.theme);
@@ -394,11 +396,8 @@ function DashboardContent() {
             </IconButton>
             <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo-yobot" border="0" width="50" height="50" />
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px', paddingLeft: 1 }}>
-              YoBot
+              {isMobile ? null : 'YoBot'}
             </Typography>
-            {/* <Typography component="h6" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 400, letterSpacing: '0,35px' }}>
-              mercadolibre + chatgpt
-            </Typography> */}
             <IconButton onClick={handleMostrarPreguntas} sx={{ color: '#ffffff' }} >
               <Typography
                 variant="body2"
