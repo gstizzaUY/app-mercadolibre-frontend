@@ -78,7 +78,7 @@ const RespuestasChatGPT = () => {
         {
             accessorKey: 'answer.text',
             header: 'YoBot Respondió',
-            size: 120,
+            size: 150,
             Cell: ({ cell }) =>
             <Typography variant= {isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
@@ -110,7 +110,7 @@ const RespuestasChatGPT = () => {
                                 backgroundColor: theme.palette.background.paper,
                             }),
                         }}
-                        muiTableContainerProps={{ sx: { maxHeight: '500px' } }}
+                        muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 200px)' } }}
                         initialState={{
                             sorting: [{ id: 'updatedAt', desc: true }],
                         }}
