@@ -41,12 +41,12 @@ const CuentaUsuario = ({ userData }) => {
                             <Grid item xs={12} sm={6}>
                                 <Typography variant="body1">Usuario Mercadolibre:</Typography>
                                 <Link href={usuario.mercadolibre.user.permalink}>
-                                    <Typography variant="h6" fontWeight={700}>{usuario.mercadolibre.user.nickname}</Typography>
+                                    <Typography variant="body1" fontWeight={700}>{usuario.mercadolibre.user.nickname}</Typography>
                                 </Link>
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <Typography variant="body1">País:&nbsp;</Typography>
-                                <Typography variant="h6" fontWeight={700}>{usuario.mercadolibre.user.country_id}</Typography>
+                                <Typography variant="body1" fontWeight={700}>{usuario.mercadolibre.user.country_id}</Typography>
                             </Grid>
                         </Grid>
                     </Paper>
