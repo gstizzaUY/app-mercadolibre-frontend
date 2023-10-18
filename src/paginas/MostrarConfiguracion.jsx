@@ -10,7 +10,7 @@ import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import { io } from 'socket.io-client';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
-import { ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider, useTheme, useMediaQuery } from '@mui/material/styles';
 import { Typography, Container, Snackbar } from '@mui/material';
 
 const MostrarConfiguracion = () => {
@@ -37,6 +37,8 @@ const MostrarConfiguracion = () => {
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [pruebasDiarias, setPruebasDiarias] = useState(100);
     const jwt64 = localStorage.getItem('jwt64');
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
