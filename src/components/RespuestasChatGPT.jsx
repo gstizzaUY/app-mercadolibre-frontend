@@ -3,7 +3,7 @@ import useUsuario from '../hooks/useUsuario';
 import { io } from 'socket.io-client';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { Box, Grid, Typography, Link, Button } from '@mui/material';
+import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@mui/material';
 import { ThemeProvider } from '@mui/material';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
@@ -12,6 +12,8 @@ const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
     const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     useEffect(() => {
         const socket = io(import.meta.env.VITE_BACKEND_URL, {
@@ -86,9 +88,15 @@ const RespuestasChatGPT = () => {
 
     return (
         <>
-            {/* <div style={{ margin: '25px' }}> */}
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                <Typography
+                        variant={isMobile ? 'h5' : 'h5'}
+                        fontWeight={700}
+                        color="primary"
+                        gutterBottom>
+                        Respuestas de Yobot
+                    </Typography>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasRespondidas}
