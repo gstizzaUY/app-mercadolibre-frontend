@@ -401,7 +401,7 @@ function DashboardContent() {
             </Typography> */}
             <IconButton onClick={handleMostrarPreguntas} sx={{ color: '#ffffff' }} >
               <Typography
-                variant="body1"
+                variant="body2"
                 color={'#ffffff'}
                 noWrap
                 sx={{ flexGrow: 1 }}
@@ -494,7 +494,10 @@ function DashboardContent() {
 
                         {/* Título */}
                         <Grid item xs={12}>
-                          <Typography variant="h5" color="primary" gutterBottom mt={3}>
+                          <Typography 
+                          variant="h5" 
+                          color="primary" 
+                          gutterBottom mt={3}>
                             Tiempos de Respuesta Promedios:
                           </Typography>
                         </Grid>
