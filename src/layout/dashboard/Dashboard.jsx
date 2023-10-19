@@ -44,176 +44,176 @@ import notificacion from '../../assets/notification-begin.mp3';
 const drawerWidth = 240;
 const mdTheme = createTheme({
   palette: {
-      mode: 'light',
-      primary: {
-          main: '#3e2680 !important',
-      },
-      secondary: {
-          main: '#192a56 !important',
-      },
-      background: {
-          default: '#ffffff !important',
-          paper: '#f5f6fa !important',
-      },
+    mode: 'light',
+    primary: {
+      main: '#3e2680 !important',
+    },
+    secondary: {
+      main: '#192a56 !important',
+    },
+    background: {
+      default: '#ffffff !important',
+      paper: '#f5f6fa !important',
+    },
   },
   typography: {
+    fontFamily: 'Varela Round, DM Sans, sans-serif',
+    h1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      h1: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 700,
-          fontSize: '3.5rem',
-      },
-      h2: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 600,
-          fontSize: '3.2rem',
-      },
-      h3: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '2.5rem',
-      },
-      h4: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1.5rem',
-      },
-      h5: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1.4rem',
-      },
-      h6: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          color: '#353b48',
-          fontWeight: 400,
-          fontSize: '1.3rem',
-      },
+      fontWeight: 700,
+      fontSize: '3.5rem',
+    },
+    h2: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 600,
+      fontSize: '3.2rem',
+    },
+    h3: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '2.5rem',
+    },
+    h4: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1.5rem',
+    },
+    h5: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1.4rem',
+    },
+    h6: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      color: '#353b48',
+      fontWeight: 400,
+      fontSize: '1.3rem',
+    },
 
-      subtitle1: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1.1rem',
-      },
-      subtitle2: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1rem',
-      },
-      button: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 700,
-      },
-      overline: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-      },
-      body1: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          color: '#2f3640',
-          fontWeight: 400,
-          fontSize: '1rem',
-          letterSpacing: '-0.25px',
-          //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
-      },
-      body2: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          color: '#192a56',
-          fontWeight: 600,
-          fontSize: '0.8rem',
-      },
-      caption: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-      },
+    subtitle1: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1.1rem',
+    },
+    subtitle2: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1rem',
+    },
+    button: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 700,
+    },
+    overline: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+    },
+    body1: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      color: '#2f3640',
+      fontWeight: 400,
+      fontSize: '1rem',
+      letterSpacing: '-0.25px',
+      //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
+    },
+    body2: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      color: '#192a56',
+      fontWeight: 600,
+      fontSize: '0.8rem',
+    },
+    caption: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+    },
 
   },
   shape: {
-      borderRadius: 8,
+    borderRadius: 8,
   },
 });
 const darkTheme = createTheme({
   palette: {
-      mode: 'dark',
-      primary: {
-          main: '#2E86C1 !important',
-      },
-      secondary: {
-          main: '#17f9ff !important',
-      },
-      background: {
-          default: '#353740 !important',
-          paper: '#000000 !important',
-      },
+    mode: 'dark',
+    primary: {
+      main: '#2E86C1 !important',
+    },
+    secondary: {
+      main: '#17f9ff !important',
+    },
+    background: {
+      default: '#353740 !important',
+      paper: '#000000 !important',
+    },
   },
   typography: {
+    fontFamily: 'Varela Round, DM Sans, sans-serif',
+    h1: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      h1: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 700,
-          fontSize: '3.5rem',
-      },
-      h2: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontSize: '3.2rem',
-          fontWeight: 600,
-          fontSize: '3.2rem',
-      },
-      h3: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '2.5rem',
-      },
-      h4: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1.2rem',
-      },
-      h5: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1.4rem',
-      },
-      h6: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          color: '#AAB7B8',
-          fontWeight: 400,
-          fontSize: '1.3rem',
-      },
+      fontWeight: 700,
+      fontSize: '3.5rem',
+    },
+    h2: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontSize: '3.2rem',
+      fontWeight: 600,
+      fontSize: '3.2rem',
+    },
+    h3: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '2.5rem',
+    },
+    h4: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1.2rem',
+    },
+    h5: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1.4rem',
+    },
+    h6: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      color: '#AAB7B8',
+      fontWeight: 400,
+      fontSize: '1.3rem',
+    },
 
-      subtitle1: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1.1rem',
-      },
-      subtitle2: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 400,
-          fontSize: '1rem',
-      },
-      button: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          fontWeight: 700,
-      },
-      overline: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-      },
-      body1: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          color: '#AAB7B8',
-          fontWeight: 400,
-          fontSize: '1rem',
-      },
-      body2: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-          color: '#AAB7B8',
-          fontWeight: 600,
-          fontSize: '0.8rem',
-      },
-      caption: {
-          fontFamily: 'Varela Round, DM Sans, sans-serif',
-      },
+    subtitle1: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1.1rem',
+    },
+    subtitle2: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 400,
+      fontSize: '1rem',
+    },
+    button: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontWeight: 700,
+    },
+    overline: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+    },
+    body1: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      color: '#AAB7B8',
+      fontWeight: 400,
+      fontSize: '1rem',
+    },
+    body2: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      color: '#AAB7B8',
+      fontWeight: 600,
+      fontSize: '0.8rem',
+    },
+    caption: {
+      fontFamily: 'Varela Round, DM Sans, sans-serif',
+    },
   },
   shape: {
-      borderRadius: 8,
+    borderRadius: 8,
   },
 });
 
@@ -234,41 +234,9 @@ function DashboardContent() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  useEffect(() => {
-    setUserTheme(usuario.config.theme);
-  }, [usuario.config.theme]);
-  useEffect(() => {
-    const socket = io(import.meta.env.VITE_BACKEND_URL, {
-      auth: { userId: usuario._id }
-    });
-    socket.on('connect_error', (err) => {
-      console.log(`connect_error due to ${err.message}`);
-    });
-    socket.on('connect', () => {
-      console.log('conectado');
-    });
-    socket.on('disconnect', () => {
-      console.log('desconectado');
-    });
-    socket.on('preguntas', (preguntas) => {
-      const seller_id = preguntas[0].seller_id;
-      if (seller_id == usuario.mercadolibre.user.user_id) {
-        setNumNot(preguntas.length);
-        setPreguntasPorResponder(preguntas);
-      }
-    });
-    socket.on('respuestas', (answers) => {
-      const seller_id = answers[0].seller_id;
-      console.log(seller_id);
-      if (seller_id == usuario.mercadolibre.user.user_id) {
-        setPreguntasRespondidas(answers);
-      }
-    }
-    );
-    return () => {
-      socket.disconnect();
-    };
-  }, [preguntasPorResponder, preguntasRespondidas]);
+  const socket = io(import.meta.env.VITE_BACKEND_URL, {});
+
+  
   const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
   })(({ theme, open }) => ({
@@ -489,16 +457,16 @@ function DashboardContent() {
                       <Grid container spacing={2}>
                         {/* Chart */}
                         <Grid item xs={12}>
-                            <Chart />
+                          <Chart />
                         </Grid>
 
                         {/* Título */}
                         <Grid item xs={12}>
-                          <Typography 
-                          variant= {isMobile ? 'body1' : 'h6'}
-                          color="primary"
-                          fontWeight={700} 
-                          gutterBottom mt={2}>
+                          <Typography
+                            variant={isMobile ? 'body1' : 'h6'}
+                            color="primary"
+                            fontWeight={700}
+                            gutterBottom mt={2}>
                             Tiempos de Respuesta Promedios:
                           </Typography>
                         </Grid>

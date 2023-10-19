@@ -15,30 +15,30 @@ const RespuestasChatGPT = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    useEffect(() => {
-        const socket = io(import.meta.env.VITE_BACKEND_URL, {
-            auth: { userId: usuario._id }
-        });
-        socket.on('connect_error', (err) => {
-            console.log(`connect_error due to ${err.message}`);
-        });
-        socket.on('connect', () => {
-            console.log('conectado');
-        });
-        socket.on('disconnect', () => {
-            console.log('desconectado');
-        });
-        socket.on('respuestas', (answers) => {
-            const seller_id = answers[0].seller_id;
-            console.log(seller_id);
-            if (seller_id == usuario.mercadolibre.user.user_id) {
-                setPreguntasRespondidas(answers);
-            }
-        });
-        return () => {
-            socket.disconnect();
-        };
-    }, []);
+    // useEffect(() => {
+    //     const socket = io(import.meta.env.VITE_BACKEND_URL, {
+    //         auth: { userId: usuario._id }
+    //     });
+    //     socket.on('connect_error', (err) => {
+    //         console.log(`connect_error due to ${err.message}`);
+    //     });
+    //     socket.on('connect', () => {
+    //         console.log('conectado');
+    //     });
+    //     socket.on('disconnect', () => {
+    //         console.log('desconectado');
+    //     });
+    //     socket.on('respuestas', (answers) => {
+    //         const seller_id = answers[0].seller_id;
+    //         console.log(seller_id);
+    //         if (seller_id == usuario.mercadolibre.user.user_id) {
+    //             setPreguntasRespondidas(answers);
+    //         }
+    //     });
+    //     return () => {
+    //         socket.disconnect();
+    //     };
+    // }, []);
 
     const columns = [
         {
