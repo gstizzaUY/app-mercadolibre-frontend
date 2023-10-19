@@ -268,7 +268,7 @@ function DashboardContent() {
     return () => {
       socket.disconnect();
     };
-  }, [usuario]);
+  }, [preguntasPorResponder, preguntasRespondidas]);
   const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
   })(({ theme, open }) => ({
