@@ -1,6 +1,5 @@
 import { useState, useEffect, createContext } from "react";
 import clienteAxios from "../config/axios";
-import { io } from 'socket.io-client';
 
 const UsuarioContext = createContext();
 const UsuarioProvider = ({ children }) => {
