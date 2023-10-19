@@ -28,6 +28,7 @@ const TablaPreguntasPorResponder = () => {
         socket.on('preguntas', (preguntas) => {
             const seller_id = preguntas[0].seller_id;
             if (seller_id == usuario.mercadolibre.user.user_id) {
+                console.log(estoyaca);
                 setNumNot(preguntas.length);
                 setPreguntasPorResponder(preguntas);
             }
