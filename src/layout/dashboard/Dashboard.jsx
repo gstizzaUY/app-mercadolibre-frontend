@@ -243,8 +243,14 @@ function DashboardContent() {
     socket.on('disconnect', () => {
       console.log('Desconectado del servidor');
     });
+    socket.on('preguntas', (preguntas) => {
+        console.log('Preguntas por responder: ', preguntas);	
+        setNumNot(preguntas.length);  
+        setPreguntasPorResponder(preguntas);
+    });
+
   }, [socket]);
-  
+
 
 
 
