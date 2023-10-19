@@ -10,6 +10,8 @@ const UsuarioProvider = ({ children }) => {
     const [preguntasRespondidas, setPreguntasRespondidas] = useState([]);
     const [numNot, setNumNot] = useState(0);
 
+    console.log(preguntasPorResponder);
+
     const decodedToken = localStorage.getItem('token');
     useEffect(() => {
         const obtenerUsuario = async () => {
