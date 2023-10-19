@@ -236,7 +236,19 @@ function DashboardContent() {
 
   const socket = io(import.meta.env.VITE_BACKEND_URL, {});
 
+  useEffect(() => {
+    socket.on('connect', () => {
+      console.log('Conectado al servidor');
+    });
+    socket.on('disconnect', () => {
+      console.log('Desconectado del servidor');
+    });
+  }, [socket]);
   
+
+
+
+
   const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
   })(({ theme, open }) => ({
