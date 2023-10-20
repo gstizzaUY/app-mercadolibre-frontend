@@ -234,23 +234,42 @@ function DashboardContent() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
 
 
-  // useEffect(() => {
-  //   socket.on('connect', () => {
-  //     console.log('Conectado al servidor');
-  //   });
-  //   socket.on('disconnect', () => {
-  //     console.log('Desconectado del servidor');
-  //   });
-  //   socket.on('preguntas', (preguntas) => {
-  //       console.log('Preguntas por responder: ', preguntas);	
-  //       setNumNot(preguntas.length);  
-  //       setPreguntasPorResponder(preguntas);
-  //   });
-
-  // }, []);
+  useEffect(() => {
+    setUserTheme(usuario.config.theme);
+  }, [usuario.config.theme]);
+  useEffect(() => {
+    const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
+    
+    socket.on('connect_error', (err) => {
+      console.log(`connect_error due to ${err.message}`);
+    });
+    socket.on('connect', () => {
+      console.log('conectado');
+    });
+    socket.on('disconnect', () => {
+      console.log('desconectado');
+    });
+    socket.on('preguntas', (preguntas) => {
+      const seller_id = preguntas[0].seller_id;
+      if (seller_id == usuario.mercadolibre.user.user_id) {
+        setNumNot(preguntas.length);
+        setPreguntasPorResponder(preguntas);
+      }
+    });
+    socket.on('respuestas', (answers) => {
+      const seller_id = answers[0].seller_id;
+      console.log(seller_id);
+      if (seller_id == usuario.mercadolibre.user.user_id) {
+        setPreguntasRespondidas(answers);
+      }
+    }
+    );
+    return () => {
+      socket.disconnect();
+    };
+  }, [preguntasPorResponder, preguntasRespondidas]);
 
 
 
