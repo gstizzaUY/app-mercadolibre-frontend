@@ -250,7 +250,7 @@ function DashboardContent() {
     });
     socket.on('msg:', (msg) => {
       console.log(msg);
-      setNumNot(numNot);
+      setNumNot(numNot-1);
       setPreguntasPorResponder(preguntasPorResponder);
       setPreguntasRespondidas(preguntasRespondidas);
       });
