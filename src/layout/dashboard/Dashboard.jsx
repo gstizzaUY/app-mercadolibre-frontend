@@ -248,6 +248,9 @@ function DashboardContent() {
     socket.on('connect', () => {
       console.log('conectado');
     });
+    socket.on('msg:', (msg) => {
+      console.log(msg);
+      });
     socket.on('disconnect', () => {
       console.log('desconectado');
     });
