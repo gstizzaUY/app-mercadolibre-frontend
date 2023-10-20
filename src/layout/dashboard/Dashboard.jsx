@@ -252,6 +252,7 @@ function DashboardContent() {
       console.log('desconectado');
     });
     socket.on('preguntas', (preguntas) => {
+      console.log(preguntas);
       const seller_id = preguntas[0].seller_id;
       if (seller_id == usuario.mercadolibre.user.user_id) {
         setNumNot(preguntas.length);
