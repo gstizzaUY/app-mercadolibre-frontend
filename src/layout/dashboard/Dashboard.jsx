@@ -234,7 +234,7 @@ function DashboardContent() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const socket = io(import.meta.env.VITE_BACKEND_URL, {});
+  const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
 
   useEffect(() => {
     socket.on('connect', () => {
