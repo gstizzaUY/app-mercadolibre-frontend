@@ -26,13 +26,11 @@ const TablaPreguntasPorResponder = () => {
         socket.on('connect', () => { console.log('conectado'); });
         socket.on('disconnect', () => { console.log('desconectado'); });
         socket.on('preguntas', (preguntas) => {
-            console.log('nueva pregunta', preguntas);
-            const seller_id = preguntas[0].seller_id;
-            if (seller_id == usuario.mercadolibre.user.user_id) {
-                console.log(estoyaca);
-                setNumNot(preguntas.length);
-                setPreguntasPorResponder(preguntas);
-            }
+            const seller = usuario.mercadolibre.user.user_id;
+            // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
+            const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
+            setNumNot(preguntasFiltradas.length);
+            setPreguntasPorResponder(preguntasFiltradas);
         });
         return () => { socket.disconnect(); };
     }, []);

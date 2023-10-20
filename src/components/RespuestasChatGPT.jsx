@@ -29,11 +29,10 @@ const RespuestasChatGPT = () => {
             console.log('desconectado');
         });
         socket.on('respuestas', (answers) => {
-            const seller_id = answers[0].seller_id;
-            console.log(seller_id);
-            if (seller_id == usuario.mercadolibre.user.user_id) {
-                setPreguntasRespondidas(answers);
-            }
+            const seller = usuario.mercadolibre.user.user_id;
+            // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
+            const respuestas = answers.filter(answer => answer.seller_id === seller);
+            setPreguntasRespondidas(respuestas);
         });
         return () => {
             socket.disconnect();
