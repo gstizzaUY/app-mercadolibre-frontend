@@ -249,7 +249,7 @@ function DashboardContent() {
         setPreguntasPorResponder(preguntas);
     });
 
-  }, [socket]);
+  }, []);
 
 
 
