@@ -234,22 +234,23 @@ function DashboardContent() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const socket = io(import.meta.env.VITE_BACKEND_URL, { Authorization: { userId: usuario._id } });
+  // const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
 
-  useEffect(() => {
-    socket.on('connect', () => {
-      console.log('Conectado al servidor');
-    });
-    socket.on('disconnect', () => {
-      console.log('Desconectado del servidor');
-    });
-    socket.on('preguntas', (preguntas) => {
-        console.log('Preguntas por responder: ', preguntas);	
-        setNumNot(preguntas.length);  
-        setPreguntasPorResponder(preguntas);
-    });
 
-  }, []);
+  // useEffect(() => {
+  //   socket.on('connect', () => {
+  //     console.log('Conectado al servidor');
+  //   });
+  //   socket.on('disconnect', () => {
+  //     console.log('Desconectado del servidor');
+  //   });
+  //   socket.on('preguntas', (preguntas) => {
+  //       console.log('Preguntas por responder: ', preguntas);	
+  //       setNumNot(preguntas.length);  
+  //       setPreguntasPorResponder(preguntas);
+  //   });
+
+  // }, []);
 
 
 
