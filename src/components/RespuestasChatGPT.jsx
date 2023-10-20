@@ -15,29 +15,29 @@ const RespuestasChatGPT = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    useEffect(() => {
-        const socket = io(import.meta.env.VITE_BACKEND_URL, {
-            auth: { userId: usuario._id }
-        });
-        socket.on('connect_error', (err) => {
-            console.log(`connect_error due to ${err.message}`);
-        });
-        socket.on('connect', () => {
-            console.log('conectado');
-        });
-        socket.on('disconnect', () => {
-            console.log('desconectado');
-        });
-        socket.on('respuestas', (answers) => {
-            const seller = usuario.mercadolibre.user.user_id;
-            // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
-            const respuestas = answers.filter(answer => answer.seller_id === seller);
-            setPreguntasRespondidas(respuestas);
-        });
-        return () => {
-            socket.disconnect();
-        };
-    }, []);
+    // useEffect(() => {
+    //     const socket = io(import.meta.env.VITE_BACKEND_URL, {
+    //         auth: { userId: usuario._id }
+    //     });
+    //     socket.on('connect_error', (err) => {
+    //         console.log(`connect_error due to ${err.message}`);
+    //     });
+    //     socket.on('connect', () => {
+    //         console.log('conectado');
+    //     });
+    //     socket.on('disconnect', () => {
+    //         console.log('desconectado');
+    //     });
+    //     socket.on('respuestas', (answers) => {
+    //         const seller = usuario.mercadolibre.user.user_id;
+    //         // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
+    //         const respuestas = answers.filter(answer => answer.seller_id === seller);
+    //         setPreguntasRespondidas(respuestas);
+    //     });
+    //     return () => {
+    //         socket.disconnect();
+    //     };
+    // }, []);
 
     const columns = [
         {

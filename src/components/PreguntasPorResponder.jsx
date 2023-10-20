@@ -20,21 +20,21 @@ const TablaPreguntasPorResponder = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    useEffect(() => {
-        const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
-        socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
-        socket.on('connect', () => { console.log('conectado'); });
-        socket.on('disconnect', () => { console.log('desconectado'); });
-        socket.on('preguntas', (preguntas) => {
-            console.log(preguntas);
-            const seller = usuario.mercadolibre.user.user_id;
-            // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
-            const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
-            setNumNot(preguntasFiltradas.length);
-            setPreguntasPorResponder(preguntasFiltradas);
-        });
-        return () => { socket.disconnect(); };
-    }, []);
+    // useEffect(() => {
+    //     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
+    //     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
+    //     socket.on('connect', () => { console.log('conectado'); });
+    //     socket.on('disconnect', () => { console.log('desconectado'); });
+    //     socket.on('preguntas', (preguntas) => {
+    //         console.log(preguntas);
+    //         const seller = usuario.mercadolibre.user.user_id;
+    //         // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
+    //         const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
+    //         setNumNot(preguntasFiltradas.length);
+    //         setPreguntasPorResponder(preguntasFiltradas);
+    //     });
+    //     return () => { socket.disconnect(); };
+    // }, []);
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();

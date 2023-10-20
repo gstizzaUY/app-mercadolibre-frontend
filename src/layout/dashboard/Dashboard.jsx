@@ -269,7 +269,7 @@ function DashboardContent() {
     return () => {
       socket.disconnect();
     };
-  }, []);
+  }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario]);
 
 
 
