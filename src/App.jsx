@@ -13,7 +13,7 @@ function App() {
       <UsuarioProvider>
         <Routes>
 
-        <Route index element={<div>Servidor</div>} >
+        <Route path='/singUp' element={<div>Servidor</div>} >
         <Route path="/:token" element={<Autenticar />} />
         </Route>
 
