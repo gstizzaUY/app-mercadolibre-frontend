@@ -250,9 +250,9 @@ function DashboardContent() {
     });
     socket.on('msg:', (msg) => {
       console.log(msg);
-      setNumNot(numNot-1);
-      setPreguntasPorResponder(preguntasPorResponder);
-      setPreguntasRespondidas(preguntasRespondidas);
+      // setNumNot(numNot-1);
+      // setPreguntasPorResponder(preguntasPorResponder);
+      // setPreguntasRespondidas(preguntasRespondidas);
       });
     socket.on('disconnect', () => {
       console.log('desconectado');
