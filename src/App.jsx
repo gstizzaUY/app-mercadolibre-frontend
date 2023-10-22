@@ -13,7 +13,7 @@ function App() {
       <UsuarioProvider>
         <Routes>
         <Route path='/singUp' element={<div>Servidor</div>} >
-        <Route path="/:token" element={<Autenticar />} />
+        <Route path="/signUp/:token" element={<Autenticar />} />
         </Route>
           <Route path="/" element={<div>Servidor Funcionando</div>} />
           <Route path="/denegado" element={<Denegado />} >
