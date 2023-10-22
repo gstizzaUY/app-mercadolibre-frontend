@@ -12,20 +12,16 @@ function App() {
     <BrowserRouter>
       <UsuarioProvider>
         <Routes>
-
         <Route path='/singUp' element={<div>Servidor</div>} >
         <Route path="/:token" element={<Autenticar />} />
         </Route>
-
           <Route path="/" element={<div>Servidor Funcionando</div>} />
-
           <Route path="/denegado" element={<Denegado />} >
           </Route>
           <Route path="/app" element={<RutaProtegida />} >
             <Route index element={< Home />} />
             <Route path="/app/suscripcion-exitosa" element={<SuscripcionExitosa />} />
           </Route>
-
         </Routes>
       </UsuarioProvider>
     </BrowserRouter>
