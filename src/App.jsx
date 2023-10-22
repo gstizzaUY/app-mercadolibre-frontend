@@ -10,11 +10,12 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Route path="/:token" element={<Autenticar />} />
       <UsuarioProvider>
         <Routes>
 
           <Route path="/" element={<div>Servidor Funcionando</div>} />
-          <Route path="/:token" element={<Autenticar />} />
+          
           <Route path="/denegado" element={<Denegado />} >
           </Route>
           <Route path="/app" element={<RutaProtegida />} >
