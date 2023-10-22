@@ -83,7 +83,7 @@ const Autenticar = () => {
                                     required
                                     fullWidth
                                     id="firstName"
-                                    label="First Name"
+                                    label="Nombre"
                                     autoFocus
                                 />
                             </Grid>
@@ -92,7 +92,7 @@ const Autenticar = () => {
                                     required
                                     fullWidth
                                     id="lastName"
-                                    label="Last Name"
+                                    label="Apellido"
                                     name="lastName"
                                     autoComplete="family-name"
                                 />
