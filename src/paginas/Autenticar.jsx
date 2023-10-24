@@ -22,7 +22,8 @@ const defaultTheme = createTheme();
 
 const Autenticar = () => {
     const { token } = useParams();
-    localStorage.setItem('jwt64', token)
+    localStorage.setItem('jwt64', token);
+    const [rol, setRol] = React.useState('Administrador');
 
     const decodedToken = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
     // Guardar jwt en localStorage
@@ -125,8 +126,6 @@ const Autenticar = () => {
                                     <MenuItem value={10}>Administrador</MenuItem>
                                     <MenuItem value={20}>Usuario</MenuItem>
                                 </Select>
-                                
-
                             </Grid>
                         </Grid>
                         <Button
