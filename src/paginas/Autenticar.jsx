@@ -33,6 +33,11 @@ const Autenticar = () => {
     //     window.location.href = '/app';
     // }, 3000);
 
+    const handleChange = (event) => {
+        setRol(event.target.value);
+    };
+
+
     const handleSubmit = (event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
