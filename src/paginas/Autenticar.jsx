@@ -118,7 +118,7 @@ const Autenticar = () => {
                                     fullWidth
                                     id="demo-simple-select"
                                     value={rol}
-                                    label="Rol"
+                                   
                                     onChange={handleChange}
 
                                 >
