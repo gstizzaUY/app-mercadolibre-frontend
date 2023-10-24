@@ -113,21 +113,13 @@ const Autenticar = () => {
                             </Grid>
                             <Grid item xs={12}>
                             {/*Implementar select de rol */}
-                                <TextField
-                                    required
-                                    fullWidth
-                                    name="rol"
-                                    label="Rol"
-                                    type="select"
-                                    id="rol"
-                                    autoComplete="rol"
-                                />
                                 <Select
                                     labelId="demo-simple-select-label"
                                     id="demo-simple-select"
                                     value={rol}
                                     label="Rol"
                                     onChange={handleChange}
+                                    
                                 >
                                     <MenuItem value={10}>Administrador</MenuItem>
                                     <MenuItem value={20}>Usuario</MenuItem>
