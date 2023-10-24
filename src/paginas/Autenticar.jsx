@@ -13,7 +13,8 @@ import Box from '@mui/material/Box';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { createTheme, ThemeProvider, select } from '@mui/material/styles';
+import { Select } from '@mui/material';
 
 
 const defaultTheme = createTheme();
@@ -102,6 +103,30 @@ const Autenticar = () => {
                                     id="password"
                                     autoComplete="new-password"
                                 />
+                            </Grid>
+                            <Grid item xs={12}>
+                            {/*Implementar select de rol */}
+                                <TextField
+                                    required
+                                    fullWidth
+                                    name="rol"
+                                    label="Rol"
+                                    type="select"
+                                    id="rol"
+                                    autoComplete="rol"
+                                />
+                                <Select
+                                    labelId="demo-simple-select-label"
+                                    id="demo-simple-select"
+                                    value={rol}
+                                    label="Rol"
+                                    onChange={handleChange}
+                                >
+                                    <MenuItem value={10}>Administrador</MenuItem>
+                                    <MenuItem value={20}>Usuario</MenuItem>
+                                </Select>
+                                
+
                             </Grid>
                         </Grid>
                         <Button
