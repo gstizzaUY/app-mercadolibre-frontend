@@ -115,11 +115,12 @@ const Autenticar = () => {
                             {/*Implementar select de rol */}
                                 <Select
                                     labelId="demo-simple-select-label"
+                                    fullWidth
                                     id="demo-simple-select"
                                     value={rol}
                                     label="Rol"
                                     onChange={handleChange}
-                                    
+
                                 >
                                     <MenuItem value={10}>Administrador</MenuItem>
                                     <MenuItem value={20}>Usuario</MenuItem>
