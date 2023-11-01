@@ -555,8 +555,8 @@ const MostrarConfiguracion = () => {
                         <TextField
                             id="outlined-multiline-flexible-otros"
                             multiline
-                            maxRows={4}
-                            minRows={4}
+                            maxRows={400}
+                            minRows={40}
                             value={textoOtros}
                             disabled={!editarPromptOtros}
                             onChange={handleChangePromptOtros}
