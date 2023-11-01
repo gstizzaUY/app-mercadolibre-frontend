@@ -153,7 +153,6 @@ const darkTheme = createTheme({
     },
     h2: {
       fontFamily: 'Varela Round, DM Sans, sans-serif',
-      fontSize: '3.2rem',
       fontWeight: 600,
       fontSize: '3.2rem',
     },

@@ -560,8 +560,8 @@ const MostrarConfiguracion = () => {
                             value={textoOtros}
                             disabled={!editarPromptOtros}
                             onChange={handleChangePromptOtros}
-                            error={textoOtros.length > 1500}
-                            helperText={textoOtros.length > 1500 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 1500 caracteres` : ''}
+                            error={textoOtros.length > 10000}
+                            helperText={textoOtros.length > 10000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 10000 caracteres` : ''}
                             sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -570,7 +570,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoOtros.length < 1500 ? (
+                                textoOtros.length < 10000 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
                                         Actualizar
                                     </Button>
