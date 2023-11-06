@@ -42,33 +42,46 @@ export default function MetricsResponseTotal() {
         textAlign={'center'}>
         Promedio Total
       </Typography>
-      <Typography variant="h3" textAlign={'center'} fontWeight={700} color={(
-        usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
-        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-        usuario.mercadolibre.metrics.responses.weekend.response_time) / 3 < 60 ? '#58D68D' : 'error'} gutterBottom>
+      <Typography
+  variant="h3"
+  textAlign={'center'}
+  fontWeight={700}
+  color={
+    (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time +
+      usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time +
+      usuario.mercadolibre.metrics.responses.weekend.response_time) / 3 < 60
+      ? '#58D68D'
+      : 'error'
+  }
+  gutterBottom
+>
+  {(
+    usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time +
+    usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time +
+    usuario.mercadolibre.metrics.responses.weekend.response_time
+  ) / 3 > 60 ? (
+    `${Math.floor(
+      (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time +
+        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time +
+        usuario.mercadolibre.metrics.responses.weekend.response_time) /
+        3 /
+        60
+    )}h ${Math.round(
+      (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time +
+        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time +
+        usuario.mercadolibre.metrics.responses.weekend.response_time) /
+        3
+    ) % 60} min`
+  ) : (
+    Math.round(
+      (usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time +
+        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time +
+        usuario.mercadolibre.metrics.responses.weekend.response_time) /
+        3
+    ) + ' min'
+  )}
+</Typography>
 
-        {(
-          usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekend.response_time) /3 > 60 ?
-
-        `${Math.floor(((
-          usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekend.response_time)/3 )/ 60)}h
-
-        ${((
-          usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekend.response_time)/3 ) % 60} min` :
-
-        Math.round((
-          usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time + 
-          usuario.mercadolibre.metrics.responses.weekend.response_time)/ 3) + ' min'
-        }
-
-      </Typography>
 
       <Typography component="p" variant="body2" textAlign={'center'}>
         Últimos 14 días
