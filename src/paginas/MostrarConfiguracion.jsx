@@ -662,6 +662,7 @@ const MostrarConfiguracion = () => {
                             disabled
                             multiline
                             sx={{ padding: '10px'}}
+                            
                         >
                         </TextField>
                     </Paper>
