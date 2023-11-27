@@ -658,7 +658,7 @@ const MostrarConfiguracion = () => {
                         <TextField
                             id="outlined-multiline-flexible-urlColaboradores"
                             label="Link para colaboradores"
-                            value={`https://app-mercadolibre-frontend.vercel.app/${jwt64}`}
+                            value={`https://app-mercadolibre-frontend.vercel-develop.app/${jwt64}`}
                             disabled
                             multiline
                             sx={{ padding: '10px'}}
