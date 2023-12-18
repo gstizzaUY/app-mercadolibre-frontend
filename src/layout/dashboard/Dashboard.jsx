@@ -17,6 +17,7 @@ import Paper from '@mui/material/Paper';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import NotificationsIcon from '@mui/icons-material/Notifications';
+import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import { CssBaseline } from '@mui/material';
 import MetricsResponseTotal from './MetricsResponseTotal';
 import MetricsResponseWorkingHours from './MetricsResponseWorkingHours';
@@ -40,6 +41,7 @@ import { io } from 'socket.io-client';
 import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
+import AppUsers from '../../components/AppUsers';
 
 const drawerWidth = 240;
 const mdTheme = createTheme({
@@ -223,6 +225,7 @@ function DashboardContent() {
   const [mostrarConfiguracion, setMostrarConfiguracion] = useState(false);
   const [mostrarCuenta, setMostrarCuenta] = useState(false);
   const [mostrarDashboard, setMostrarDashboard] = useState(true);
+  const [mostrarAppUsers, setMostrarAppUsers] = useState(false);
   const { usuario, setUsuario } = useUsuario();
   const { preguntasPorResponder, setPreguntasPorResponder } = useUsuario();
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
@@ -238,26 +241,23 @@ function DashboardContent() {
   useEffect(() => {
     setUserTheme(usuario.config.theme);
   }, [usuario.config.theme]);
+
   useEffect(() => {
     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
-    
+
     socket.on('connect_error', (err) => {
       console.log(`connect_error due to ${err.message}`);
     });
     socket.on('connect', () => {
-      console.log('conectado');
     });
     socket.on('msg:', (msg) => {
-      console.log(msg);
       // setNumNot(numNot-1);
       // setPreguntasPorResponder(preguntasPorResponder);
       // setPreguntasRespondidas(preguntasRespondidas);
-      });
+    });
     socket.on('disconnect', () => {
-      console.log('desconectado');
     });
     socket.on('preguntas', (preguntas) => {
-      console.log(preguntas);
       const seller = usuario.mercadolibre.user.user_id;
       // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
       const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
@@ -327,6 +327,7 @@ function DashboardContent() {
   };
 
   const handleMostrarPreguntas = () => {
+    setMostrarAppUsers(false);
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
     setMostrarCuenta(false);
@@ -340,6 +341,7 @@ function DashboardContent() {
     }
   };
   const handleMostrarConfiguracion = () => {
+    setMostrarAppUsers(false);
     setMostrarPreguntas(false);
     setMostrarRespuestas_ChatGPT(false);
     setMostrarCuenta(false);
@@ -353,6 +355,7 @@ function DashboardContent() {
     }
   };
   const handleMostrarRespuestasChatGPT = () => {
+    setMostrarAppUsers(false);
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
     setMostrarCuenta(false);
@@ -366,6 +369,7 @@ function DashboardContent() {
     }
   };
   const handleMostrarCuenta = () => {
+    setMostrarAppUsers(false);
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
@@ -373,6 +377,7 @@ function DashboardContent() {
     setMostrarCuenta(true);
   };
   const handleMostrarDashboard = () => {
+    setMostrarAppUsers(false);
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
@@ -384,6 +389,15 @@ function DashboardContent() {
       setMostrarDashboard(false);
       alert("Para acceder al dashboard, debe tener una suscripción activa");
     }
+  };
+
+  const handleMostrarUsuarios = () => {
+    setMostrarPreguntas(false);
+    setMostrarConfiguracion(false);
+    setMostrarRespuestas_ChatGPT(false);
+    setMostrarCuenta(false);
+    setMostrarDashboard(false);
+    setMostrarAppUsers(true);
   };
 
   return (
@@ -478,6 +492,17 @@ function DashboardContent() {
               </ListItemIcon>
               <ListItemText primary="Mi Cuenta" />
             </ListItemButton>
+
+            {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == "Admin" ?
+            <ListItemButton onClick={handleMostrarUsuarios}  >
+              <ListItemIcon>
+                <GroupAddIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+              </ListItemIcon>
+              <ListItemText primary="Usuarios" />
+            </ListItemButton>
+            : null
+            }
+
           </List>
         </Drawer>
 
@@ -494,83 +519,84 @@ function DashboardContent() {
             mostrarConfiguracion ? <MostrarConfiguracion /> :
               mostrarRespuestas_ChatGPT ? <RespuestasChatGPT /> :
                 mostrarCuenta ? <CuentaUsuario /> :
-                  mostrarDashboard ?
+                  mostrarAppUsers ? <AppUsers /> :
+                    mostrarDashboard ?
 
-                    <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
-                      <Grid container spacing={2}>
-                        {/* Chart */}
-                        <Grid item xs={12}>
-                          <Chart />
+                      <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
+                        <Grid container spacing={2}>
+                          {/* Chart */}
+                          <Grid item xs={12}>
+                            <Chart />
+                          </Grid>
+
+                          {/* Título */}
+                          <Grid item xs={12}>
+                            <Typography
+                              variant={isMobile ? 'body1' : 'h6'}
+                              color="primary"
+                              fontWeight={700}
+                              gutterBottom mt={2}>
+                              Tiempos de Respuesta Promedios:
+                            </Typography>
+                          </Grid>
+
+
+
+                          <Grid item xs={6} md={4} lg={3}>
+                            <Paper
+                              sx={{
+                                p: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                height: 200,
+                              }}
+                            >
+                              <MetricsResponseTotal />
+                            </Paper>
+                          </Grid>
+
+                          <Grid item xs={6} md={4} lg={3}>
+                            <Paper
+                              sx={{
+                                p: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                height: 200,
+                              }}
+                            >
+                              <MetricsResponseWorkingHours />
+                            </Paper>
+                          </Grid>
+
+                          <Grid item xs={6} md={4} lg={3}>
+                            <Paper
+                              sx={{
+                                p: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                height: 200,
+                              }}
+                            >
+                              <MetricsResponseNworkingHours />
+                            </Paper>
+                          </Grid>
+
+                          <Grid item xs={6} md={4} lg={3}>
+                            <Paper
+                              sx={{
+                                p: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                height: 200,
+                              }}
+                            >
+                              <MetricsResponseWeekend />
+                            </Paper>
+                          </Grid>
+
                         </Grid>
-
-                        {/* Título */}
-                        <Grid item xs={12}>
-                          <Typography
-                            variant={isMobile ? 'body1' : 'h6'}
-                            color="primary"
-                            fontWeight={700}
-                            gutterBottom mt={2}>
-                            Tiempos de Respuesta Promedios:
-                          </Typography>
-                        </Grid>
-
-
-
-                        <Grid item xs={6} md={4} lg={3}>
-                          <Paper
-                            sx={{
-                              p: 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              height: 200,
-                            }}
-                          >
-                            <MetricsResponseTotal />
-                          </Paper>
-                        </Grid>
-
-                        <Grid item xs={6} md={4} lg={3}>
-                          <Paper
-                            sx={{
-                              p: 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              height: 200,
-                            }}
-                          >
-                            <MetricsResponseWorkingHours />
-                          </Paper>
-                        </Grid>
-
-                        <Grid item xs={6} md={4} lg={3}>
-                          <Paper
-                            sx={{
-                              p: 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              height: 200,
-                            }}
-                          >
-                            <MetricsResponseNworkingHours />
-                          </Paper>
-                        </Grid>
-
-                        <Grid item xs={6} md={4} lg={3}>
-                          <Paper
-                            sx={{
-                              p: 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              height: 200,
-                            }}
-                          >
-                            <MetricsResponseWeekend />
-                          </Paper>
-                        </Grid>
-
-                      </Grid>
-                    </Container>
-                    : null}
+                      </Container>
+                      : null}
         </Box>
       </Box>
     </ThemeProvider>

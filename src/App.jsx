@@ -5,22 +5,28 @@ import Denegado from './paginas/Denegado';
 import RutaProtegida from './layout/RutaProtegida';
 import SuscripcionExitosa from './paginas/SuscripcionExitosa';
 import Autenticar from './paginas/Autenticar';
+import Login from './paginas/Login';
+import ConfirmarCuentaAppUser from './paginas/ConfirmarCuentaAppUser';
 
 function App() {
 
   return (
     <BrowserRouter>
+
       <UsuarioProvider>
         <Routes>
 
           <Route path="/" element={<div>Servidor Funcionando</div>} />
           <Route path="/:token" element={<Autenticar />} />
-          <Route path="/denegado" element={<Denegado />} >
-          </Route>
+          <Route path="/denegado" element={<Denegado />} />
+
           <Route path="/app" element={<RutaProtegida />} >
             <Route index element={< Home />} />
             <Route path="/app/suscripcion-exitosa" element={<SuscripcionExitosa />} />
           </Route>
+
+          <Route path="/app/login" element={<Login />} />
+          <Route path="/confirmar-cuenta-app-user/:token" element={<ConfirmarCuentaAppUser />} />
 
         </Routes>
       </UsuarioProvider>

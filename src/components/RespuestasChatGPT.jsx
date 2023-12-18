@@ -7,6 +7,7 @@ import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@m
 import { ThemeProvider } from '@mui/material';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
+import TablaPreguntasPorResponder from './PreguntasPorResponder';
 
 const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
@@ -14,6 +15,8 @@ const RespuestasChatGPT = () => {
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    console.log('preguntasRespondidas', preguntasRespondidas);
 
     // useEffect(() => {
     //     const socket = io(import.meta.env.VITE_BACKEND_URL, {
@@ -37,7 +40,7 @@ const RespuestasChatGPT = () => {
     //     return () => {
     //         socket.disconnect();
     //     };
-    // }, []);
+    // }, [usuario, preguntasRespondidas]);
 
     const columns = [
         {
@@ -90,8 +93,20 @@ const RespuestasChatGPT = () => {
             },
         },
         {
+            accessorKey: 'answer.user',
+            header: 'Usuario',
+            size: 200,
+            Cell: ({ cell }) =>{
+               if (cell.getValue() !== null && cell.getValue() !== undefined && cell.getValue() !== ''){
+                return <Typography variant= {isMobile ? 'caption' : 'body1'}>{cell.getValue()}</Typography>
+                }else{
+                    return <Typography variant= {isMobile ? 'caption' : 'body1'}>Yobot</Typography>
+                }
+            }
+        },
+        {
             accessorKey: 'answer.text',
-            header: 'YoBot Respondió',
+            header: 'Respuesta final ML',
             size: 300,
             Cell: ({ cell }) =>
             <Typography variant= {isMobile ? 'caption' : 'body1'}>

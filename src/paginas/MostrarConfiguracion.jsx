@@ -353,10 +353,11 @@ const MostrarConfiguracion = () => {
                             />
                         </FormGroup>
                     </Paper>
-
+                { usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
+                    <>
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con el precio
+                            Instrucciones para preguntas relacionadas con el precio (1000 caracteres como máximo)
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                             Da instrucciones al modelo para que responda preguntas sobre el precio de un producto. Por ejemplo:
@@ -370,8 +371,8 @@ const MostrarConfiguracion = () => {
                             value={textoPrecio}
                             disabled={!editarPromptPrecio}
                             onChange={handleChangePromptPrecio}
-                            error={textoPrecio.length > 450}
-                            helperText={textoPrecio.length > 450 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 450 caracteres` : ''}
+                            error={textoPrecio.length > 1000}
+                            helperText={textoPrecio.length > 1000 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 1000 caracteres` : ''}
                             sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -380,7 +381,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoPrecio.length < 450 ? (
+                                textoPrecio.length < 1000 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
                                         Actualizar
                                     </Button>
@@ -395,7 +396,7 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con los medios de pago
+                            Instrucciones para preguntas relacionadas con los medios de pago. (1000 caracteres como máximo)
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                             Da instrucciones al modelo para que responda preguntas sobre los medios de pago de un producto. Por ejemplo: Da instrucciones al modelo sobre cómo responder preguntas sobre los medios de pago de un producto. Por ejemplo: Con VISA se puede pagar hasta en 12 pagos sin interés. O puedes pagar en las siguientes redes de cobranza: .....
@@ -408,8 +409,8 @@ const MostrarConfiguracion = () => {
                             value={textoMediosPago}
                             disabled={!editarPromptMediosPago}
                             onChange={handleChangePromptMediosPago}
-                            error={textoMediosPago.length > 450}
-                            helperText={textoMediosPago.length > 450 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 450 caracteres` : ''}
+                            error={textoMediosPago.length > 1000}
+                            helperText={textoMediosPago.length > 1000 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 1000 caracteres` : ''}
                             sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -418,7 +419,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoMediosPago.length < 450 ? (
+                                textoMediosPago.length < 1000 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptMediosPago}>
                                         Actualizar
                                     </Button>
@@ -433,7 +434,7 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con la garantía
+                            Instrucciones para preguntas relacionadas con la garantía. (1000 caracteres como máximo)
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                             Da instrucciones al modelo para que responda preguntas sobre la garantía de un producto. Por ejemplo: El producto tiene garantía de 6 meses. La garantía cubre defectos de fabricación. La garantía no cubre daños por mal uso.
@@ -446,8 +447,8 @@ const MostrarConfiguracion = () => {
                             value={textoGarantia}
                             disabled={!editarPromptGarantia}
                             onChange={handleChangePromptGarantia}
-                            error={textoGarantia.length > 450}
-                            helperText={textoGarantia.length > 450 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 450 caracteres` : ''}
+                            error={textoGarantia.length > 1000}
+                            helperText={textoGarantia.length > 1000 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 1000 caracteres` : ''}
                             sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -456,7 +457,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoGarantia.length < 450 ? (
+                                textoGarantia.length < 1000 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptGarantia}>
                                         Actualizar
                                     </Button>
@@ -471,7 +472,7 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con los envíos
+                            Instrucciones para preguntas relacionadas con los envíos. (1000 caracteres como máximo)
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                             Da instrucciones al modelo para que responda preguntas sobre los envíos de un producto. Por ejemplo: El envío es gratis a todo el país. El envío se realiza por MercadoEnvíos.
@@ -484,8 +485,8 @@ const MostrarConfiguracion = () => {
                             value={textoEnvio}
                             disabled={!editarPromptEnvio}
                             onChange={handleChangePromptEnvio}
-                            error={textoEnvio.length > 450}
-                            helperText={textoEnvio.length > 450 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 450 caracteres` : ''}
+                            error={textoEnvio.length > 1000}
+                            helperText={textoEnvio.length > 1000 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 1000 caracteres` : ''}
                             sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -494,7 +495,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoEnvio.length < 450 ? (
+                                textoEnvio.length < 1000 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptEnvio}>
                                         Actualizar
                                     </Button>
@@ -509,7 +510,7 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con la condición del producto
+                            Instrucciones para preguntas relacionadas con la condición del producto. (1000 caracteres como máximo)
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                             Da instrucciones al modelo para que responda preguntas sobre la condición del producto. Por ejemplo: El producto es nuevo. El producto es usado. El producto es reacondicionado.
@@ -522,8 +523,8 @@ const MostrarConfiguracion = () => {
                             value={textoCondicionProducto}
                             disabled={!editarPromptCondicionProducto}
                             onChange={handleChangePromptCondicionProducto}
-                            error={textoCondicionProducto.length > 450}
-                            helperText={textoCondicionProducto.length > 450 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 450 caracteres` : ''}
+                            error={textoCondicionProducto.length > 1000}
+                            helperText={textoCondicionProducto.length > 1000 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 1000 caracteres` : ''}
                             sx={{ padding: '10px'}}
                         />
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -532,7 +533,7 @@ const MostrarConfiguracion = () => {
                                     Editar
                                 </Button>
                             ) : (
-                                textoCondicionProducto.length < 450 ? (
+                                textoCondicionProducto.length < 1000 ? (
                                     <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptCondicionProducto}>
                                         Actualizar
                                     </Button>
@@ -547,7 +548,7 @@ const MostrarConfiguracion = () => {
 
                     <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Otras instrucciones importantes
+                            Otras instrucciones importantes. (10000 caracteres como máximo)
                         </Typography>
                         <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                             Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
@@ -555,8 +556,8 @@ const MostrarConfiguracion = () => {
                         <TextField
                             id="outlined-multiline-flexible-otros"
                             multiline
-                            maxRows={400}
-                            minRows={40}
+                            maxRows={20}
+                            minRows={10}
                             value={textoOtros}
                             disabled={!editarPromptOtros}
                             onChange={handleChangePromptOtros}
@@ -646,27 +647,7 @@ const MostrarConfiguracion = () => {
                                 Te quedan {pruebasDiarias} pruebas diarias.
                             </Typography>
                     </Paper>
-
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Comparte el siguiente link con tus colaboradores
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Tus colaboradores podrán ver y/o responder preguntas de tus publicaciones desde su celular o computadora.<br />
-                            Tus colaboradores no podrán realizar otros cambios en tu cuenta de mercadolibre.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-urlColaboradores"
-                            label="Link para colaboradores"
-                            value={`https://app-mercadolibre-frontend.vercel-develop.app/${jwt64}`}
-                            disabled
-                            multiline
-                            sx={{ padding: '10px'}}
-                            
-                        >
-                        </TextField>
-                    </Paper>
-
+                    </>) : null }
                 </Container>
             </ThemeProvider>
         </>

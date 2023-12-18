@@ -38,12 +38,14 @@ const TablaPreguntasPorResponder = () => {
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
+        console.log(usuario);
         try {
-            const { data } = await clienteAxios.post('/enviar-respuesta-nmanual-ml/envio', {
+            const { data } = await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
                 _id: selectedRow._id,
                 id: selectedRow.id,
                 seller_id: selectedRow.seller_id,
-                respuestaEditada: editarRespuesta
+                respuestaEditada: editarRespuesta,
+                appUser: usuario.appUsers.length == 0 ? usuario.mercadolibre.user.nickname : usuario.appUsers[0].nombre + ' ' + usuario.appUsers[0].apellido,
             });
         }
         catch (error) {
