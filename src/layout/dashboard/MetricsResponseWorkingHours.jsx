@@ -21,7 +21,6 @@ export default function MetricsResponseTotal() {
         usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time = data.weekdays_working_hours.response_time;
       }
       catch (error) {
-        console.log('No hay metricas para este usuario');
         usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time = 0;
         setUsuario(usuario);
       }

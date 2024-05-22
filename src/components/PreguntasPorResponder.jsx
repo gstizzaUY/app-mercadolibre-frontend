@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography, useTheme, useMediaQuery } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
-import { io } from 'socket.io-client';
 import useSound from 'use-sound';
 import notificacion from '../assets/notification-begin.mp3';
 import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
@@ -20,25 +19,9 @@ const TablaPreguntasPorResponder = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    // useEffect(() => {
-    //     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
-    //     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
-    //     socket.on('connect', () => { console.log('conectado'); });
-    //     socket.on('disconnect', () => { console.log('desconectado'); });
-    //     socket.on('preguntas', (preguntas) => {
-    //         console.log(preguntas);
-    //         const seller = usuario.mercadolibre.user.user_id;
-    //         // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
-    //         const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
-    //         setNumNot(preguntasFiltradas.length);
-    //         setPreguntasPorResponder(preguntasFiltradas);
-    //     });
-    //     return () => { socket.disconnect(); };
-    // }, []);
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
-        console.log(usuario);
         try {
             const { data } = await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
                 _id: selectedRow._id,
@@ -125,7 +108,7 @@ const TablaPreguntasPorResponder = () => {
 
     return (
         <>
-            <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
+            <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <Typography
                         variant={isMobile ? 'h5' : 'h5'}
@@ -139,14 +122,23 @@ const TablaPreguntasPorResponder = () => {
                         data={preguntasPorResponder}
                         localization={MRT_Localization_ES}
                         editingMode="modal" //default
-                        enableEditing
                         enableColumnOrdering={true}
+
+                        enableEditing
                         positionActionsColumn="last"
                         onEditingRowSave={handleSaveRowEdits}
                         onEditingRowCancel={handleCancelRowEdits}
+
                         enableStickyHeader
                         enableStickyFooter
                         muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
+                        muiTablePaperProps={{
+                            elevation: userTheme === 'dark' ? 0 : 1,
+                            //customize paper styles
+                            sx: {
+                                borderRadius: '10'
+                            },
+                        }}
                         muiTableHeadCellProps={{
                             sx: (theme) => ({
                                 backgroundColor: theme.palette.background.paper,

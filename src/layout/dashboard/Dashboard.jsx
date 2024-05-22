@@ -48,175 +48,176 @@ const mdTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#3e2680 !important',
+      main: '#192a56',
     },
     secondary: {
-      main: '#192a56 !important',
+      main: '#192a56',
     },
     background: {
-      default: '#ffffff !important',
-      paper: '#f5f6fa !important',
+      default: '#F1F5F9 !important',
+      paper: '#ffffff !important',
     },
   },
   typography: {
-    fontFamily: 'Varela Round, DM Sans, sans-serif',
+    fontFamily: 'Roboto, sans-serif',
     h1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 700,
       fontSize: '3.5rem',
     },
     h2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 600,
       fontSize: '3.2rem',
     },
     h3: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, DM Sans, sans-serif',
       fontWeight: 400,
       fontSize: '2.5rem',
     },
     h4: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1.5rem',
     },
     h5: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1.4rem',
     },
     h6: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       color: '#353b48',
       fontWeight: 400,
       fontSize: '1.3rem',
     },
 
     subtitle1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1.1rem',
     },
     subtitle2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1rem',
     },
     button: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 700,
     },
     overline: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
     },
     body1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       color: '#2f3640',
       fontWeight: 400,
-      fontSize: '1rem',
+      fontSize: '0.85rem',
       letterSpacing: '-0.25px',
       //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
     },
     body2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       color: '#192a56',
       fontWeight: 600,
       fontSize: '0.8rem',
     },
     caption: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
     },
 
   },
   shape: {
-    borderRadius: 8,
+    borderRadius: 10,
   },
 });
 const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#2E86C1 !important',
+      main: '#ffffff',
     },
     secondary: {
-      main: '#17f9ff !important',
+      main: '#17f9ff',
     },
     background: {
-      default: '#353740 !important',
-      paper: '#000000 !important',
+      default: '#13121d !important',
+      paper: '#272638 !important',
     },
   },
   typography: {
-    fontFamily: 'Varela Round, DM Sans, sans-serif',
+    fontFamily: 'Roboto, sans-serif',
     h1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 700,
       fontSize: '3.5rem',
     },
     h2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 600,
       fontSize: '3.2rem',
     },
     h3: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '2.5rem',
     },
     h4: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1.2rem',
     },
     h5: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1.4rem',
     },
     h6: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       color: '#AAB7B8',
       fontWeight: 400,
       fontSize: '1.3rem',
     },
 
     subtitle1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1.1rem',
     },
     subtitle2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 400,
       fontSize: '1rem',
     },
     button: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       fontWeight: 700,
     },
     overline: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
     },
     body1: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       color: '#AAB7B8',
       fontWeight: 400,
-      fontSize: '1rem',
+      fontSize: '0.85rem',
     },
     body2: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
       color: '#AAB7B8',
       fontWeight: 600,
       fontSize: '0.8rem',
     },
     caption: {
-      fontFamily: 'Varela Round, DM Sans, sans-serif',
+      fontFamily: 'Roboto, sans-serif',
     },
   },
   shape: {
-    borderRadius: 8,
+    borderRadius: 10,
   },
 });
+
 
 function DashboardContent() {
   const [open, setOpen] = useState(false);
@@ -297,6 +298,8 @@ function DashboardContent() {
       }),
     }),
   }));
+
+  
   const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
     ({ theme, open }) => ({
       '& .MuiDrawer-paper': {
@@ -404,7 +407,6 @@ function DashboardContent() {
     <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
       <Box sx={{ display: 'flex' }}>
         <CssBaseline />
-
         {/* Barra Principal */}
         <AppBar position="absolute" open={open} >
           <Toolbar sx={{ pr: '24px' }}>
@@ -413,7 +415,7 @@ function DashboardContent() {
               aria-label="open drawer"
               onClick={toggleDrawer}
               sx={{
-                color: userTheme == 'light' ? '#FFFFFF' : '#FFFFFF',
+                color: userTheme == 'light' ? 'primary' : '#ffffff',
                 marginRight: '36px',
                 ...(open && { display: 'none' }),
               }}
@@ -431,21 +433,24 @@ function DashboardContent() {
                 noWrap
                 sx={{ flexGrow: 1 }}
               >
-                Preguntas para Responder:
+                Preguntas para Responder 
               </Typography>
-              <Badge badgeContent={numNot} color={numNot > 0 ? 'secondary' : 'primary'}>
+              <Badge badgeContent={numNot} color={numNot > 0 ? 'error' : 'primary'}>
                 <NotificationsIcon />
               </Badge>
             </IconButton>
-
           </Toolbar>
         </AppBar>
 
         {/* Barra Lateral */}
         <Drawer variant="permanent" open={open}>
-          <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1], }}>
+          <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1] }}>
             {/* Botón Toggle */}
-            <IconButton onClick={toggleDrawer}>
+            <IconButton 
+              onClick={toggleDrawer}
+              sx={{
+                color: userTheme == 'light' ? '#192a56' : '#ffffff',
+              }}>
               <ChevronLeftIcon />
             </IconButton>
           </Toolbar>
@@ -455,21 +460,21 @@ function DashboardContent() {
 
             <ListItemButton onClick={handleMostrarDashboard}>
               <ListItemIcon>
-                <DashboardIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+                <DashboardIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Dashboard" />
             </ListItemButton>
 
             <ListItemButton onClick={handleMostrarPreguntas}>
               <ListItemIcon>
-                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Preguntas" />
             </ListItemButton>
 
             <ListItemButton onClick={handleMostrarRespuestasChatGPT}>
               <ListItemIcon>
-                <SmartToyIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+                <SmartToyIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Yobot Respondió" />
             </ListItemButton>
@@ -481,14 +486,14 @@ function DashboardContent() {
 
             <ListItemButton onClick={handleMostrarConfiguracion}  >
               <ListItemIcon>
-                <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+                <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon >
               <ListItemText primary="Configuración" />
             </ListItemButton>
 
             <ListItemButton onClick={handleMostrarCuenta}  >
               <ListItemIcon>
-                <AccountBoxIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+                <AccountBoxIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Mi Cuenta" />
             </ListItemButton>
@@ -496,7 +501,7 @@ function DashboardContent() {
             {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == "Admin" ?
             <ListItemButton onClick={handleMostrarUsuarios}  >
               <ListItemIcon>
-                <GroupAddIcon sx={{ color: userTheme == 'light' ? '#3e2680' : '#FFFFFF' }} />
+                <GroupAddIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Usuarios" />
             </ListItemButton>

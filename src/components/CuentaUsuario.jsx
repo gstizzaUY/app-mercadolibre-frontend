@@ -33,7 +33,7 @@ const CuentaUsuario = ({ userData }) => {
                         gutterBottom>
                         Cuenta
                     </Typography>
-                    <Paper elevation={0} style={{ padding: "20px" }}>
+                    <Paper elevation={1} style={{ padding: "20px" }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                             Cuenta Vinculada
                         </Typography>
@@ -53,7 +53,7 @@ const CuentaUsuario = ({ userData }) => {
 
                 </Container>
                 <Container maxWidth="xl" style={{ marginTop: "30px" }}>
-                    <Paper elevation={0} style={{ padding: "20px" }}>
+                    <Paper elevation={1} style={{ padding: "20px" }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                             Suscripción
                         </Typography>

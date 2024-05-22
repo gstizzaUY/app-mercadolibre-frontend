@@ -11,7 +11,7 @@ import Box from '@mui/material/Box';
 import { io } from 'socket.io-client';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import { ThemeProvider } from '@mui/material/styles';
-import { Typography, Container, Snackbar, useTheme, useMediaQuery } from '@mui/material';
+import { Typography, Container, Snackbar, useTheme, useMediaQuery, Grid } from '@mui/material';
 
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario, loading } = useUsuario();
@@ -305,349 +305,356 @@ const MostrarConfiguracion = () => {
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                <Typography
+                    <Typography
                         variant={isMobile ? 'h5' : 'h5'}
                         fontWeight={700}
                         color="primary"
                         gutterBottom>
                         Configuración
                     </Typography>
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Respuestas Automáticas
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Selecciona si quieres que YoBot responda automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
-                        </Typography>
-                        <FormGroup sx={{ p: 1, m: 1, display: 'flex', flexDirection: 'column' }}>
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={checked}
-                                        onChange={handleChatGPTEnabled}
-                                        inputProps={{ 'aria-label': 'controlled' }}
+
+
+                    <Grid container spacing={2} alignItems="stretch">
+                        <Grid item xs={12} md={6}>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex',flexDirection: 'column', height: '100%' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px', padding: '15px' }}>
+                                    Respuestas Automáticas
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '10px', padding: '15px' }}>
+                                    Selecciona si quieres que YoBot responda automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
+                                </Typography>
+                                <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
+                                    <FormControlLabel
+                                        control={
+                                            <Switch
+                                                checked={checked}
+                                                onChange={handleChatGPTEnabled}
+                                                inputProps={{ 'aria-label': 'controlled' }}
+                                            />
+                                        }
+                                        label="Responder preguntas automáticas con ChatGPT"
                                     />
-                                }
-                                label="Responder preguntas automáticas con ChatGPT"
-                            />
-                        </FormGroup>
-                    </Paper>
-
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Tema de la Interfaz
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Selecciona el tema de la interfaz de YoBot.
-                        </Typography>
-                        <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={userTheme === 'dark'}
-                                        onChange={handleUserTheme}
-                                        inputProps={{ 'aria-label': 'controlled' }}
+                                </FormGroup>
+                            </Paper>
+                        </Grid>
+                        <Grid item xs={12} md={6}>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column', height: '100%' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px', padding: '15px' }}>
+                                    Tema de la Interfaz
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '10px', padding: '15px' }}>
+                                    Selecciona el tema de la interfaz de YoBot.
+                                </Typography>
+                                <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
+                                    <FormControlLabel
+                                        control={
+                                            <Switch
+                                                checked={userTheme === 'dark'}
+                                                onChange={handleUserTheme}
+                                                inputProps={{ 'aria-label': 'controlled' }}
+                                            />
+                                        }
+                                        label="Tema Oscuro"
                                     />
-                                }
-                                label="Tema Oscuro"
-                            />
-                        </FormGroup>
-                    </Paper>
-                { usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
-                    <>
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con el precio (1000 caracteres como máximo)
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Da instrucciones al modelo para que responda preguntas sobre el precio de un producto. Por ejemplo:
-                            El precio es el indicado en la publicación. Puedes ver el precio en la publicación. No se hacen descuentos por cantidad. No se aceptan permutas. <span style={{ fontWeight: 'bold' }}>Importante: </span>Por ahora el modelo no es bueno al leer el precio por lo que no confie que el modelo responda con el precio preciso.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-precio"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            value={textoPrecio}
-                            disabled={!editarPromptPrecio}
-                            onChange={handleChangePromptPrecio}
-                            error={textoPrecio.length > 1000}
-                            helperText={textoPrecio.length > 1000 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 1000 caracteres` : ''}
-                            sx={{ padding: '10px'}}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {!editarPromptPrecio ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptPrecio}>
-                                    Editar
-                                </Button>
-                            ) : (
-                                textoPrecio.length < 1000 ? (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
-                                        Actualizar
-                                    </Button>
-                                ) : (
-                                    < Button variant="contained" size="medium" disabled>
-                                        Actualizar
-                                    </Button>
-                                )
-                            )}
-                        </Box>
-                    </Paper>
+                                </FormGroup>
+                            </Paper>
+                        </Grid>
+                    </Grid>
+                    {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
+                        <>
+                            <Paper elevation={1} sx={{ mt: 2, mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Instrucciones para preguntas relacionadas con el precio (1000 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Da instrucciones al modelo para que responda preguntas sobre el precio de un producto. Por ejemplo:
+                                    El precio es el indicado en la publicación. Puedes ver el precio en la publicación. No se hacen descuentos por cantidad. No se aceptan permutas. <span style={{ fontWeight: 'bold' }}>Importante: </span>Por ahora el modelo no es bueno al leer el precio por lo que no confie que el modelo responda con el precio preciso.
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-precio"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    value={textoPrecio}
+                                    disabled={!editarPromptPrecio}
+                                    onChange={handleChangePromptPrecio}
+                                    error={textoPrecio.length > 1000}
+                                    helperText={textoPrecio.length > 1000 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 1000 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptPrecio ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptPrecio}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoPrecio.length < 1000 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptPrecio}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            < Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
 
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con los medios de pago. (1000 caracteres como máximo)
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Da instrucciones al modelo para que responda preguntas sobre los medios de pago de un producto. Por ejemplo: Da instrucciones al modelo sobre cómo responder preguntas sobre los medios de pago de un producto. Por ejemplo: Con VISA se puede pagar hasta en 12 pagos sin interés. O puedes pagar en las siguientes redes de cobranza: .....
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-medios-pago"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            value={textoMediosPago}
-                            disabled={!editarPromptMediosPago}
-                            onChange={handleChangePromptMediosPago}
-                            error={textoMediosPago.length > 1000}
-                            helperText={textoMediosPago.length > 1000 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 1000 caracteres` : ''}
-                            sx={{ padding: '10px'}}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {!editarPromptMediosPago ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptMediosPago}>
-                                    Editar
-                                </Button>
-                            ) : (
-                                textoMediosPago.length < 1000 ? (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptMediosPago}>
-                                        Actualizar
-                                    </Button>
-                                ) : (
-                                    < Button variant="contained" size="medium" disabled>
-                                        Actualizar
-                                    </Button>
-                                )
-                            )}
-                        </Box>
-                    </Paper>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Instrucciones para preguntas relacionadas con los medios de pago. (1000 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Da instrucciones al modelo para que responda preguntas sobre los medios de pago de un producto. Por ejemplo: Da instrucciones al modelo sobre cómo responder preguntas sobre los medios de pago de un producto. Por ejemplo: Con VISA se puede pagar hasta en 12 pagos sin interés. O puedes pagar en las siguientes redes de cobranza: .....
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-medios-pago"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    value={textoMediosPago}
+                                    disabled={!editarPromptMediosPago}
+                                    onChange={handleChangePromptMediosPago}
+                                    error={textoMediosPago.length > 1000}
+                                    helperText={textoMediosPago.length > 1000 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 1000 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptMediosPago ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptMediosPago}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoMediosPago.length < 1000 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptMediosPago}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            < Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
 
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con la garantía. (1000 caracteres como máximo)
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Da instrucciones al modelo para que responda preguntas sobre la garantía de un producto. Por ejemplo: El producto tiene garantía de 6 meses. La garantía cubre defectos de fabricación. La garantía no cubre daños por mal uso.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-garantia"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            value={textoGarantia}
-                            disabled={!editarPromptGarantia}
-                            onChange={handleChangePromptGarantia}
-                            error={textoGarantia.length > 1000}
-                            helperText={textoGarantia.length > 1000 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 1000 caracteres` : ''}
-                            sx={{ padding: '10px'}}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {!editarPromptGarantia ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptGarantia}>
-                                    Editar
-                                </Button>
-                            ) : (
-                                textoGarantia.length < 1000 ? (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptGarantia}>
-                                        Actualizar
-                                    </Button>
-                                ) : (
-                                    < Button variant="contained" size="medium" disabled>
-                                        Actualizar
-                                    </Button>
-                                )
-                            )}
-                        </Box>
-                    </Paper>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Instrucciones para preguntas relacionadas con la garantía. (1000 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Da instrucciones al modelo para que responda preguntas sobre la garantía de un producto. Por ejemplo: El producto tiene garantía de 6 meses. La garantía cubre defectos de fabricación. La garantía no cubre daños por mal uso.
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-garantia"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    value={textoGarantia}
+                                    disabled={!editarPromptGarantia}
+                                    onChange={handleChangePromptGarantia}
+                                    error={textoGarantia.length > 1000}
+                                    helperText={textoGarantia.length > 1000 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 1000 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptGarantia ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptGarantia}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoGarantia.length < 1000 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptGarantia}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            < Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
 
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con los envíos. (1000 caracteres como máximo)
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Da instrucciones al modelo para que responda preguntas sobre los envíos de un producto. Por ejemplo: El envío es gratis a todo el país. El envío se realiza por MercadoEnvíos.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-envio"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            value={textoEnvio}
-                            disabled={!editarPromptEnvio}
-                            onChange={handleChangePromptEnvio}
-                            error={textoEnvio.length > 1000}
-                            helperText={textoEnvio.length > 1000 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 1000 caracteres` : ''}
-                            sx={{ padding: '10px'}}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {!editarPromptEnvio ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptEnvio}>
-                                    Editar
-                                </Button>
-                            ) : (
-                                textoEnvio.length < 1000 ? (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptEnvio}>
-                                        Actualizar
-                                    </Button>
-                                ) : (
-                                    < Button variant="contained" size="medium" disabled>
-                                        Actualizar
-                                    </Button>
-                                )
-                            )}
-                        </Box>
-                    </Paper>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Instrucciones para preguntas relacionadas con los envíos. (1000 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Da instrucciones al modelo para que responda preguntas sobre los envíos de un producto. Por ejemplo: El envío es gratis a todo el país. El envío se realiza por MercadoEnvíos.
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-envio"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    value={textoEnvio}
+                                    disabled={!editarPromptEnvio}
+                                    onChange={handleChangePromptEnvio}
+                                    error={textoEnvio.length > 1000}
+                                    helperText={textoEnvio.length > 1000 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 1000 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptEnvio ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptEnvio}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoEnvio.length < 1000 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptEnvio}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            < Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
 
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Instrucciones para preguntas relacionadas con la condición del producto. (1000 caracteres como máximo)
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Da instrucciones al modelo para que responda preguntas sobre la condición del producto. Por ejemplo: El producto es nuevo. El producto es usado. El producto es reacondicionado.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-condicion-producto"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            value={textoCondicionProducto}
-                            disabled={!editarPromptCondicionProducto}
-                            onChange={handleChangePromptCondicionProducto}
-                            error={textoCondicionProducto.length > 1000}
-                            helperText={textoCondicionProducto.length > 1000 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 1000 caracteres` : ''}
-                            sx={{ padding: '10px'}}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {!editarPromptCondicionProducto ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptCondicionProducto}>
-                                    Editar
-                                </Button>
-                            ) : (
-                                textoCondicionProducto.length < 1000 ? (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptCondicionProducto}>
-                                        Actualizar
-                                    </Button>
-                                ) : (
-                                    < Button variant="contained" size="medium" disabled>
-                                        Actualizar
-                                    </Button>
-                                )
-                            )}
-                        </Box>
-                    </Paper>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Instrucciones para preguntas relacionadas con la condición del producto. (1000 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Da instrucciones al modelo para que responda preguntas sobre la condición del producto. Por ejemplo: El producto es nuevo. El producto es usado. El producto es reacondicionado.
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-condicion-producto"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    value={textoCondicionProducto}
+                                    disabled={!editarPromptCondicionProducto}
+                                    onChange={handleChangePromptCondicionProducto}
+                                    error={textoCondicionProducto.length > 1000}
+                                    helperText={textoCondicionProducto.length > 1000 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 1000 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptCondicionProducto ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptCondicionProducto}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoCondicionProducto.length < 1000 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptCondicionProducto}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            < Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
 
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Otras instrucciones importantes. (10000 caracteres como máximo)
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-otros"
-                            multiline
-                            maxRows={20}
-                            minRows={10}
-                            value={textoOtros}
-                            disabled={!editarPromptOtros}
-                            onChange={handleChangePromptOtros}
-                            error={textoOtros.length > 10000}
-                            helperText={textoOtros.length > 10000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 10000 caracteres` : ''}
-                            sx={{ padding: '10px'}}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {!editarPromptOtros ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptOtros}>
-                                    Editar
-                                </Button>
-                            ) : (
-                                textoOtros.length < 10000 ? (
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
-                                        Actualizar
-                                    </Button>
-                                ) : (
-                                    < Button variant="contained" size="medium" disabled>
-                                        Actualizar
-                                    </Button>
-                                )
-                            )}
-                        </Box>
-                    </Paper>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Otras instrucciones importantes. (10000 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-otros"
+                                    multiline
+                                    maxRows={20}
+                                    minRows={10}
+                                    value={textoOtros}
+                                    disabled={!editarPromptOtros}
+                                    onChange={handleChangePromptOtros}
+                                    error={textoOtros.length > 10000}
+                                    helperText={textoOtros.length > 10000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 10000 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptOtros ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptOtros}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoOtros.length < 10000 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            < Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
 
-                    <Paper elevation={0} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                            Prueba tu configuración
-                        </Typography>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                            De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.
-                            Usa una URL de un producto de mercadolibre para que YoBot pueda responder.
-                            Afina tus instrucciones hasta que el modelo responda de la forma que quieres.
-                            Tienes 15 pruebas diarias para probar tu configuración.
-                            Te quedan {pruebasDiarias} pruebas diarias.
-                        </Typography>
-                        <TextField
-                            id="outlined-multiline-flexible-url"
-                            label="URL de un producto de mercadolibre"
-                            minRows={2}
-                            value={urlPrueba}
-                            onChange={handleUrlPrueba}
-                            error={urlPrueba.length > 400}
-                            helperText={urlPrueba.length > 400 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 400 caracteres` : ''}
-                            sx={{ padding: '5px' }}
-                        />
-                        <br />
-                        <TextField
-                            id="outlined-multiline-flexible-prueba"
-                            label="Escribe una pregunta para probar tu configuración"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            value={preguntaPrueba}
-                            onChange={handleChangePreguntaPrueba}
-                            error={preguntaPrueba.length > 500}
-                            helperText={preguntaPrueba.length > 500 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 500 caracteres` : ''}
-                            sx={{ padding: '5px' }}
-                        />
-                        <br />
-                        <TextField
-                            id="outlined-multiline-flexible-respuesta"
-                            label="Respuesta de YoBot"
-                            multiline
-                            maxRows={4}
-                            minRows={4}
-                            disabled
-                            value={respuestaPrueba}
-                            sx={{ padding: '5px' }}
-                        />
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
-                                <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
-                                    Probar
-                                </Button>
-                            ) : (
-                                <Button variant="contained" size="medium" disabled>
-                                    Probar
-                                </Button>
-                            )}
-                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleLimpiarPrueba}>
-                                Limpiar
-                            </Button>
-                        </Box>
-                        <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px', textAlign: 'center' }}>
-                                Te quedan {pruebasDiarias} pruebas diarias.
-                            </Typography>
-                    </Paper>
-                    </>) : null }
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Prueba tu configuración
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.
+                                    Usa una URL de un producto de mercadolibre para que YoBot pueda responder.
+                                    Afina tus instrucciones hasta que el modelo responda de la forma que quieres.
+                                    Tienes 15 pruebas diarias para probar tu configuración.
+                                    Te quedan {pruebasDiarias} pruebas diarias.
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-url"
+                                    label="URL de un producto de mercadolibre"
+                                    minRows={2}
+                                    value={urlPrueba}
+                                    onChange={handleUrlPrueba}
+                                    error={urlPrueba.length > 400}
+                                    helperText={urlPrueba.length > 400 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 400 caracteres` : ''}
+                                    sx={{ padding: '5px' }}
+                                />
+                                <br />
+                                <TextField
+                                    id="outlined-multiline-flexible-prueba"
+                                    label="Escribe una pregunta para probar tu configuración"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    value={preguntaPrueba}
+                                    onChange={handleChangePreguntaPrueba}
+                                    error={preguntaPrueba.length > 500}
+                                    helperText={preguntaPrueba.length > 500 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 500 caracteres` : ''}
+                                    sx={{ padding: '5px' }}
+                                />
+                                <br />
+                                <TextField
+                                    id="outlined-multiline-flexible-respuesta"
+                                    label="Respuesta de YoBot"
+                                    multiline
+                                    maxRows={4}
+                                    minRows={4}
+                                    disabled
+                                    value={respuestaPrueba}
+                                    sx={{ padding: '5px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
+                                            Probar
+                                        </Button>
+                                    ) : (
+                                        <Button variant="contained" size="medium" disabled>
+                                            Probar
+                                        </Button>
+                                    )}
+                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleLimpiarPrueba}>
+                                        Limpiar
+                                    </Button>
+                                </Box>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px', textAlign: 'center' }}>
+                                    Te quedan {pruebasDiarias} pruebas diarias.
+                                </Typography>
+                            </Paper>
+                        </>) : null}
                 </Container>
             </ThemeProvider>
         </>

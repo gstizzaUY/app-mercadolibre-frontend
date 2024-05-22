@@ -37,7 +37,6 @@ const Autenticar = () => {
     const handleSubmit = async (event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        console.log(data);
 
         try {
             const respuesta = await clienteAxios.post('/registrar-cuenta', {
@@ -47,7 +46,6 @@ const Autenticar = () => {
                 password: data.get('password'),
                 rol: data.get('rol')
             });
-            console.log(respuesta);
             // window.location.href = '/app';
         } catch (error) {
             if (error.response) {

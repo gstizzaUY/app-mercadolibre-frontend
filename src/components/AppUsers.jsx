@@ -1,40 +1,28 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { MaterialReactTable } from 'material-react-table';
-import {
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    IconButton,
-    MenuItem,
-    Stack,
-    TextField,
-    Tooltip,
-} from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, Container, useMediaQuery, useTheme, Typography} from '@mui/material';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Delete, Edit } from '@mui/icons-material';
 import clienteAxios from '../config/axios';
 import useUsuario from '../hooks/useUsuario';
-
+import { ThemeProvider } from '@mui/material';
+import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 
 const rol = ['Admin', 'Usuario'];
 
-
-
-
 const Example = () => {
-    const { usuario, setUsuario } = useUsuario();
-    const userAdmin = usuario._id.toString();
+    const { usuario } = useUsuario();
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [tableData, setTableData] = useState([]);
     const [validationErrors, setValidationErrors] = useState({});
+    const [userTheme, setUserTheme] = useState(usuario.config.theme);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     useEffect(() => {
         const obtenerAppUsers = async () => {
             try {
-                const { data } = await clienteAxios.get(`/app-user/obtener-app-users/${userAdmin}`);
+                const { data } = await clienteAxios.get(`/app-user/obtener-app-users/${usuario._id}`);
                 setTableData(data);
             }
             catch (error) {
@@ -45,9 +33,7 @@ const Example = () => {
     }, []);
 
     const handleCreateNewRow = async (values) => {
-        //send api create request here, then refetch or update local table data for re-render
         values.userAdmin = usuario._id.toString();
-        // eliminar el campo id de values
         delete values._id;
         try {
             const { data } = await clienteAxios.post('/app-user/', values);
@@ -56,28 +42,19 @@ const Example = () => {
         catch (error) {
             console.log(error);
         }
-
-
     };
 
     const handleSaveRowEdits = async ({ exitEditingMode, row, values }) => {
         if (!Object.keys(validationErrors).length) {
             tableData[row.index] = values;
-            //send/receive api updates here, then refetch or update local table data for re-render
-            // editar el usuario en la base de datos
             try {
-                const { data } = await clienteAxios.put(`/app-user/actualizar/${values._id}`, values);
-                console.log('data: ', data);
-                // actualizar tabledata con el nuevo usuario si la respuesta es exitosa
+                await clienteAxios.put(`/app-user/actualizar/${values._id}`, values);
                 setTableData([...tableData]);
-                exitEditingMode(); //required to exit editing mode and close modal
+                exitEditingMode();
             }
             catch (error) {
                 console.log(error);
             }
-
-            //   setTableData([...tableData]);
-            //   exitEditingMode(); //required to exit editing mode and close modal
         }
     };
 
@@ -92,30 +69,23 @@ const Example = () => {
             ) {
                 return;
             }
-            //send api delete request here, then refetch or update local table data for re-render
-            // eliminar el usuario de la base de datos usando Bearer token y el id del usuario
-
             try {
-                // preparar el token por headers
                 const token = localStorage.getItem('token');
                 const config = {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
                 }
-                // eliminar el usuario de la base de datos
-                const { data } = await clienteAxios.delete(`/app-user/eliminar/${row.getValue('_id')}`, config);
-                console.log('data: ', data);
-                // actualizar tabledata con el nuevo usuario si la respuesta es exitosa
+                await clienteAxios.delete(`/app-user/eliminar/${row.getValue('_id')}`, config);
                 setTableData(tableData.filter(usuario => usuario._id !== row.getValue('_id')));
             }
             catch (error) {
                 console.log(error);
             }
-            
+
         },
-            [tableData],
-  );
+        [tableData],
+    );
 
     const getCommonEditTextFieldProps = useCallback(
         (cell) => {
@@ -130,13 +100,11 @@ const Example = () => {
                                 ? validateAge(+event.target.value)
                                 : validateRequired(event.target.value);
                     if (!isValid) {
-                        //set validation error for cell if invalid
                         setValidationErrors({
                             ...validationErrors,
                             [cell.id]: `${cell.column.columnDef.header} is required`,
                         });
                     } else {
-                        //remove validation error for cell if valid
                         delete validationErrors[cell.id];
                         setValidationErrors({
                             ...validationErrors,
@@ -154,34 +122,50 @@ const Example = () => {
                 accessorKey: '_id',
                 header: 'Id',
                 enableColumnOrdering: false,
-                enableEditing: false, //disable editing on this column
+                enableEditing: false,
                 enableSorting: false,
                 size: 50,
+                Cell: ({ cell }) =>
+                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                        {cell.getValue()}
+                    </Typography>
             },
             {
                 accessorKey: 'nombre',
                 header: 'Nombre',
-                size: 80,
+                size: 100,
                 muiTableBodyCellEditTextFieldProps: ({ cell }) => ({
                     ...getCommonEditTextFieldProps(cell),
                 }),
+                Cell: ({ cell }) =>
+                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                        {cell.getValue()}
+                    </Typography>
             },
             {
                 accessorKey: 'apellido',
                 header: 'Apellido',
-                size: 80,
+                size: 100,
                 muiTableBodyCellEditTextFieldProps: ({ cell }) => ({
                     ...getCommonEditTextFieldProps(cell),
                 }),
+                Cell: ({ cell }) =>
+                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                        {cell.getValue()}
+                    </Typography>
             },
             {
                 accessorKey: 'email',
                 header: 'Email',
-                size: 80,
+                size: 100,
                 muiTableBodyCellEditTextFieldProps: ({ cell }) => ({
                     ...getCommonEditTextFieldProps(cell),
                     type: 'email',
                 }),
+                Cell: ({ cell }) =>
+                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                        {cell.getValue()}
+                    </Typography>
             },
             {
                 accessorKey: 'password',
@@ -191,90 +175,100 @@ const Example = () => {
                 muiTableBodyCellEditTextFieldProps: ({ cell }) => ({
                     ...getCommonEditTextFieldProps(cell),
                 }),
+                Cell: ({ cell }) =>
+                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                        {cell.getValue()}
+                    </Typography>
             },
             {
                 accessorKey: 'rol',
                 header: 'Rol',
                 size: 40,
                 muiTableBodyCellEditTextFieldProps: {
-                    select: true, //change to select for a dropdown
+                    select: true,
                     children: rol.map((rol) => (
                         <MenuItem key={rol} value={rol}>
                             {rol}
                         </MenuItem>
                     )),
                 },
+                Cell: ({ cell }) =>
+                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                        {cell.getValue()}
+                    </Typography>
             },
         ],
         [getCommonEditTextFieldProps],
     );
 
     return (
-        <>
-            <MaterialReactTable
-                displayColumnDefOptions={{
-                    'mrt-row-actions': {
-                        muiTableHeadCellProps: {
-                            align: 'center',
+        <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
+            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                <MaterialReactTable
+                    displayColumnDefOptions={{
+                        'mrt-row-actions': {
+                            muiTableHeadCellProps: {
+                                align: 'center',
+                            },
+                            size: 120,
                         },
-                        size: 120,
-                    },
-                }}
-                columns={columns}
-                data={tableData}
-                localization={MRT_Localization_ES}
-                initialState={{ density: 'comfortable',  columnVisibility: { 'password': false }}}
-                positionActionsColumn="last"
-                editingMode="modal" //default
-                enableColumnOrdering
-                enableEditing
-                onEditingRowSave={handleSaveRowEdits}
-                onEditingRowCancel={handleCancelRowEdits}
-                renderRowActions={({ row, table }) => (
-                    <Box sx={{ display: 'flex', gap: '1rem' }}>
-                        <Tooltip arrow placement="left" title="Edit">
-                            <IconButton onClick={() => table.setEditingRow(row)}>
-                                <Edit />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip arrow placement="right" title="Delete">
-                            <IconButton color="error" onClick={() => handleDeleteRow(row)}>
-                                <Delete />
-                            </IconButton>
-                        </Tooltip>
-                    </Box>
-                )}
-                renderTopToolbarCustomActions={() => (
-                    <Button
-                        color="secondary"
-                        onClick={() => setCreateModalOpen(true)}
-                        variant="contained"
-                    >
-                        Crear Nuevo Usuario
-                    </Button>
-                )}
-            />
-            <CreateNewAccountModal
-                columns={columns}
-                open={createModalOpen}
-                onClose={() => setCreateModalOpen(false)}
-                onSubmit={handleCreateNewRow}
-            />
-        </>
+                    }}
+                    columns={columns}
+                    data={tableData}
+                    localization={MRT_Localization_ES}
+                    initialState={{ density: 'comfortable', columnVisibility: { 'password': false, '_id': false } }}
+                    positionActionsColumn="last"
+                    editingMode="modal"
+                    enableColumnOrdering
+                    enableEditing
+                    onEditingRowSave={handleSaveRowEdits}
+                    onEditingRowCancel={handleCancelRowEdits}
+                    renderRowActions={({ row, table }) => (
+                        <Box sx={{ display: 'flex', gap: '1rem' }}>
+                            <Tooltip arrow placement="left" title="Edit">
+                                <IconButton onClick={() => table.setEditingRow(row)}>
+                                    <Edit />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip arrow placement="right" title="Delete">
+                                <IconButton color="error" onClick={() => handleDeleteRow(row)}>
+                                    <Delete />
+                                </IconButton>
+                            </Tooltip>
+                        </Box>
+                    )}
+                    renderTopToolbarCustomActions={() => (
+                        <Button
+                            color="primary"
+                            onClick={() => setCreateModalOpen(true)}
+                            variant="contained"
+                        >
+                            Nuevo Usuario
+                        </Button>
+                    )}
+                />
+                <CreateNewAccountModal
+                    columns={columns}
+                    open={createModalOpen}
+                    onClose={() => setCreateModalOpen(false)}
+                    onSubmit={handleCreateNewRow}
+                />
+            </Container>
+        </ThemeProvider>
     );
 };
 
-//example of creating a mui dialog modal for creating new rows
-export const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
+const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
     const [values, setValues] = useState(() =>
-        columns.reduce((acc, column) => {
-            acc[column.accessorKey ?? ''] = '';
-            return acc;
-        }, {}),
+        columns
+            .filter(column => column.accessorKey)
+            .reduce((acc, column) => {
+                acc[column.accessorKey] = '';
+                return acc;
+            }, {}),
     );
 
     const handleSubmit = () => {
-        //put your validation logic here
         onSubmit(values);
         onClose();
     };

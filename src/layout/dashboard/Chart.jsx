@@ -32,7 +32,6 @@ export default function Chart() {
                 Bienvenidos a YoBot!
               </Typography>
           </Grid>
-
           <Grid item xs={12} md={12} lg={12} xl={12}>
           <Accordion>
               <AccordionSummary
@@ -48,7 +47,6 @@ export default function Chart() {
                 </Typography>
               </AccordionDetails>
             </Accordion>
-
           </Grid>
         </Grid>
     </ThemeProvider>

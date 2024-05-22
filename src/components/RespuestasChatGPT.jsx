@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import useUsuario from '../hooks/useUsuario';
-import { io } from 'socket.io-client';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@mui/material';
 import { ThemeProvider } from '@mui/material';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
-import TablaPreguntasPorResponder from './PreguntasPorResponder';
 
 const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
@@ -16,45 +14,20 @@ const RespuestasChatGPT = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    console.log('preguntasRespondidas', preguntasRespondidas);
-
-    // useEffect(() => {
-    //     const socket = io(import.meta.env.VITE_BACKEND_URL, {
-    //         auth: { userId: usuario._id }
-    //     });
-    //     socket.on('connect_error', (err) => {
-    //         console.log(`connect_error due to ${err.message}`);
-    //     });
-    //     socket.on('connect', () => {
-    //         console.log('conectado');
-    //     });
-    //     socket.on('disconnect', () => {
-    //         console.log('desconectado');
-    //     });
-    //     socket.on('respuestas', (answers) => {
-    //         const seller = usuario.mercadolibre.user.user_id;
-    //         // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
-    //         const respuestas = answers.filter(answer => answer.seller_id === seller);
-    //         setPreguntasRespondidas(respuestas);
-    //     });
-    //     return () => {
-    //         socket.disconnect();
-    //     };
-    // }, [usuario, preguntasRespondidas]);
 
     const columns = [
         {
             accessorKey: 'item.title',
             header: 'Producto',
-            size: 200,
+            size: 100,
             Cell: ({ cell }) =>
-                <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                <Typography variant={isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
                 </Typography>
         },
         {
             accessorKey: 'createdAt',
-            header: 'Pregunta Creada en',
+            header: 'Fecha',
             size: 60,
             // formatear la fecha
             Cell: ({ cell }) => {
@@ -65,7 +38,7 @@ const RespuestasChatGPT = () => {
                 const hours = date.getHours().toString().padStart(2, '0');
                 const minutes = date.getMinutes().toString().padStart(2, '0');
                 const formattedDate = `${day}/${month}/${year} ${hours}:${minutes}`;
-                return <Typography variant= {isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
+                return <Typography variant={isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
             },
         },
         {
@@ -73,13 +46,13 @@ const RespuestasChatGPT = () => {
             header: 'Pregunta',
             size: 200,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                <Typography variant={isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
                 </Typography>
         },
         {
             accessorKey: 'updatedAt',
-            header: 'Respuesta hecha en',
+            header: 'Fecha',
             size: 60,
             Cell: ({ cell }) => {
                 const date = new Date(cell.getValue());
@@ -89,27 +62,27 @@ const RespuestasChatGPT = () => {
                 const hours = date.getHours().toString().padStart(2, '0');
                 const minutes = date.getMinutes().toString().padStart(2, '0');
                 const formattedDate = `${day}/${month}/${year} ${hours}:${minutes}`;
-                return <Typography variant= {isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
+                return <Typography variant={isMobile ? 'caption' : 'body1'}>{formattedDate}</Typography>
             },
         },
         {
             accessorKey: 'answer.user',
             header: 'Usuario',
-            size: 200,
-            Cell: ({ cell }) =>{
-               if (cell.getValue() !== null && cell.getValue() !== undefined && cell.getValue() !== ''){
-                return <Typography variant= {isMobile ? 'caption' : 'body1'}>{cell.getValue()}</Typography>
-                }else{
-                    return <Typography variant= {isMobile ? 'caption' : 'body1'}>Yobot</Typography>
+            size: 50,
+            Cell: ({ cell }) => {
+                if (cell.getValue() !== null && cell.getValue() !== undefined && cell.getValue() !== '') {
+                    return <Typography variant={isMobile ? 'caption' : 'body1'}>{cell.getValue()}</Typography>
+                } else {
+                    return <Typography variant={isMobile ? 'caption' : 'body1'}>Yobot</Typography>
                 }
             }
         },
         {
             accessorKey: 'answer.text',
             header: 'Respuesta final ML',
-            size: 300,
+            size: 200,
             Cell: ({ cell }) =>
-            <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                <Typography variant={isMobile ? 'caption' : 'body1'}>
                     {cell.getValue()}
                 </Typography>
         },
@@ -119,7 +92,7 @@ const RespuestasChatGPT = () => {
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
                 <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                <Typography
+                    <Typography
                         variant={isMobile ? 'h5' : 'h5'}
                         fontWeight={700}
                         color="primary"
@@ -134,15 +107,20 @@ const RespuestasChatGPT = () => {
                         enableColumnOrdering
                         enableStickyHeader
                         enableStickyFooter
+                        muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
+                        muiTablePaperProps={{
+                            elevation: userTheme === 'dark' ? 0 : 1,
+                            //customize paper styles
+                            sx: {
+                                borderRadius: '10'
+                            },
+                        }}
                         muiTableHeadCellProps={{
                             sx: (theme) => ({
                                 backgroundColor: theme.palette.background.paper,
                             }),
                         }}
-                        muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
-                        initialState={{
-                            sorting: [{ id: 'updatedAt', desc: true }],
-                        }}
+                        initialState={{ sorting: [{ id: 'updatedAt', desc: true }], }}
                         renderDetailPanel={({ row }) => (
                             <Box
                                 sx={{
@@ -172,7 +150,7 @@ const RespuestasChatGPT = () => {
                                             rel="noopener noreferrer"
                                             sx={{ textDecoration: 'none' }} // Quitamos el subrayado del enlace
                                         >
-                                            <Typography variant="subtitle2"> {/* Agregamos subrayado al título */}
+                                            <Typography variant="body1"> {/* Agregamos subrayado al título */}
                                                 {row.original.item.title}
                                             </Typography>
                                         </Link>

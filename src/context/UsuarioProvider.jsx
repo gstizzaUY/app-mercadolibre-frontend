@@ -51,7 +51,6 @@ const UsuarioProvider = ({ children }) => {
                         }
                     });
                     // Guardar el usuario autenticado en el estado
-                    console.log('data', data);
                     setUsuario(data);
                     // Obtener las preguntas por responder del usuario autenticado
                     const preguntasResponder = await clienteAxios.get(`/obtener-preguntas/por-responder/${data._id}`);
