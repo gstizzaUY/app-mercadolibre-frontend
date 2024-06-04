@@ -71,36 +71,35 @@ const CuentaUsuario = ({ userData }) => {
                 </Container>
 
                 {usuario.appUsers.length !== 0 ?
-                <Container maxWidth="xl" style={{ marginTop: "30px" }}>
-                    <Paper elevation={0} style={{ padding: "20px" }}>
-                        <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
-                            Usuario
-                        </Typography>
-                        <Grid container spacing={2}>
-                            <Grid item xs={12}>
-                                <Typography variant="body1">Nombre: {' '}{usuario.appUsers[0].nombre}</Typography>
-                                <Typography variant="body1">Apellido: {' '}{usuario.appUsers[0].apellido}</Typography>
-                                <Typography variant="body1">Email: {' '}{usuario.appUsers[0].email}</Typography>
-                                <Typography variant="body1">Rol: {' '}{usuario.appUsers[0].rol}</Typography>
-                            </Grid>
-                            {/* Agregar botón cambiar password */}
-                            <Grid item xs={12}>
-                                <Button
-                                    variant="contained"
-                                    color="primary"
-                                    size="large"
-                                    onClick={() => {
-                                        
-                                    }}
-                                >
-                                    Cambiar Password
-                                </Button>
-                            </Grid>                      
-                        </Grid>
-                    </Paper>
-                </Container>
-                : null}
+                    <Container maxWidth="xl" style={{ marginTop: "30px" }}>
+                        <Paper elevation={0} style={{ padding: "20px" }}>
+                            <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                Usuario
+                            </Typography>
+                            <Grid container spacing={2}>
+                                <Grid item xs={12}>
+                                    <Typography variant="body1">Nombre: {' '}{usuario.appUsers[0].nombre}</Typography>
+                                    <Typography variant="body1">Apellido: {' '}{usuario.appUsers[0].apellido}</Typography>
+                                    <Typography variant="body1">Email: {' '}{usuario.appUsers[0].email}</Typography>
+                                    <Typography variant="body1">Rol: {' '}{usuario.appUsers[0].rol}</Typography>
+                                </Grid>
+                                {/* Agregar botón cambiar password */}
+                                <Grid item xs={12}>
+                                    <Button
+                                        variant="contained"
+                                        color="primary"
+                                        size="large"
+                                        onClick={() => {
 
+                                        }}
+                                    >
+                                        Cambiar Password
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Paper>
+                    </Container>
+                    : null}
             </ThemeProvider >
         </>
     );
