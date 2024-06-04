@@ -276,6 +276,7 @@ const MostrarConfiguracion = () => {
             alert('Has alcanzado el límite de pruebas diarias. Por favor, vuelve mañana.');
             return;
         }
+
         try {
             const { data } = await clienteAxios.post(`/configuracion/prueba/${usuario._id}`, {
                 urlPrueba: urlPrueba,
@@ -316,7 +317,7 @@ const MostrarConfiguracion = () => {
 
                     <Grid container spacing={2} alignItems="stretch">
                         <Grid item xs={12} md={6}>
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex',flexDirection: 'column', height: '100%' }}>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column', height: '100%' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px', padding: '15px' }}>
                                     Respuestas Automáticas
                                 </Typography>
@@ -591,7 +592,7 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                            {/* <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                                     Prueba tu configuración
                                 </Typography>
@@ -653,7 +654,7 @@ const MostrarConfiguracion = () => {
                                 <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px', textAlign: 'center' }}>
                                     Te quedan {pruebasDiarias} pruebas diarias.
                                 </Typography>
-                            </Paper>
+                            </Paper> */}
                         </>) : null}
                 </Container>
             </ThemeProvider>

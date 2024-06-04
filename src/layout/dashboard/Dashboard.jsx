@@ -426,10 +426,10 @@ function DashboardContent() {
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px', paddingLeft: 1 }}>
               {isMobile ? null : 'YoBot'}
             </Typography>
-            <IconButton onClick={handleMostrarPreguntas} sx={{ color: '#ffffff' }} >
+            <IconButton onClick={handleMostrarPreguntas} sx={{ color: userTheme == 'light' ? 'primary' : '#ffffff' }}>
               <Typography
                 variant="body2"
-                color={'#ffffff'}
+                color={ userTheme == 'light' ? 'primary' : '#ffffff' }
                 noWrap
                 sx={{ flexGrow: 1 }}
               >
