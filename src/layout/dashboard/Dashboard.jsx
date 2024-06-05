@@ -286,7 +286,7 @@ function DashboardContent() {
     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
     socket.on('connect', () => { console.log('conectado'); });
-    socket.on('disconnect', () => { console.log('desconectado'); });
+    // socket.on('disconnect', () => { console.log('desconectado'); });
     socket.on('preguntas', (preguntas) => {
       console.log('preguntas', preguntas);
       const seller = usuario.mercadolibre.user.user_id;
@@ -304,7 +304,6 @@ function DashboardContent() {
       const respuestas = answers.filter(answer => answer.seller_id === seller);
       setPreguntasRespondidas(respuestas);
     });
-    return () => { socket.disconnect(); };
 }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario]);
 
 

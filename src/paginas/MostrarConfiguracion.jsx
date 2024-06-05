@@ -50,21 +50,21 @@ const MostrarConfiguracion = () => {
         setTextoOtros(usuario.config.prompts.otros);
     }, [usuario]);
 
-    useEffect(() => {
-        const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
-        socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
-        socket.on('connect', () => { console.log('conectado'); });
-        socket.on('disconnect', () => { console.log('desconectado'); });
-        socket.on('preguntas', (preguntas) => {
-            const seller_id = preguntas[0].seller_id;
-            if (seller_id == usuario.mercadolibre.user.user_id) { setNumNot(preguntas.length); setPreguntasPorResponder(preguntas); }
-        });
-        socket.on('respuestas', (answers) => {
-            const seller_id = answers[0].seller_id;
-            if (seller_id == usuario.mercadolibre.user.user_id) { setPreguntasRespondidas(answers); }
-        });
-        return () => { socket.disconnect(); };
-    }, []);
+    // useEffect(() => {
+    //     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
+    //     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
+    //     socket.on('connect', () => { console.log('conectado'); });
+    //     socket.on('disconnect', () => { console.log('desconectado'); });
+    //     socket.on('preguntas', (preguntas) => {
+    //         const seller_id = preguntas[0].seller_id;
+    //         if (seller_id == usuario.mercadolibre.user.user_id) { setNumNot(preguntas.length); setPreguntasPorResponder(preguntas); }
+    //     });
+    //     socket.on('respuestas', (answers) => {
+    //         const seller_id = answers[0].seller_id;
+    //         if (seller_id == usuario.mercadolibre.user.user_id) { setPreguntasRespondidas(answers); }
+    //     });
+    //     return () => { socket.disconnect(); };
+    // }, []);
 
     const handleChatGPTEnabled = async (event) => {
         const newChatGPTEnabled = !checked;
