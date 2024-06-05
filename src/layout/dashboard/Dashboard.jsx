@@ -287,21 +287,21 @@ function DashboardContent() {
     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
     socket.on('connect', () => { console.log('conectado'); });
     // socket.on('disconnect', () => { console.log('desconectado'); });
-    socket.on('preguntas', (preguntas) => {
+    socket.on('preguntas', async (preguntas) => {
       console.log('preguntas', preguntas);
       const seller = usuario.mercadolibre.user.user_id;
       console.log('seller', seller);
       // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
-      const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
+      const preguntasFiltradas = await preguntas.filter(pregunta => pregunta.seller_id == seller);
       setNumNot(preguntasFiltradas.length);
       setPreguntasPorResponder(preguntasFiltradas);
     });
-    socket.on('respuestas', (answers) => {
+    socket.on('respuestas', async (answers) => {
       console.log('respuestas', answers);
       const seller = usuario.mercadolibre.user.user_id;
       console.log('seller', seller);
       // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
-      const respuestas = answers.filter(answer => answer.seller_id === seller);
+      const respuestas = await answers.filter(answer => answer.seller_id === seller);
       setPreguntasRespondidas(respuestas);
     });
 }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario]);
