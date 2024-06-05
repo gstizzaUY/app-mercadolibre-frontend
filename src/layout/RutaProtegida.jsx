@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import useUsuario from "../hooks/useUsuario";
+import CircularProgress from '@mui/material/CircularProgress';
 
 
 const RutaProtegida = () => {
