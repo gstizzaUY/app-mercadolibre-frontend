@@ -287,12 +287,12 @@ function DashboardContent() {
     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
     socket.on('connect', () => { console.log('conectado'); });
     // socket.on('disconnect', () => { console.log('desconectado'); });
-    socket.on('preguntas', async (preguntas) => {
+    socket.on('preguntas', (preguntas) => {
       console.log('preguntas', preguntas);
       const seller = usuario.mercadolibre.user.user_id;
       console.log('seller', seller);
       // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
-      const preguntasFiltradas = await preguntas.filter(pregunta => pregunta.seller_id == seller);
+      const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
       setNumNot(preguntasFiltradas.length);
       setPreguntasPorResponder(preguntasFiltradas);
     });
