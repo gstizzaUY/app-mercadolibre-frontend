@@ -282,7 +282,7 @@ function DashboardContent() {
   // }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario]);
 
   useEffect(() => {
-    console.log('estoy en el useEffect de Dashboard');
+    console.log('userID', usuario._id);
     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
     socket.on('connect', () => { console.log('conectado'); });
