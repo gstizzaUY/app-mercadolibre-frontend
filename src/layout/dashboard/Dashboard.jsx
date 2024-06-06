@@ -244,11 +244,12 @@ function DashboardContent() {
   }, [usuario.config.theme]);
 
   useEffect(() => {
-    const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
+    const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id}, transports: ['websocket'] });
 
     socket.on('connect_error', (err) => {
     console.log(`connect_error due to ${err.message}`);
     });
+
     socket.on('connect', () => {
     });
     socket.on('msg:', (msg) => {
