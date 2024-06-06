@@ -278,12 +278,12 @@ function DashboardContent() {
       console.log(`connect_error due to ${err.message}`);
       });
 
-    socket.on('disconnect', () => {
-    });
+    // socket.on('disconnect', () => {
+    // });
 
-    return () => {
-      socket.disconnect();
-    };
+    // return () => {
+    //   socket.disconnect();
+    // };
   }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario]);
 
 //   useEffect(() => {
