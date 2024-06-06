@@ -246,8 +246,8 @@ function DashboardContent() {
   useEffect(() => {
     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id} });
 
-    // socket.on('connect', () => {
-    // });
+    socket.on('connect', () => {
+    });
     
     socket.on('msg:', (msg) => {
       setNumNot(numNot-1);
