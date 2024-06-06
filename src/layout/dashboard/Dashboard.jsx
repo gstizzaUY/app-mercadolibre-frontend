@@ -244,21 +244,17 @@ function DashboardContent() {
   }, [usuario.config.theme]);
 
   useEffect(() => {
-    const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id}, transports: ['websocket'] });
+    const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id} });
 
-    socket.on('connect_error', (err) => {
-    console.log(`connect_error due to ${err.message}`);
-    });
-
-    socket.on('connect', () => {
-    });
+    // socket.on('connect', () => {
+    // });
+    
     socket.on('msg:', (msg) => {
       setNumNot(numNot-1);
       setPreguntasPorResponder(preguntasPorResponder);
       setPreguntasRespondidas(preguntasRespondidas);
-    });
-    socket.on('disconnect', () => {
-    });
+    }); 
+
     socket.on('preguntas', (preguntas) => {
       console.log('preguntas', preguntas);
       const seller = usuario.mercadolibre.user.user_id;
@@ -268,6 +264,7 @@ function DashboardContent() {
       setNumNot(preguntasFiltradas.length);
       setPreguntasPorResponder(preguntasFiltradas);
     });
+
     socket.on('respuestas', (answers) => {
       console.log('respuestas', answers);
       const seller = usuario.mercadolibre.user.user_id;
@@ -275,8 +272,15 @@ function DashboardContent() {
       // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
       const respuestas = answers.filter(answer => answer.seller_id === seller);
       setPreguntasRespondidas(respuestas);
-    }
-    );
+    });
+
+    socket.on('connect_error', (err) => {
+      console.log(`connect_error due to ${err.message}`);
+      });
+
+    socket.on('disconnect', () => {
+    });
+
     return () => {
       socket.disconnect();
     };
