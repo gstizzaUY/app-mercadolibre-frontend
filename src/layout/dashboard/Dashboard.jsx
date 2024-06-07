@@ -244,6 +244,8 @@ function DashboardContent() {
   }, [usuario.config.theme]);
 
   useEffect(() => {
+    const userID = usuario._id;
+    console.log('userID', userID);
     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id} });
 
     socket.on('connect', () => {
