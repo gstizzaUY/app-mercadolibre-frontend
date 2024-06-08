@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { MaterialReactTable } from 'material-react-table';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, Container, useMediaQuery, useTheme, Typography} from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, Container, useMediaQuery, useTheme, Typography } from '@mui/material';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Delete, Edit } from '@mui/icons-material';
 import clienteAxios from '../config/axios';
@@ -34,13 +34,22 @@ const Example = () => {
 
     const handleCreateNewRow = async (values) => {
         values.userAdmin = usuario._id.toString();
-        delete values._id;
+        // delete values._id;
         try {
-            const { data } = await clienteAxios.post('/app-user/', values);
-            setTableData([...tableData, data.appUserGuardado]);
+            const response = await clienteAxios.post('/app-user/', values);
+            if (response.status === 200) {
+                setTableData([...tableData, response.data.appUserGuardado]);
+            }
         }
         catch (error) {
-            console.log(error);
+            if (error.response && error.response.status === 400) {
+                alert(error.response.data.message);
+            } else if (error.response && error.response.status === 500) {
+                alert(error.response.data.message);
+            } else {
+                console.log(`Respuesta inesperada: ${error.response ? error.response.status : 'No response'}`);
+                alert(`Respuesta inesperada: ${error.response ? error.response.status : 'No response'}`);
+            }
         }
     };
 
@@ -125,8 +134,9 @@ const Example = () => {
                 enableEditing: false,
                 enableSorting: false,
                 size: 50,
+                muiTableBodyCellEditTextFieldProps: {}, // Modificado aquí
                 Cell: ({ cell }) =>
-                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    <Typography variant={isMobile ? 'caption' : 'body1'}>
                         {cell.getValue()}
                     </Typography>
             },
@@ -138,7 +148,7 @@ const Example = () => {
                     ...getCommonEditTextFieldProps(cell),
                 }),
                 Cell: ({ cell }) =>
-                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    <Typography variant={isMobile ? 'caption' : 'body1'}>
                         {cell.getValue()}
                     </Typography>
             },
@@ -150,7 +160,7 @@ const Example = () => {
                     ...getCommonEditTextFieldProps(cell),
                 }),
                 Cell: ({ cell }) =>
-                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    <Typography variant={isMobile ? 'caption' : 'body1'}>
                         {cell.getValue()}
                     </Typography>
             },
@@ -163,7 +173,7 @@ const Example = () => {
                     type: 'email',
                 }),
                 Cell: ({ cell }) =>
-                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    <Typography variant={isMobile ? 'caption' : 'body1'}>
                         {cell.getValue()}
                     </Typography>
             },
@@ -176,7 +186,7 @@ const Example = () => {
                     ...getCommonEditTextFieldProps(cell),
                 }),
                 Cell: ({ cell }) =>
-                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    <Typography variant={isMobile ? 'caption' : 'body1'}>
                         {cell.getValue()}
                     </Typography>
             },
@@ -193,7 +203,7 @@ const Example = () => {
                     )),
                 },
                 Cell: ({ cell }) =>
-                    <Typography variant= {isMobile ? 'caption' : 'body1'}>
+                    <Typography variant={isMobile ? 'caption' : 'body1'}>
                         {cell.getValue()}
                     </Typography>
             },
@@ -261,7 +271,7 @@ const Example = () => {
 const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
     const [values, setValues] = useState(() =>
         columns
-            .filter(column => column.accessorKey)
+            .filter(column => column.accessorKey && column.accessorKey !== '_id') // Filtrar la columna '_id'
             .reduce((acc, column) => {
                 acc[column.accessorKey] = '';
                 return acc;
@@ -285,21 +295,23 @@ const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
                             gap: '1.5rem',
                         }}
                     >
-                        {columns.map((column) => (
-                            <TextField
-                                key={column.accessorKey}
-                                label={column.header}
-                                value={values[column.accessorKey]}
-                                onChange={(e) =>
-                                    setValues({
-                                        ...values,
-                                        [column.accessorKey]: e.target.value,
-                                    })
-                                }
-                                {...column.muiTableBodyCellEditTextFieldProps}
-                            />
-                        )
-                        )}
+                        {columns
+                            .filter(column => column.accessorKey && column.accessorKey !== '_id') // Filtrar la columna '_id'
+                            .map((column) => (
+                                <TextField
+                                    key={column.accessorKey}
+                                    label={column.header}
+                                    value={values[column.accessorKey]}
+                                    onChange={(e) =>
+                                        setValues({
+                                            ...values,
+                                            [column.accessorKey]: e.target.value,
+                                        })
+                                    }
+                                    {...column.muiTableBodyCellEditTextFieldProps}
+                                />
+                            )
+                            )}
                     </Stack>
                 </form>
             </DialogContent>
