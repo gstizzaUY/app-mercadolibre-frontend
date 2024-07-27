@@ -170,32 +170,32 @@ const PreguntasDetalladas = () => {
             )
         },
     ];
-
     const handleExportToExcel = (data) => {
-        // Obtener los accessorKey de las columnas
-        const headers = columns.map(column => column.accessorKey);
-
-        // Aplanar los datos
+        // Obtener los accessorKey y headers de las columnas en el orden correcto
+        const headers = columns.map(column => column.header);
+        const accessorKeys = columns.map(column => column.accessorKey);
+    
+        // Aplanar los datos respetando el orden de los accessorKeys
         const flattenedData = data.map(item => {
             const flattenedItem = {};
-            headers.forEach(header => {
-                const keys = header.split('.');
+            accessorKeys.forEach((accessorKey, index) => {
+                const keys = accessorKey.split('.');
                 let value = item;
                 keys.forEach(key => {
                     value = value ? value[key] : '';
                 });
                 // Formatear las fechas
-                if (header.includes('createdAt') || header.includes('answer.created_at')) {
+                if (accessorKey.includes('createdAt') || accessorKey.includes('answer.created_at')) {
                     value = dayjs(value).format('DD-MM-YYYY');
                 }
-                flattenedItem[header] = value;
+                flattenedItem[headers[index]] = value;
             });
             return flattenedItem;
         });
-
+    
         // Crear una nueva hoja de trabajo
-        const worksheet = XLSX.utils.json_to_sheet(flattenedData, { header: headers });
-
+        const worksheet = XLSX.utils.json_to_sheet(flattenedData);
+    
         // Ajustar el ancho de las columnas al contenido
         const maxLengths = headers.map(header => {
             return Math.max(
@@ -203,18 +203,18 @@ const PreguntasDetalladas = () => {
                 ...flattenedData.map(item => (item[header] ? item[header].toString().length : 0))
             );
         });
-
+    
         worksheet['!cols'] = maxLengths.map(length => ({ wch: length }));
-
+    
         // Crear un nuevo libro de trabajo
         const workbook = XLSX.utils.book_new();
-
+    
         // Añadir la hoja de trabajo al libro de trabajo
         XLSX.utils.book_append_sheet(workbook, worksheet, 'PreguntasDetalladas');
-
+    
         // Obtener la fecha y hora actuales
         const now = dayjs().format('DD-MM-YYYY_HH-mm-ss');
-
+    
         // Escribir el archivo Excel con un nombre que incluya la fecha y hora
         XLSX.writeFile(workbook, `PreguntasDetalladas_${now}.xlsx`);
     };
