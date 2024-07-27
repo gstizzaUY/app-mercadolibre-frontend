@@ -272,7 +272,8 @@ const PreguntasDetalladas = () => {
                         'item.condition' : false,
                         'item.currency_id' : false,
                         'item.price' : false,
-                    }
+                    },
+                    sorting: [{ id: 'createdAt', desc: true }],
                 }}
             />
         </Container>
