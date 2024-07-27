@@ -42,6 +42,7 @@ import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
 import AppUsers from '../../components/AppUsers';
+import PreguntasDetalladas from '../../components/Informes/PreguntasDetalladas';
 
 const drawerWidth = 240;
 const mdTheme = createTheme({
@@ -236,6 +237,7 @@ function DashboardContent() {
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [mostrarInformePreguntasDetalladas, setMostrarInformePreguntasDetalladas] = useState(false);
 
 
 
@@ -406,6 +408,23 @@ function DashboardContent() {
     setMostrarAppUsers(true);
   };
 
+  const handleMostrarInformePreguntasDetalladas = () => {
+    setMostrarPreguntas(false);
+    setMostrarConfiguracion(false);
+    setMostrarRespuestas_ChatGPT(false);
+    setMostrarCuenta(false);
+    setMostrarDashboard(false);
+    setMostrarAppUsers(false);
+    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+      setMostrarInformePreguntasDetalladas(true);
+    }
+    else {
+      setMostrarInformePreguntasDetalladas(false);
+      alert("Para acceder al informe de preguntas detalladas, debe tener una suscripción activa");
+    }
+  };
+
+
   return (
     <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
       <Box sx={{ display: 'flex' }}>
@@ -483,6 +502,22 @@ function DashboardContent() {
             </ListItemButton>
 
             <Divider />
+              
+
+              <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
+                Informes 
+              </ListSubheader>
+              <ListItemButton onClick={handleMostrarInformePreguntasDetalladas} >
+                <ListItemIcon>
+                  <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                </ListItemIcon>
+                <ListItemText primary="Preguntas Detalladas" />
+              </ListItemButton>
+
+              <Divider />
+
+
+
             <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
               Configuración
             </ListSubheader>
@@ -528,6 +563,7 @@ function DashboardContent() {
               mostrarRespuestas_ChatGPT ? <RespuestasChatGPT /> :
                 mostrarCuenta ? <CuentaUsuario /> :
                   mostrarAppUsers ? <AppUsers /> :
+                    mostrarInformePreguntasDetalladas ? <PreguntasDetalladas /> :
                     mostrarDashboard ?
 
                       <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
