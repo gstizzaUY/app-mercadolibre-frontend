@@ -339,6 +339,7 @@ function DashboardContent() {
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
     setMostrarCuenta(false);
+    setMostrarInformePreguntasDetalladas(false);
     setMostrarDashboard(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarPreguntas(true);
@@ -353,6 +354,7 @@ function DashboardContent() {
     setMostrarPreguntas(false);
     setMostrarRespuestas_ChatGPT(false);
     setMostrarCuenta(false);
+    setMostrarInformePreguntasDetalladas(false);
     setMostrarDashboard(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarConfiguracion(true);
@@ -367,6 +369,7 @@ function DashboardContent() {
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
     setMostrarCuenta(false);
+    setMostrarInformePreguntasDetalladas(false);
     setMostrarDashboard(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarRespuestas_ChatGPT(true);
@@ -381,6 +384,7 @@ function DashboardContent() {
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
+    setMostrarInformePreguntasDetalladas(false);
     setMostrarDashboard(false);
     setMostrarCuenta(true);
   };
@@ -390,6 +394,7 @@ function DashboardContent() {
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
     setMostrarCuenta(false);
+    setMostrarInformePreguntasDetalladas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarDashboard(true);
     }
@@ -405,6 +410,7 @@ function DashboardContent() {
     setMostrarRespuestas_ChatGPT(false);
     setMostrarCuenta(false);
     setMostrarDashboard(false);
+    setMostrarInformePreguntasDetalladas(false);
     setMostrarAppUsers(true);
   };
 
@@ -415,6 +421,7 @@ function DashboardContent() {
     setMostrarCuenta(false);
     setMostrarDashboard(false);
     setMostrarAppUsers(false);
+    setMostrarInformePreguntasDetalladas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasDetalladas(true);
     }
