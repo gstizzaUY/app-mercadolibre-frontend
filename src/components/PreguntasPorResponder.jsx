@@ -55,17 +55,17 @@ const TablaPreguntasPorResponder = () => {
             accessorKey: 'item.title',
             header: 'Producto',
             size: 50,
-            Cell: ({ cell }) =>
+            Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
         },
         {
             accessorKey: 'updatedAt',
             header: 'Fecha',
             size: 90,
-            Cell: ({ cell }) => {
-                const date = new Date(cell.getValue());
+            Cell: ({ renderedCellValue }) => {
+                const date = new Date(renderedCellValue);
                 const day = date.getDate().toString().padStart(2, '0');
                 const month = (date.getMonth() + 1).toString().padStart(2, '0');
                 const year = date.getFullYear().toString();
@@ -79,18 +79,18 @@ const TablaPreguntasPorResponder = () => {
             accessorKey: 'text',
             header: 'Pregunta',
             size: 120,
-            Cell: ({ cell }) =>
+            Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
         },
         {
             accessorKey: 'answer.text',
             header: 'Sugerencia de YoBot',
             size: 120,
-            Cell: ({ cell }) =>
+            Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
         },
     ];
@@ -121,6 +121,7 @@ const TablaPreguntasPorResponder = () => {
                         columns={columns}
                         data={preguntasPorResponder}
                         localization={MRT_Localization_ES}
+                        globalFilterFn="contains"
                         editingMode="modal" //default
                         enableColumnOrdering={true}
 

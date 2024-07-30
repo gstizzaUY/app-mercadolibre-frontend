@@ -45,17 +45,17 @@ const RespuestasChatGPT = () => {
             accessorKey: 'text',
             header: 'Pregunta',
             size: 200,
-            Cell: ({ cell }) =>
+            Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
         },
         {
             accessorKey: 'updatedAt',
             header: 'Fecha',
             size: 60,
-            Cell: ({ cell }) => {
-                const date = new Date(cell.getValue());
+            Cell: ({ renderedCellValue }) => {
+                const date = new Date(renderedCellValue);
                 const day = date.getDate().toString().padStart(2, '0');
                 const month = (date.getMonth() + 1).toString().padStart(2, '0');
                 const year = date.getFullYear().toString();
@@ -69,9 +69,9 @@ const RespuestasChatGPT = () => {
             accessorKey: 'answer.user',
             header: 'Usuario',
             size: 50,
-            Cell: ({ cell }) => {
-                if (cell.getValue() !== null && cell.getValue() !== undefined && cell.getValue() !== '') {
-                    return <Typography variant={isMobile ? 'caption' : 'body1'}>{cell.getValue()}</Typography>
+            Cell: ({ renderedCellValue }) => {
+                if (renderedCellValue !== null && renderedCellValue !== undefined && renderedCellValue !== '') {
+                    return <Typography variant={isMobile ? 'caption' : 'body1'}>{renderedCellValue}</Typography>
                 } else {
                     return <Typography variant={isMobile ? 'caption' : 'body1'}>Yobot</Typography>
                 }
@@ -81,9 +81,9 @@ const RespuestasChatGPT = () => {
             accessorKey: 'answer.text',
             header: 'Respuesta final ML',
             size: 200,
-            Cell: ({ cell }) =>
+            Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
         },
     ];
@@ -104,6 +104,7 @@ const RespuestasChatGPT = () => {
                         data={preguntasRespondidas}
                         localization={MRT_Localization_ES}
                         editingMode="modal" //default
+                        globalFilterFn="contains"
                         enableColumnOrdering
                         enableStickyHeader
                         enableStickyFooter

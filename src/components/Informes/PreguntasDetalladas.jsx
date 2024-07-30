@@ -20,7 +20,6 @@ const PreguntasDetalladas = () => {
             try {
                 const response = await clienteAxios.get('/informes/preguntas-detalladas/' + usuario.mercadolibre.user.user_id);
                 setPreguntas(response.data);
-                console.log(preguntas);
             } catch (error) {
                 console.log(error);
             }
@@ -33,9 +32,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'id',
             header: 'Pregunta',
             size: 100,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -43,9 +42,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'createdAt',
             header: 'Fecha',
             size: 100,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {dayjs(cell.getValue()).format('DD-MM-YYYY')}
+                    {dayjs(renderedCellValue).format('DD-MM-YYYY')}
                 </Typography>
             )
         },
@@ -53,9 +52,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item.category_id',
             header: 'Categoría',
             size: 100,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -63,9 +62,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item_id',
             header: 'ID Producto',
             size: 100,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -73,9 +72,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item.condition',
             header: 'Condición',
             size: 50,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -83,9 +82,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item.currency_id',
             header: 'Moneda',
             size: 50,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -93,9 +92,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item.price',
             header: 'Precio',
             size: 80,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -103,9 +102,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item.title',
             header: 'Publicación',
             size: 100,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -113,9 +112,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'item.permalink',
             header: 'URL',
             size: 100,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -123,9 +122,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'from.nickname',
             header: 'Usuario',
             size: 60,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -133,9 +132,9 @@ const PreguntasDetalladas = () => {
             accessorKey: 'text',
             header: 'Pregunta',
             size: 200,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -143,29 +142,29 @@ const PreguntasDetalladas = () => {
             accessorKey: 'answer.text',
             header: 'Respuesta',
             size: 300,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
         {
-            accessorKey: 'answer.created_at',
+            accessorKey: 'answer.date_created',
             header: 'Fecha Respuesta',
             size: 50,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {dayjs(cell.getValue()).format('DD-MM-YYYY')}
-                </Typography>
+                {renderedCellValue ? dayjs(renderedCellValue).format('DD-MM-YYYY') : ''}
+            </Typography>
             )
         },
         {
             accessorKey: 'status',
             header: 'Estado',
             size: 50,
-            Cell: ({ cell }) => (
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {renderedCellValue}
                 </Typography>
             )
         },
@@ -233,6 +232,7 @@ const PreguntasDetalladas = () => {
                 columns={columns}
                 data={preguntas}
                 localization={MRT_Localization_ES}
+                globalFilterFn="contains"
                 muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
                 showPaginationBottom
                 rowsSelectorOptions={[10, 25, 50, 100]}
