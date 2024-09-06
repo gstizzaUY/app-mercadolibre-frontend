@@ -64,58 +64,58 @@ const mdTheme = createTheme({
     },
   },
   typography: {
-    fontFamily: 'Roboto, sans-serif',
+    fontFamily: 'Poppins, sans-serif',
     h1: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 700,
       fontSize: '3.5rem',
     },
     h2: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 600,
       fontSize: '3.2rem',
     },
     h3: {
-      fontFamily: 'Roboto, DM Sans, sans-serif',
+      fontFamily: 'Poppins, DM Sans, sans-serif',
       fontWeight: 400,
       fontSize: '2.5rem',
     },
     h4: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1.5rem',
     },
     h5: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1.4rem',
     },
     h6: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       color: '#353b48',
       fontWeight: 400,
       fontSize: '1.3rem',
     },
 
     subtitle1: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1.1rem',
     },
     subtitle2: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1rem',
     },
     button: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 700,
     },
     overline: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
     },
     body1: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       color: '#2f3640',
       fontWeight: 400,
       fontSize: '0.85rem',
@@ -123,18 +123,18 @@ const mdTheme = createTheme({
       //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
     },
     body2: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       color: '#192a56',
       fontWeight: 600,
       fontSize: '0.8rem',
     },
     caption: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
     },
 
   },
   shape: {
-    borderRadius: 10,
+    borderRadius: 0,
   },
 });
 const darkTheme = createTheme({
@@ -152,74 +152,74 @@ const darkTheme = createTheme({
     },
   },
   typography: {
-    fontFamily: 'Roboto, sans-serif',
+    fontFamily: 'Poppins, sans-serif',
     h1: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 700,
       fontSize: '3.5rem',
     },
     h2: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 600,
       fontSize: '3.2rem',
     },
     h3: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '2.5rem',
     },
     h4: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1.2rem',
     },
     h5: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1.4rem',
     },
     h6: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       color: '#AAB7B8',
       fontWeight: 400,
       fontSize: '1.3rem',
     },
 
     subtitle1: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1.1rem',
     },
     subtitle2: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 400,
       fontSize: '1rem',
     },
     button: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       fontWeight: 700,
     },
     overline: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
     },
     body1: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       color: '#AAB7B8',
       fontWeight: 400,
       fontSize: '0.85rem',
     },
     body2: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
       color: '#AAB7B8',
       fontWeight: 600,
       fontSize: '0.8rem',
     },
     caption: {
-      fontFamily: 'Roboto, sans-serif',
+      fontFamily: 'Poppins, sans-serif',
     },
   },
   shape: {
-    borderRadius: 10,
+    borderRadius: 0,
   },
 });
 
@@ -479,9 +479,9 @@ function DashboardContent() {
             >
               <MenuIcon />
             </IconButton>
-            <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo-yobot" border="0" width="50" height="50" />
+            <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo" border="0" width="50" height="50" />
             <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px', paddingLeft: 1 }}>
-              {isMobile ? null : 'YoBot'}
+              {isMobile ? null : ''}
             </Typography>
             <IconButton onClick={handleMostrarPreguntas} sx={{ color: userTheme == 'light' ? 'primary' : '#ffffff' }}>
               <Typography
@@ -533,7 +533,7 @@ function DashboardContent() {
               <ListItemIcon>
                 <SmartToyIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
-              <ListItemText primary="Yobot Respondió" />
+              <ListItemText primary="Respuesta IA" />
             </ListItemButton>
 
             <Divider />

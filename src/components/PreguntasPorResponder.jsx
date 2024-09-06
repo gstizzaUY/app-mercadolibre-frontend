@@ -86,7 +86,7 @@ const TablaPreguntasPorResponder = () => {
         },
         {
             accessorKey: 'answer.text',
-            header: 'Sugerencia de YoBot',
+            header: 'Respuesta Sugerida IA',
             size: 120,
             Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
@@ -229,7 +229,7 @@ const TablaPreguntasPorResponder = () => {
                         open={open}
                         onClose={handleClose}
                     >
-                        <DialogTitle>Editar Respuesta de chatGPT</DialogTitle>
+                        <DialogTitle>Editar Respuesta Sugerida IA</DialogTitle>
                         <DialogContent>
                             <Box
                                 noValidate
@@ -244,7 +244,7 @@ const TablaPreguntasPorResponder = () => {
                                 <FormControl sx={{ mt: 2, minWidth: 120 }}>
                                     <TextField
                                         id="outlined-multiline-flexible"
-                                        label="Sugerencia de YoBot"
+                                        label="Respuesta Sugerida IA"
                                         multiline
                                         fullWidth
                                         maxRows={6}

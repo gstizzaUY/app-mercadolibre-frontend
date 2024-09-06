@@ -17,6 +17,8 @@ export default function Chart() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
 
+  const isSpecificUser = usuario.mercadolibre.user.user_id === 153220560;
+
   return (
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
         <Grid>
@@ -29,7 +31,7 @@ export default function Chart() {
                 mt={2}
                 mb={2}
               >
-                Bienvenidos a YoBot!
+                {isSpecificUser ? '' : 'Bienvenidos a YoBot!'}
               </Typography>
           </Grid>
           <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -43,7 +45,10 @@ export default function Chart() {
               </AccordionSummary>
               <AccordionDetails>
                 <Typography>
-                YoBot responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar YoBot para respoder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen. YoBot te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.
+                {isSpecificUser 
+                  ? 'Responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar la aplicación para responder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen. La aplicación te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.'
+                  : 'YoBot responde las preguntas al instante y de forma automática, sin necesidad de que estés conectado. Además, te permite crear respuestas personalizadas para tus publicaciones. Puedes configurar YoBot para responder automáticamente o en modo sugerencia, para que tú puedas revisar y editar las respuestas antes de que se publiquen. YoBot te permite mejorar el tiempo de respuesta y la calidad de tus respuestas, lo que te ayudará a vender más y a mejorar tu reputación en MercadoLibre.'
+                }
                 </Typography>
               </AccordionDetails>
             </Accordion>

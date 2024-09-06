@@ -73,7 +73,7 @@ const RespuestasChatGPT = () => {
                 if (renderedCellValue !== null && renderedCellValue !== undefined && renderedCellValue !== '') {
                     return <Typography variant={isMobile ? 'caption' : 'body1'}>{renderedCellValue}</Typography>
                 } else {
-                    return <Typography variant={isMobile ? 'caption' : 'body1'}>Yobot</Typography>
+                    return <Typography variant={isMobile ? 'caption' : 'body1'}>Bot</Typography>
                 }
             }
         },
@@ -97,7 +97,7 @@ const RespuestasChatGPT = () => {
                         fontWeight={700}
                         color="primary"
                         gutterBottom>
-                        Respuestas de Yobot
+                        Respuestas de Automáticas
                     </Typography>
                     <MaterialReactTable
                         columns={columns}

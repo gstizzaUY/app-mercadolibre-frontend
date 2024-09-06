@@ -322,7 +322,7 @@ const MostrarConfiguracion = () => {
                                     Respuestas Automáticas
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '10px', padding: '15px' }}>
-                                    Selecciona si quieres que YoBot responda automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
+                                    Selecciona si quieres responder automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
                                 </Typography>
                                 <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
                                     <FormControlLabel
@@ -344,7 +344,7 @@ const MostrarConfiguracion = () => {
                                     Tema de la Interfaz
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '10px', padding: '15px' }}>
-                                    Selecciona el tema de la interfaz de YoBot.
+                                    Selecciona el tema de la interfaz.
                                 </Typography>
                                 <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
                                     <FormControlLabel
