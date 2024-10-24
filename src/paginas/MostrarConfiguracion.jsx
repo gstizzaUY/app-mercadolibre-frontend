@@ -291,6 +291,8 @@ const MostrarConfiguracion = () => {
                     envios: textoEnvio,
                     condicionProducto: textoCondicionProducto,
                     otros: textoOtros,
+
+                    
                 },
                 refreshToken,
             });
