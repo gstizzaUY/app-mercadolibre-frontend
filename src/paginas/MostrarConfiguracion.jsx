@@ -272,6 +272,8 @@ const MostrarConfiguracion = () => {
 
     const handleSubmitPrueba = async () => {
         setPruebasDiarias(pruebasDiarias - 1);
+        let refreshToken = usuario.mercadolibre.authorization.refresh_token;
+        
         if (pruebasDiarias === 0) {
             alert('Has alcanzado el límite de pruebas diarias. Por favor, vuelve mañana.');
             return;
@@ -279,6 +281,7 @@ const MostrarConfiguracion = () => {
 
         try {
             const { data } = await clienteAxios.post(`/configuracion/prueba/${usuario._id}`, {
+
                 urlPrueba: urlPrueba,
                 preguntaPrueba: preguntaPrueba,
                 prompts: {
@@ -288,7 +291,9 @@ const MostrarConfiguracion = () => {
                     envios: textoEnvio,
                     condicionProducto: textoCondicionProducto,
                     otros: textoOtros,
-                }
+
+                },
+                refreshToken,
             });
             setRespuestaPrueba(data);
         } catch (error) {
@@ -592,20 +597,20 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            {/* <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
                                     Prueba tu configuración
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
-                                    De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.
-                                    Usa una URL de un producto de mercadolibre para que YoBot pueda responder.
-                                    Afina tus instrucciones hasta que el modelo responda de la forma que quieres.
-                                    Tienes 15 pruebas diarias para probar tu configuración.
+                                    De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.<br />
+                                    Usa el ID de producto de Mercadolibre.<br />
+                                    Afina tus instrucciones hasta que el modelo responda de la forma que quieres.<br />
+                                    Tienes 100 pruebas diarias para probar tu configuración.<br />
                                     Te quedan {pruebasDiarias} pruebas diarias.
                                 </Typography>
                                 <TextField
                                     id="outlined-multiline-flexible-url"
-                                    label="URL de un producto de mercadolibre"
+                                    label="Url del producto de Mercadolibre"
                                     minRows={2}
                                     value={urlPrueba}
                                     onChange={handleUrlPrueba}
@@ -654,7 +659,7 @@ const MostrarConfiguracion = () => {
                                 <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px', marginTop: '15px', textAlign: 'center' }}>
                                     Te quedan {pruebasDiarias} pruebas diarias.
                                 </Typography>
-                            </Paper> */}
+                            </Paper>
                         </>) : null}
                 </Container>
             </ThemeProvider>

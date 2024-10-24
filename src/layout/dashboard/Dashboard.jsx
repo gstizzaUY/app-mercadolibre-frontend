@@ -35,6 +35,8 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import AssessmentIcon from '@mui/icons-material/Assessment';
+import NotificationImportantIcon from '@mui/icons-material/NotificationImportant';
+import EditNotificationsIcon from '@mui/icons-material/EditNotifications';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MostrarPreguntas from '../../paginas/MostrarPreguntas';
 import MostrarConfiguracion from '../../paginas/MostrarConfiguracion';
@@ -47,6 +49,7 @@ import notificacion from '../../assets/notification-begin.mp3';
 import AppUsers from '../../components/AppUsers';
 import PreguntasDetalladas from '../../components/Informes/PreguntasDetalladas';
 import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto';
+import Chat from '../../paginas/Chat/Chat';
 
 const drawerWidth = 240;
 const mdTheme = createTheme({
@@ -243,6 +246,7 @@ function DashboardContent() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [mostrarInformePreguntasDetalladas, setMostrarInformePreguntasDetalladas] = useState(false);
   const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
+  const [mostrarChat, setMostrarChat] = useState(false);
 
 
 
@@ -346,6 +350,7 @@ function DashboardContent() {
     setMostrarCuenta(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     setMostrarDashboard(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarPreguntas(true);
@@ -362,6 +367,7 @@ function DashboardContent() {
     setMostrarCuenta(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     setMostrarDashboard(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarConfiguracion(true);
@@ -378,6 +384,7 @@ function DashboardContent() {
     setMostrarCuenta(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     setMostrarDashboard(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarRespuestas_ChatGPT(true);
@@ -394,6 +401,7 @@ function DashboardContent() {
     setMostrarRespuestas_ChatGPT(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     setMostrarDashboard(false);
     setMostrarCuenta(true);
   };
@@ -405,6 +413,7 @@ function DashboardContent() {
     setMostrarCuenta(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarDashboard(true);
     }
@@ -422,6 +431,7 @@ function DashboardContent() {
     setMostrarDashboard(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     setMostrarAppUsers(true);
   };
 
@@ -433,6 +443,7 @@ function DashboardContent() {
     setMostrarDashboard(false);
     setMostrarAppUsers(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasDetalladas(true);
     }
@@ -450,12 +461,30 @@ function DashboardContent() {
     setMostrarDashboard(false);
     setMostrarAppUsers(false);
     setMostrarInformePreguntasDetalladas(false);
+    setMostrarChat(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarInformePreguntasPorProducto(true);  
+      setMostrarInformePreguntasPorProducto(true);
     }
     else {
       setMostrarInformePreguntasPorProducto(false);
       alert("Para acceder al informe de preguntas por producto, debe tener una suscripción activa");
+    }
+  };
+
+  const handleMostrarChat = () => {
+    setMostrarPreguntas(false);
+    setMostrarConfiguracion(false);
+    setMostrarRespuestas_ChatGPT(false);
+    setMostrarCuenta(false);
+    setMostrarDashboard(false);
+    setMostrarAppUsers(false);
+    setMostrarInformePreguntasDetalladas(false);
+    setMostrarInformePreguntasPorProducto(false);
+    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+      setMostrarChat(true);
+    } else {
+      setMostrarChat(false);
+      alert("Para acceder al chat, debe tener una suscripción activa");
     }
   };
 
@@ -524,7 +553,7 @@ function DashboardContent() {
 
             <ListItemButton onClick={handleMostrarPreguntas}>
               <ListItemIcon>
-                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                <EditNotificationsIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
               </ListItemIcon>
               <ListItemText primary="Preguntas" />
             </ListItemButton>
@@ -535,6 +564,13 @@ function DashboardContent() {
               </ListItemIcon>
               <ListItemText primary="Respuesta IA" />
             </ListItemButton>
+
+            {/* <ListItemButton onClick={handleMostrarChat}>
+              <ListItemIcon>
+                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+              </ListItemIcon>
+              <ListItemText primary="Mensajes" />
+            </ListItemButton> */}
 
             <Divider />
 
@@ -605,83 +641,84 @@ function DashboardContent() {
                   mostrarAppUsers ? <AppUsers /> :
                     mostrarInformePreguntasDetalladas ? <PreguntasDetalladas /> :
                       mostrarInformePreguntasPorProducto ? <PreguntasPorProducto /> :
-                      mostrarDashboard ?
+                        mostrarChat ? <Chat /> :
+                          mostrarDashboard ?
 
-                        <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
-                          <Grid container spacing={2}>
-                            {/* Chart */}
-                            <Grid item xs={12}>
-                              <Chart />
-                            </Grid>
+                            <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
+                              <Grid container spacing={2}>
+                                {/* Chart */}
+                                <Grid item xs={12}>
+                                  <Chart />
+                                </Grid>
 
-                            {/* Título */}
-                            <Grid item xs={12}>
-                              <Typography
-                                variant={isMobile ? 'body1' : 'h6'}
-                                color="primary"
-                                fontWeight={700}
-                                gutterBottom mt={2}>
-                                Tiempos de Respuesta Promedios:
-                              </Typography>
-                            </Grid>
+                                {/* Título */}
+                                <Grid item xs={12}>
+                                  <Typography
+                                    variant={isMobile ? 'body1' : 'h6'}
+                                    color="primary"
+                                    fontWeight={700}
+                                    gutterBottom mt={2}>
+                                    Tiempos de Respuesta Promedios:
+                                  </Typography>
+                                </Grid>
 
 
 
-                            <Grid item xs={6} md={4} lg={3}>
-                              <Paper
-                                sx={{
-                                  p: 1,
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  height: 200,
-                                }}
-                              >
-                                <MetricsResponseTotal />
-                              </Paper>
-                            </Grid>
+                                <Grid item xs={6} md={4} lg={3}>
+                                  <Paper
+                                    sx={{
+                                      p: 1,
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      height: 200,
+                                    }}
+                                  >
+                                    <MetricsResponseTotal />
+                                  </Paper>
+                                </Grid>
 
-                            <Grid item xs={6} md={4} lg={3}>
-                              <Paper
-                                sx={{
-                                  p: 1,
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  height: 200,
-                                }}
-                              >
-                                <MetricsResponseWorkingHours />
-                              </Paper>
-                            </Grid>
+                                <Grid item xs={6} md={4} lg={3}>
+                                  <Paper
+                                    sx={{
+                                      p: 1,
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      height: 200,
+                                    }}
+                                  >
+                                    <MetricsResponseWorkingHours />
+                                  </Paper>
+                                </Grid>
 
-                            <Grid item xs={6} md={4} lg={3}>
-                              <Paper
-                                sx={{
-                                  p: 1,
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  height: 200,
-                                }}
-                              >
-                                <MetricsResponseNworkingHours />
-                              </Paper>
-                            </Grid>
+                                <Grid item xs={6} md={4} lg={3}>
+                                  <Paper
+                                    sx={{
+                                      p: 1,
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      height: 200,
+                                    }}
+                                  >
+                                    <MetricsResponseNworkingHours />
+                                  </Paper>
+                                </Grid>
 
-                            <Grid item xs={6} md={4} lg={3}>
-                              <Paper
-                                sx={{
-                                  p: 1,
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  height: 200,
-                                }}
-                              >
-                                <MetricsResponseWeekend />
-                              </Paper>
-                            </Grid>
+                                <Grid item xs={6} md={4} lg={3}>
+                                  <Paper
+                                    sx={{
+                                      p: 1,
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      height: 200,
+                                    }}
+                                  >
+                                    <MetricsResponseWeekend />
+                                  </Paper>
+                                </Grid>
 
-                          </Grid>
-                        </Container>
-                        : null}
+                              </Grid>
+                            </Container>
+                            : null}
         </Box>
       </Box>
     </ThemeProvider>

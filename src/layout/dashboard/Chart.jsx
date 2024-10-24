@@ -17,7 +17,7 @@ export default function Chart() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
 
-  const isSpecificUser = usuario.mercadolibre.user.user_id === 153220560;
+  const isSpecificUser = usuario.mercadolibre.user.user_id === 1367850269;
 
   return (
     <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
