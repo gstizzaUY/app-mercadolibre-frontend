@@ -19,7 +19,6 @@ const TablaPreguntasPorResponder = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
         try {
