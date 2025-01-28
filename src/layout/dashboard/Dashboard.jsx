@@ -1,6 +1,6 @@
 // configuración de la barra lateral y el contenido principal del dashboard
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { styled, createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import MuiDrawer from '@mui/material/Drawer';
@@ -257,24 +257,37 @@ function DashboardContent() {
     setUserTheme(usuario.config.theme);
   }, [usuario.config.theme]);
 
+  const socketRef = useRef(null);
+
   useEffect(() => {
-    const userID = usuario._id.toString();
-    console.log("Intentando conectar con userId:", userID);
-    const socket = io(import.meta.env.VITE_BACKEND_URL, {
-      transports: ["polling", "websocket"], // Forzar WebSockets
-      auth: { userId: usuario._id }
-    });
+    const interval = setInterval(() => {
+      if (socketRef.current) {
+        socketRef.current.emit("ping");
+      }
+    }, 25000); // Enviar cada 25s para mantener viva la conexión.
+    return () => clearInterval(interval);
+  }, []);
+  
+  useEffect(() => {
+    if (!socketRef.current) {
+      const userID = usuario._id.toString();
+      console.log("Intentando conectar con userId:", userID);
+      socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
+        transports: ["websocket"],
+        auth: { userId: usuario._id },
+      });
 
-    socket.on('connect', () => {
-    });
+      socketRef.current.on("connect", () => {
+        console.log("🔗 Conectado al servidor");
+      });
 
-    socket.on('msg:', (msg) => {
+      socketRef.current.on('msg:', (msg) => {
       setNumNot(numNot - 1);
       setPreguntasPorResponder(preguntasPorResponder);
       setPreguntasRespondidas(preguntasRespondidas);
     });
 
-    socket.on('preguntas', (preguntas) => {
+    socketRef.current.on('preguntas', (preguntas) => {
       const seller = usuario.mercadolibre.user.user_id;
       // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
       const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
@@ -286,22 +299,27 @@ function DashboardContent() {
       }
     });
 
-    socket.on('respuestas', (answers) => {
+    socketRef.current.on('respuestas', (answers) => {
       const seller = usuario.mercadolibre.user.user_id;
       // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
       const respuestas = answers.filter(answer => answer.seller_id === seller);
       setPreguntasRespondidas(respuestas);
     });
 
-    socket.on('connect_error', (err) => {
+    socketRef.current.on('connect_error', (err) => {
       console.log(`connect_error due to ${err.message}`);
     });
 
-    socket.on('disconnect', () => {
+    socketRef.current.on('disconnect', () => {
+      console.log("🔌 Desconectado del servidor");
     });
+  };
 
     return () => {
-      socket.disconnect();
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
     };
   }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario, playSound, soundEnabled]);
 
