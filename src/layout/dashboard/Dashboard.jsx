@@ -259,6 +259,7 @@ function DashboardContent() {
 
   useEffect(() => {
     const userID = usuario._id;
+    console.log("Intentando conectar con userId:", userID);
     const socket = io(import.meta.env.VITE_BACKEND_URL, {
       transports: ["polling", "websocket"], // Forzar WebSockets
       auth: { userId: usuario._id }
