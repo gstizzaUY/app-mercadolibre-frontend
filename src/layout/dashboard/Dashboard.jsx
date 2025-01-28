@@ -258,7 +258,10 @@ function DashboardContent() {
 
   useEffect(() => {
     const userID = usuario._id;
-    const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
+    const socket = io(import.meta.env.VITE_BACKEND_URL, {
+      transports: ['websocket'], // Forzar WebSockets
+      auth: { userId: usuario._id }
+    });
 
     socket.on('connect', () => {
     });
