@@ -242,7 +242,7 @@ function DashboardContent() {
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
