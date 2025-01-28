@@ -321,7 +321,7 @@ function DashboardContent() {
         socketRef.current = null;
       }
     };
-  }, [usuario]);
+  }, [usuario, playSound, soundEnabled]);
 
   const enableSound = () => {
     setSoundEnabled(true);
