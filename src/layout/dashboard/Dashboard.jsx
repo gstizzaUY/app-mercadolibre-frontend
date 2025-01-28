@@ -1,3 +1,4 @@
+// configuración de la barra lateral y el contenido principal del dashboard
 import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { styled, createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
