@@ -321,7 +321,7 @@ function DashboardContent() {
         socketRef.current = null;
       }
     };
-  }, [usuario, playSound, soundEnabled]);
+  }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario, playSound, soundEnabled]);
 
   const enableSound = () => {
     setSoundEnabled(true);
