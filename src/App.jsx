@@ -7,6 +7,7 @@ import SuscripcionExitosa from './paginas/SuscripcionExitosa';
 import Autenticar from './paginas/Autenticar';
 import Login from './paginas/Login';
 import ConfirmarCuentaAppUser from './paginas/ConfirmarCuentaAppUser';
+//import Informes from './paginas/Informes'; // Nueva importación
 
 function App() {
 
@@ -23,6 +24,7 @@ function App() {
           <Route path="/app" element={<RutaProtegida />} >
             <Route index element={< Home />} />
             <Route path="/app/suscripcion-exitosa" element={<SuscripcionExitosa />} />
+            {/* <Route path="/app/informes" element={<Informes />} /> Nueva ruta */}
           </Route>
 
           <Route path="/app/login" element={<Login />} />

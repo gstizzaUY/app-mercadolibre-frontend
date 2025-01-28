@@ -274,6 +274,7 @@ function DashboardContent() {
       // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
       const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
       setNumNot(preguntasFiltradas.length);
+      console.log(preguntasFiltradas);
       setPreguntasPorResponder(preguntasFiltradas);
       if (soundEnabled) {
         playSound(); // Reproduce el sonido cuando llega una nueva notificación
