@@ -267,7 +267,7 @@ function DashboardContent() {
     }, 25000); // Enviar cada 25s para mantener viva la conexión.
     return () => clearInterval(interval);
   }, []);
-  
+
   useEffect(() => {
     if (!socketRef.current) {
       const userID = usuario._id.toString();
@@ -321,7 +321,7 @@ function DashboardContent() {
         socketRef.current = null;
       }
     };
-  }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario, playSound, soundEnabled]);
+  }, [usuario]);
 
   const enableSound = () => {
     setSoundEnabled(true);
