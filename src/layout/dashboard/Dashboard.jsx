@@ -4,6 +4,7 @@ import { styled, createTheme, ThemeProvider, useTheme } from '@mui/material/styl
 import useMediaQuery from '@mui/material/useMediaQuery';
 import MuiDrawer from '@mui/material/Drawer';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import MuiAppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import List from '@mui/material/List';
@@ -240,6 +241,7 @@ function DashboardContent() {
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
@@ -273,6 +275,9 @@ function DashboardContent() {
       const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
       setNumNot(preguntasFiltradas.length);
       setPreguntasPorResponder(preguntasFiltradas);
+      if (soundEnabled) {
+        playSound(); // Reproduce el sonido cuando llega una nueva notificación
+      }
     });
 
     socket.on('respuestas', (answers) => {
@@ -292,8 +297,13 @@ function DashboardContent() {
     return () => {
       socket.disconnect();
     };
-  }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario]);
+  }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario, playSound, soundEnabled]);
 
+  const enableSound = () => {
+    setSoundEnabled(true);
+    playSound(); // Reproduce un sonido para confirmar que está habilitado
+    stop(); // Detiene el sonido inmediatamente
+  };
 
   const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
@@ -634,6 +644,13 @@ function DashboardContent() {
           }}
         >
           <Toolbar />
+          {!soundEnabled && (
+            <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
+              <Button variant="contained" color="primary" onClick={enableSound}>
+                Habilitar Sonido de Notificaciones
+              </Button>
+            </Container>
+          )}
           {mostrarPreguntas ? <MostrarPreguntas /> :
             mostrarConfiguracion ? <MostrarConfiguracion /> :
               mostrarRespuestas_ChatGPT ? <RespuestasChatGPT /> :
@@ -643,7 +660,7 @@ function DashboardContent() {
                       mostrarInformePreguntasPorProducto ? <PreguntasPorProducto /> :
                         mostrarChat ? <Chat /> :
                           mostrarDashboard ?
-
+                            
                             <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
                               <Grid container spacing={2}>
                                 {/* Chart */}
@@ -726,6 +743,7 @@ function DashboardContent() {
 }
 
 export { darkTheme, mdTheme };
+
 export default function Dashboard() {
   return <DashboardContent />;
 }
