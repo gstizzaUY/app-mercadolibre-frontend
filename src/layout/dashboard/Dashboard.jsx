@@ -270,7 +270,7 @@ function DashboardContent() {
 
   useEffect(() => {
     if (!socketRef.current) {
-      const userID = usuario._id.toString();
+      const userID = usuario._id;
       console.log("Intentando conectar con userId:", userID);
       socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
         transports: ["websocket"],
