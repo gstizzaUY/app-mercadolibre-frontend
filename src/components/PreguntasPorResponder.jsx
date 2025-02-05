@@ -18,8 +18,10 @@ const TablaPreguntasPorResponder = () => {
     const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const [playSound] = useSound(notificacion);
 
     const socketRef = React.useRef(null);
+    const [soundEnabled, setSoundEnabled] = useState(false);
 
     useEffect(() => {
         // Configurar socket
@@ -31,13 +33,16 @@ const TablaPreguntasPorResponder = () => {
 
             socketRef.current.on('preguntas', (preguntas) => {
                 const seller = usuario.mercadolibre.user.user_id;
-                const preguntasFiltradas = preguntas.filter(pregunta => 
+                const preguntasFiltradas = preguntas.filter(pregunta =>
                     pregunta.seller_id === seller
                 );
-                
+
                 if (preguntasFiltradas.length > 0) {
                     setPreguntasPorResponder(preguntasFiltradas);
                     setNumNot(preguntasFiltradas.length);
+                    if (soundEnabled) {
+                        playSound();
+                    }
                 }
             });
         }
@@ -48,7 +53,7 @@ const TablaPreguntasPorResponder = () => {
                 socketRef.current = null;
             }
         };
-    }, [usuario._id]);
+    }, [usuario._id, setPreguntasPorResponder, setNumNot, soundEnabled, playSound]);
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
