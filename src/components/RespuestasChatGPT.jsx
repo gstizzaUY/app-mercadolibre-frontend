@@ -20,10 +20,11 @@ const RespuestasChatGPT = () => {
             accessorKey: 'item.title',
             header: 'Producto',
             size: 100,
-            Cell: ({ cell }) =>
+            Cell: ({ cell }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {cell.getValue()}
+                    {cell.getValue() ? cell.getValue() : 'No disponible'}
                 </Typography>
+            ),
         },
         {
             accessorKey: 'createdAt',
@@ -69,22 +70,21 @@ const RespuestasChatGPT = () => {
             accessorKey: 'answer.user',
             header: 'Usuario',
             size: 50,
-            Cell: ({ renderedCellValue }) => {
-                if (renderedCellValue !== null && renderedCellValue !== undefined && renderedCellValue !== '') {
-                    return <Typography variant={isMobile ? 'caption' : 'body1'}>{renderedCellValue}</Typography>
-                } else {
-                    return <Typography variant={isMobile ? 'caption' : 'body1'}>Bot</Typography>
-                }
-            }
+            Cell: ({ cell }) => (
+                <Typography variant={isMobile ? 'caption' : 'body1'}>
+                    {cell.getValue() ? cell.getValue() : 'No disponible'}
+                </Typography>
+            ),
         },
         {
             accessorKey: 'answer.text',
             header: 'Respuesta final ML',
             size: 200,
-            Cell: ({ renderedCellValue }) =>
+            Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {renderedCellValue}
+                    {renderedCellValue ? renderedCellValue : 'No disponible'}
                 </Typography>
+            ),
         },
     ];
 

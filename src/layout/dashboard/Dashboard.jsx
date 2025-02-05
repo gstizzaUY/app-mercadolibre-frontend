@@ -264,7 +264,7 @@ function DashboardContent() {
       if (socketRef.current) {
         socketRef.current.emit("ping");
       }
-    }, 25000); // Enviar cada 25s para mantener viva la conexión.
+    }, 3000); // Enviar cada 3s para mantener viva la conexión.
     return () => clearInterval(interval);
   }, []);
 
@@ -281,18 +281,13 @@ function DashboardContent() {
         console.log("🔗 Conectado al servidor");
       });
 
-      socketRef.current.on('msg:', (msg) => {
-      setNumNot(numNot - 1);
-      setPreguntasPorResponder(preguntasPorResponder);
-      setPreguntasRespondidas(preguntasRespondidas);
-    });
-
     socketRef.current.on('preguntas', (preguntas) => {
       const seller = usuario.mercadolibre.user.user_id;
+      console.log("Preguntas:", preguntas);
       // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
       const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
       setNumNot(preguntasFiltradas.length);
-      console.log(preguntasFiltradas);
+      console.log("Preguntas filtradas:", preguntasFiltradas);
       setPreguntasPorResponder(preguntasFiltradas);
       if (soundEnabled) {
         playSound(); // Reproduce el sonido cuando llega una nueva notificación
@@ -301,9 +296,17 @@ function DashboardContent() {
 
     socketRef.current.on('respuestas', (answers) => {
       const seller = usuario.mercadolibre.user.user_id;
+      console.log("Respuestas:", answers);
       // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
       const respuestas = answers.filter(answer => answer.seller_id === seller);
+      console.log("Respuestas filtradas:", respuestas);
       setPreguntasRespondidas(respuestas);
+    });
+
+    socketRef.current.on('msg:', (msg) => {
+      setNumNot(numNot - 1);
+      setPreguntasPorResponder(preguntasPorResponder);
+      setPreguntasRespondidas(preguntasRespondidas);
     });
 
     socketRef.current.on('connect_error', (err) => {
@@ -312,6 +315,7 @@ function DashboardContent() {
 
     socketRef.current.on('disconnect', () => {
       console.log("🔌 Desconectado del servidor");
+      socketRef.current.connect();
     });
   };
 
@@ -321,7 +325,7 @@ function DashboardContent() {
         socketRef.current = null;
       }
     };
-  }, [preguntasPorResponder, preguntasRespondidas, numNot, usuario, playSound, soundEnabled]);
+  }, [ usuario ]);
 
   const enableSound = () => {
     setSoundEnabled(true);

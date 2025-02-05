@@ -35,13 +35,11 @@ const TablaPreguntasPorResponder = () => {
         }
         // Actualizar la tabla
         try {
-            setTimeout(async () => {
-                const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
-                setPreguntasPorResponder(data);
-                setNumNot(data.length);
-                const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
-                setPreguntasRespondidas(respuestas.data);
-            }, 1500);
+            const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
+            setPreguntasPorResponder(data);
+            setNumNot(data.length);
+            const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
+            setPreguntasRespondidas(respuestas.data);
         } catch (error) {
             console.log(error);
         }
@@ -54,10 +52,11 @@ const TablaPreguntasPorResponder = () => {
             accessorKey: 'item.title',
             header: 'Producto',
             size: 50,
-            Cell: ({ renderedCellValue }) =>
+            Cell: ({ cell }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {renderedCellValue}
+                    {cell.getValue() ? cell.getValue() : 'No disponible'}
                 </Typography>
+            ),
         },
         {
             accessorKey: 'updatedAt',
@@ -89,8 +88,9 @@ const TablaPreguntasPorResponder = () => {
             size: 120,
             Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {renderedCellValue}
+                    {renderedCellValue ? renderedCellValue : 'No disponible'}
                 </Typography>
+
         },
     ];
 

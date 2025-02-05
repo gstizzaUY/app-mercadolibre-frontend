@@ -29,18 +29,14 @@ const UsuarioProvider = ({ children }) => {
                             Authorization: `Bearer ${jwt}`
                         }
                     });
-                    // Guardar el usuario autenticado en el estado
-                    setUsuario(data);
-                    // Obtener las preguntas por responder del usuario autenticado
-                    const preguntasResponder = await clienteAxios.get(`/obtener-preguntas/por-responder/${data._id}`);
-                    // Guardar las preguntas por responder del usuario autenticado en el estado
-                    setPreguntasPorResponder(preguntasResponder.data);
-                    // obtener el número de preguntas por responder
-                    setNumNot(preguntasResponder.data.length);
-                    // Obtener las preguntas respondidas del usuario autenticado
-                    const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${data._id}`);
-                    // Guardar las preguntas respondidas del usuario autenticado en el estado
-                    setPreguntasRespondidas(respuestas.data);
+                    if (data) {
+                        setUsuario(data);
+                        const preguntasResponder = await clienteAxios.get(`/obtener-preguntas/por-responder/${data._id}`);
+                        setPreguntasPorResponder(preguntasResponder.data || []);
+                        setNumNot(preguntasResponder.data.length || 0);
+                        const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${data._id}`);
+                        setPreguntasRespondidas(respuestas.data || []);
+                    }
                 }
 
                 if (token.id2) {
