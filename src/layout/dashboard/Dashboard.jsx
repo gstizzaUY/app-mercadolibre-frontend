@@ -242,7 +242,7 @@ function DashboardContent() {
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
@@ -250,6 +250,8 @@ function DashboardContent() {
   const [mostrarInformePreguntasDetalladas, setMostrarInformePreguntasDetalladas] = useState(false);
   const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
   const [mostrarChat, setMostrarChat] = useState(false);
+
+  console.log('sonido habilitado:', soundEnabled);
 
 
 
@@ -675,7 +677,7 @@ function DashboardContent() {
           {!soundEnabled && (
             <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
               <Button variant="contained" color="primary" onClick={enableSound}>
-                Habilitar Sonido de Notificaciones
+                Deshabilitar Sonido de Notificaciones
               </Button>
             </Container>
           )}
