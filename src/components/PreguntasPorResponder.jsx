@@ -15,13 +15,11 @@ const TablaPreguntasPorResponder = () => {
     const [editarRespuesta, setEditarRespuesta] = useState('');
     const [open, setOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState(null); // Nuevo estado para mantener la fila seleccionada
-    const [playSound] = useSound(notificacion);
     const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     const socketRef = React.useRef(null);
-    const [soundEnabled, setSoundEnabled] = React.useState(true);
 
     useEffect(() => {
         // Configurar socket
@@ -40,9 +38,6 @@ const TablaPreguntasPorResponder = () => {
                 if (preguntasFiltradas.length > 0) {
                     setPreguntasPorResponder(preguntasFiltradas);
                     setNumNot(preguntasFiltradas.length);
-                    if (soundEnabled) {
-                        playSound();
-                    }
                 }
             });
         }
