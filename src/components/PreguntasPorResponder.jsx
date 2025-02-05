@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography, useTheme, useMediaQuery } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
@@ -8,6 +8,7 @@ import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
+import { io } from 'socket.io-client';
 
 const TablaPreguntasPorResponder = () => {
     const { usuario, setUsuario, preguntasPorResponder, setPreguntasPorResponder, preguntasRespondidas, setPreguntasRespondidas, numNot, setNumNot } = useUsuario();
@@ -18,6 +19,41 @@ const TablaPreguntasPorResponder = () => {
     const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    const socketRef = React.useRef(null);
+    const [soundEnabled, setSoundEnabled] = React.useState(true);
+
+    useEffect(() => {
+        // Configurar socket
+        if (!socketRef.current) {
+            socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
+                transports: ["websocket"],
+                auth: { userId: usuario._id },
+            });
+
+            socketRef.current.on('preguntas', (preguntas) => {
+                const seller = usuario.mercadolibre.user.user_id;
+                const preguntasFiltradas = preguntas.filter(pregunta => 
+                    pregunta.seller_id === seller
+                );
+                
+                if (preguntasFiltradas.length > 0) {
+                    setPreguntasPorResponder(preguntasFiltradas);
+                    setNumNot(preguntasFiltradas.length);
+                    if (soundEnabled) {
+                        playSound();
+                    }
+                }
+            });
+        }
+
+        return () => {
+            if (socketRef.current) {
+                socketRef.current.disconnect();
+                socketRef.current = null;
+            }
+        };
+    }, [usuario._id]);
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
