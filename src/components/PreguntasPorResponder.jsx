@@ -19,9 +19,9 @@ const TablaPreguntasPorResponder = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [playSound] = useSound(notificacion);
-
     const socketRef = React.useRef(null);
     const [soundEnabled, setSoundEnabled] = useState(false);
+    
 
     useEffect(() => {
         // Configurar socket
