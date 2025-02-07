@@ -21,6 +21,8 @@ const TablaPreguntasPorResponder = () => {
     const [playSound] = useSound(notificacion);
     const socketRef = React.useRef(null);
     const [soundEnabled, setSoundEnabled] = useState(false);
+
+    console.log('soundEnabled', soundEnabled);
     
 
     useEffect(() => {
@@ -41,6 +43,7 @@ const TablaPreguntasPorResponder = () => {
                     setPreguntasPorResponder(preguntasFiltradas);
                     setNumNot(preguntasFiltradas.length);
                     if (soundEnabled) {
+                        console.log('Suena la notificación');
                         playSound();
                     }
                 }
