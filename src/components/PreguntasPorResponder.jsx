@@ -22,9 +22,6 @@ const TablaPreguntasPorResponder = () => {
     const socketRef = React.useRef(null);
     const [soundEnabled, setSoundEnabled] = useState(false);
 
-    console.log('soundEnabled', soundEnabled);
-    
-
     useEffect(() => {
         // Configurar socket
         if (!socketRef.current) {
