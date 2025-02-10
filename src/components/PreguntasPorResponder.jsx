@@ -23,6 +23,7 @@ const TablaPreguntasPorResponder = () => {
     const [soundEnabled, setSoundEnabled] = useState(false);
 
     console.log('Sonido habilitado:', soundEnabled);
+    
 
     useEffect(() => {
         // Configurar socket
