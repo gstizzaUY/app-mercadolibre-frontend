@@ -14,7 +14,7 @@ const TablaPreguntasPorResponder = () => {
     const { usuario, setUsuario, preguntasPorResponder, setPreguntasPorResponder, preguntasRespondidas, setPreguntasRespondidas, numNot, setNumNot } = useUsuario();
     const [editarRespuesta, setEditarRespuesta] = useState('');
     const [open, setOpen] = useState(false);
-    const [selectedRow, setSelectedRow] = useState(null); // Nuevo estado para mantener la fila seleccionada
+    const [selectedRow, setSelectedRow] = useState(null);
     const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
