@@ -31,7 +31,8 @@ import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 // Lista de IDs de usuarios con acceso a la programación horaria
 const USUARIOS_AUTORIZADOS_PROGRAMACION = [
     1367850269,  // TTEST25875
-    145164612    // KODEK
+    145164612,   // KODEK
+    243957260    // PRACTILED
 ];
 
 
