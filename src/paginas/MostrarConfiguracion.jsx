@@ -1078,7 +1078,7 @@ const MostrarConfiguracion = () => {
                                                 Actualizar
                                             </Button>
                                         ) : (
-                                            < Button variant="contained" size="medium" disabled>
+                                            <Button variant="contained" size="medium" disabled>
                                                 Actualizar
                                             </Button>
                                         )
@@ -1116,7 +1116,7 @@ const MostrarConfiguracion = () => {
                                                 Actualizar
                                             </Button>
                                         ) : (
-                                            < Button variant="contained" size="medium" disabled>
+                                            <Button variant="contained" size="medium" disabled>
                                                 Actualizar
                                             </Button>
                                         )
@@ -1154,7 +1154,7 @@ const MostrarConfiguracion = () => {
                                                 Actualizar
                                             </Button>
                                         ) : (
-                                            < Button variant="contained" size="medium" disabled>
+                                            <Button variant="contained" size="medium" disabled>
                                                 Actualizar
                                             </Button>
                                         )
@@ -1192,7 +1192,7 @@ const MostrarConfiguracion = () => {
                                                 Actualizar
                                             </Button>
                                         ) : (
-                                            < Button variant="contained" size="medium" disabled>
+                                            <Button variant="contained" size="medium" disabled>
                                                 Actualizar
                                             </Button>
                                         )
@@ -1230,7 +1230,7 @@ const MostrarConfiguracion = () => {
                                                 Actualizar
                                             </Button>
                                         ) : (
-                                            < Button variant="contained" size="medium" disabled>
+                                            <Button variant="contained" size="medium" disabled>
                                                 Actualizar
                                             </Button>
                                         )
@@ -1268,7 +1268,7 @@ const MostrarConfiguracion = () => {
                                                 Actualizar
                                             </Button>
                                         ) : (
-                                            < Button variant="contained" size="medium" disabled>
+                                            <Button variant="contained" size="medium" disabled>
                                                 Actualizar
                                             </Button>
                                         )
