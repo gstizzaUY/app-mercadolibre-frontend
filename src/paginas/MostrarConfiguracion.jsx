@@ -8,16 +8,36 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
-import { io } from 'socket.io-client';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import { ThemeProvider } from '@mui/material/styles';
-import { Typography, Container, Snackbar, useTheme, useMediaQuery, Grid } from '@mui/material';
+import {
+    Typography, Container, Snackbar, useTheme, useMediaQuery, Grid,
+    Select, MenuItem, FormControl, InputLabel, IconButton, Divider,
+    Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+    Accordion, AccordionSummary, AccordionDetails, Alert
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import dayjs from 'dayjs';
+import 'dayjs/locale/es';
+
+// Importar TimePicker y LocalizationProvider de MUI
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+
+
+// Lista de IDs de usuarios con acceso a la programación horaria
+const USUARIOS_AUTORIZADOS_PROGRAMACION = [
+    1367850269,  // TTEST25875
+    145164612    // KODEK
+];
+
+
 
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario, loading } = useUsuario();
-    const { numNot, setNumNot } = useUsuario();
-    const { preguntasPorResponder, setPreguntasPorResponder } = useUsuario();
-    const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
     const [checked, setChecked] = useState(usuario.config.chatGPTEnabled);
     const [textoPrecio, setTextoPrecio] = useState(usuario.config.prompts.precio);
     const [textoMediosPago, setTextoMediosPago] = useState(usuario.config.prompts.mediosPago);
@@ -36,9 +56,69 @@ const MostrarConfiguracion = () => {
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [pruebasDiarias, setPruebasDiarias] = useState(100);
-    const jwt64 = localStorage.getItem('jwt64');
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    // Nuevos estados para la programación horaria
+    const [scheduledModeEnabled, setScheduledModeEnabled] = useState(
+        usuario.config?.scheduledMode?.enabled || false
+    );
+    const [timezone, setTimezone] = useState(
+        usuario.config?.scheduledMode?.timezone || 'America/Argentina/Buenos_Aires'
+    );
+    const [workDays, setWorkDays] = useState(() => {
+        // Si el usuario tiene workDays configurados y no está vacío, usarlos
+        if (usuario.config?.scheduledMode?.workDays &&
+            usuario.config.scheduledMode.workDays.length > 0) {
+            return usuario.config.scheduledMode.workDays;
+        }
+
+        // Si no, crear estructura por defecto para los 7 días de la semana
+        return [
+            { day: 0, active: false, schedule: [] }, // Domingo
+            { day: 1, active: true, schedule: [] },  // Lunes
+            { day: 2, active: true, schedule: [] },  // Martes
+            { day: 3, active: true, schedule: [] },  // Miércoles
+            { day: 4, active: true, schedule: [] },  // Jueves
+            { day: 5, active: true, schedule: [] },  // Viernes
+            { day: 6, active: false, schedule: [] }  // Sábado
+        ];
+    });
+    const [holidays, setHolidays] = useState(
+        usuario.config?.scheduledMode?.holidays || []
+    );
+    const [newHoliday, setNewHoliday] = useState('');
+    const [holidayEnabled, setHolidayEnabled] = useState(true);
+    const [configUpdated, setConfigUpdated] = useState(false);
+
+    // Zona horaria opciones
+    const timezones = [
+        'America/Argentina/Buenos_Aires',
+        'America/Santiago',
+        'America/Bogota',
+        'America/Mexico_City',
+        'America/Lima',
+        'America/Caracas',
+        'America/Montevideo',
+        'America/Asuncion'
+    ];
+
+    // Nombres de los días de la semana
+    const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+
+    // Función para verificar si el usuario actual tiene acceso a la programación horaria
+    const tieneAccesoProgramacionHoraria = () => {
+        // Verificar si existe el objeto usuario y sus propiedades necesarias
+        if (!usuario || !usuario.mercadolibre || !usuario.mercadolibre.user || !usuario.mercadolibre.user.user_id) {
+            return false;
+        }
+
+        // Verificar si el ID del usuario está en la lista de autorizados
+        return USUARIOS_AUTORIZADOS_PROGRAMACION.includes(usuario.mercadolibre.user.user_id);
+    };
+
+
 
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
@@ -48,23 +128,104 @@ const MostrarConfiguracion = () => {
         setTextoEnvio(usuario.config.prompts.envios);
         setTextoCondicionProducto(usuario.config.prompts.condicionProducto);
         setTextoOtros(usuario.config.prompts.otros);
+
+        // Cargar configuración de horarios
+        if (usuario.config?.scheduledMode) {
+            setScheduledModeEnabled(usuario.config.scheduledMode.enabled || false);
+            setTimezone(usuario.config.scheduledMode.timezone || 'America/Argentina/Buenos_Aires');
+
+            if (usuario.config.scheduledMode.workDays && usuario.config.scheduledMode.workDays.length > 0) {
+                setWorkDays(usuario.config.scheduledMode.workDays);
+            }
+
+            if (usuario.config.scheduledMode.holidays) {
+                setHolidays(usuario.config.scheduledMode.holidays);
+            }
+        }
     }, [usuario]);
 
-    // useEffect(() => {
-    //     const socket = io(import.meta.env.VITE_BACKEND_URL, { auth: { userId: usuario._id } });
-    //     socket.on('connect_error', (err) => { console.log(`connect_error due to ${err.message}`); });
-    //     socket.on('connect', () => { console.log('conectado'); });
-    //     socket.on('disconnect', () => { console.log('desconectado'); });
-    //     socket.on('preguntas', (preguntas) => {
-    //         const seller_id = preguntas[0].seller_id;
-    //         if (seller_id == usuario.mercadolibre.user.user_id) { setNumNot(preguntas.length); setPreguntasPorResponder(preguntas); }
-    //     });
-    //     socket.on('respuestas', (answers) => {
-    //         const seller_id = answers[0].seller_id;
-    //         if (seller_id == usuario.mercadolibre.user.user_id) { setPreguntasRespondidas(answers); }
-    //     });
-    //     return () => { socket.disconnect(); };
-    // }, []);
+    // Funciones para días de la semana
+    const toggleDayActive = (dayIndex) => {
+        const updatedWorkDays = [...workDays];
+        updatedWorkDays[dayIndex].active = !updatedWorkDays[dayIndex].active;
+        setWorkDays(updatedWorkDays);
+    };
+
+    const addTimeSlot = (dayIndex) => {
+        const updatedWorkDays = [...workDays];
+        updatedWorkDays[dayIndex].schedule.push({
+            start: '09:00',
+            end: '18:00',
+            botEnabled: false
+        });
+        setWorkDays(updatedWorkDays);
+    };
+
+    const removeTimeSlot = (dayIndex, slotIndex) => {
+        const updatedWorkDays = [...workDays];
+        updatedWorkDays[dayIndex].schedule.splice(slotIndex, 1);
+        setWorkDays(updatedWorkDays);
+    };
+
+    const updateTimeSlot = (dayIndex, slotIndex, field, value) => {
+        const updatedWorkDays = [...workDays];
+        updatedWorkDays[dayIndex].schedule[slotIndex][field] = value;
+        setWorkDays(updatedWorkDays);
+    };
+
+    // Funciones para días festivos
+    const addHoliday = () => {
+        if (!newHoliday) return;
+
+        setHolidays([
+            ...holidays,
+            {
+                date: newHoliday,
+                botEnabled: holidayEnabled
+            }
+        ]);
+        setNewHoliday('');
+    };
+
+    const removeHoliday = (index) => {
+        const updatedHolidays = [...holidays];
+        updatedHolidays.splice(index, 1);
+        setHolidays(updatedHolidays);
+    };
+
+    // Guardar configuración de programación horaria
+    const saveScheduleConfig = async () => {
+        try {
+            const scheduledModeConfig = {
+                scheduledMode: {
+                    enabled: scheduledModeEnabled,
+                    timezone,
+                    workDays,
+                    holidays
+                }
+            };
+
+            console.log("Enviando configuración:", scheduledModeConfig);
+
+            const { data } = await clienteAxios.put(
+                `/configuracion/scheduled-mode/${usuario._id}`,
+                scheduledModeConfig
+            );
+
+            setUsuario(prevUser => ({
+                ...prevUser,
+                config: {
+                    ...prevUser.config,
+                    scheduledMode: data.config.scheduledMode
+                }
+            }));
+
+            setConfigUpdated(true);
+            setTimeout(() => setConfigUpdated(false), 3000);
+        } catch (error) {
+            console.error('Error al guardar la configuración de horarios:', error);
+        }
+    };
 
     const handleChatGPTEnabled = async (event) => {
         const newChatGPTEnabled = !checked;
@@ -72,6 +233,7 @@ const MostrarConfiguracion = () => {
         try { await actualizarConfiguracion(usuario._id, { chatGPTEnabled: newChatGPTEnabled }); }
         catch (error) { console.log(error); }
     };
+
     const actualizarConfiguracion = async (id, configuracion) => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/chatgpt-enabled/${id}`, configuracion);
@@ -81,18 +243,21 @@ const MostrarConfiguracion = () => {
             }));
         } catch (error) { console.log(error); }
     };
+
     const handleUserTheme = async (event) => {
         setUserTheme(event.target.checked ? 'dark' : 'light');
         try {
             await actualizarTheme(usuario._id, { theme: userTheme === 'dark' ? 'light' : 'dark' });
         } catch (error) { console.log(error); }
     };
+
     const actualizarTheme = async (id, configuracion) => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/theme/${id}`, configuracion);
             setUsuario((prevState) => ({ ...prevState, config: { ...prevState.config, theme: data.config.theme, }, }));
         } catch (error) { console.log(error); }
     };
+
     const handleEditarPromptPrecio = () => { setEditarPromptPrecio(true); };
     const handleActualizarPromptPrecio = async () => {
         setEditarPromptPrecio(false);
@@ -273,7 +438,7 @@ const MostrarConfiguracion = () => {
     const handleSubmitPrueba = async () => {
         setPruebasDiarias(pruebasDiarias - 1);
         let refreshToken = usuario.mercadolibre.authorization.refresh_token;
-        
+
         if (pruebasDiarias === 0) {
             alert('Has alcanzado el límite de pruebas diarias. Por favor, vuelve mañana.');
             return;
@@ -306,6 +471,43 @@ const MostrarConfiguracion = () => {
         setRespuestaPrueba('');
     };
 
+    const handleScheduledModeToggle = async () => {
+        const newEnabledValue = !scheduledModeEnabled;
+        setScheduledModeEnabled(newEnabledValue);
+
+        // Si se está desactivando, guardar automáticamente
+        if (!newEnabledValue) {
+            try {
+                const scheduledModeConfig = {
+                    scheduledMode: {
+                        enabled: false,
+                        timezone,
+                        workDays,
+                        holidays
+                    }
+                };
+
+                const { data } = await clienteAxios.put(
+                    `/configuracion/scheduled-mode/${usuario._id}`,
+                    scheduledModeConfig
+                );
+
+                setUsuario(prevUser => ({
+                    ...prevUser,
+                    config: {
+                        ...prevUser.config,
+                        scheduledMode: data.config.scheduledMode
+                    }
+                }));
+
+                setConfigUpdated(true);
+                setTimeout(() => setConfigUpdated(false), 3000);
+            } catch (error) {
+                console.error('Error al guardar la configuración de horarios:', error);
+            }
+        }
+    };
+
     return (
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
@@ -319,51 +521,529 @@ const MostrarConfiguracion = () => {
                     </Typography>
 
 
-                    <Grid container spacing={2} alignItems="stretch">
-                        <Grid item xs={12} md={6}>
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px', padding: '15px' }}>
-                                    Respuestas Automáticas
-                                </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '10px', padding: '15px' }}>
-                                    Selecciona si quieres responder automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
-                                </Typography>
-                                <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
-                                    <FormControlLabel
-                                        control={
-                                            <Switch
-                                                checked={checked}
-                                                onChange={handleChatGPTEnabled}
-                                                inputProps={{ 'aria-label': 'controlled' }}
-                                            />
-                                        }
-                                        label="Responder preguntas automáticas con ChatGPT"
-                                    />
-                                </FormGroup>
-                            </Paper>
+                    <Grid container spacing={3} sx={{ width: '100%' }}>
+                        {/* Primera y segunda sección en contenedor flexible */}
+                        <Grid item xs={12} sx={{ mb: 2 }}>
+                            <Box sx={{
+                                display: 'flex',
+                                flexDirection: { xs: 'column', md: 'row' },
+                                gap: 3
+                            }}>
+                                {/* Primera sección: Respuestas Automáticas */}
+                                <Paper
+                                    elevation={1}
+                                    sx={{
+                                        p: 3,
+                                        flex: { xs: '1', md: '1' },
+                                        width: { xs: '100%', md: 'calc(50% - 12px)' },
+                                        minHeight: 280
+                                    }}
+                                >
+                                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                        Respuestas Automáticas
+                                    </Typography>
+                                    <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                        Selecciona si quieres responder automáticamente las preguntas de tus publicaciones o si quieres que te sugiera respuestas para que tú las revises y edites antes de que se publiquen.
+                                    </Typography>
+                                    <FormGroup>
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    checked={checked}
+                                                    onChange={handleChatGPTEnabled}
+                                                    inputProps={{ 'aria-label': 'controlled' }}
+                                                />
+                                            }
+                                            label={
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                    <span>Responder preguntas automáticas con ChatGPT</span>
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            fontWeight: 'medium',
+                                                            color: checked ? 'success.main' : 'text.secondary',
+                                                            bgcolor: checked ? 'success.lighter' : 'action.hover',
+                                                            px: 1,
+                                                            py: 0.25,
+                                                            borderRadius: 1
+                                                        }}
+                                                    >
+                                                        {checked ? 'ACTIVADO' : 'DESACTIVADO'}
+                                                    </Typography>
+                                                </Box>
+                                            }
+                                        />
+                                    </FormGroup>
+                                </Paper>
+
+                                {/* Segunda sección: Tema de la Interfaz */}
+                                <Paper
+                                    elevation={1}
+                                    sx={{
+                                        p: 3,
+                                        flex: { xs: '1', md: '1' },
+                                        width: { xs: '100%', md: 'calc(50% - 12px)' },
+                                        minHeight: 280
+                                    }}
+                                >
+                                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                        Tema de la Interfaz
+                                    </Typography>
+                                    <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                        Selecciona el tema de la interfaz.
+                                    </Typography>
+                                    <FormGroup>
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    checked={userTheme === 'dark'}
+                                                    onChange={handleUserTheme}
+                                                    inputProps={{ 'aria-label': 'controlled' }}
+                                                />
+                                            }
+                                            label="Tema Oscuro"
+                                        />
+                                    </FormGroup>
+                                </Paper>
+                            </Box>
                         </Grid>
-                        <Grid item xs={12} md={6}>
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px', padding: '15px' }}>
-                                    Tema de la Interfaz
-                                </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '10px', padding: '15px' }}>
-                                    Selecciona el tema de la interfaz.
-                                </Typography>
-                                <FormGroup sx={{ p: 2, m: 1, display: 'flex', flexDirection: 'column' }}>
-                                    <FormControlLabel
-                                        control={
-                                            <Switch
-                                                checked={userTheme === 'dark'}
-                                                onChange={handleUserTheme}
-                                                inputProps={{ 'aria-label': 'controlled' }}
+
+                        {/* Tercera sección: Programación Horaria del Bot */}
+                        {tieneAccesoProgramacionHoraria() && (
+                            <Grid item xs={12} sx={{ width: '100%' }}>
+                                <Paper
+                                    elevation={1}
+                                    sx={{ p: 3 }}
+                                >
+                                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                        Programación Horaria del Bot
+                                    </Typography>
+
+                                    {/* NUEVO COMPONENTE DESTACADO */}
+                                    <Accordion
+                                        defaultExpanded={false}
+                                        sx={{
+                                            mb: 3,
+                                            '&:before': { display: 'none' },
+                                            boxShadow: 'none',
+                                            border: '1px solid',
+                                            borderColor: 'info.main',
+                                            borderRadius: 1,
+                                            position: 'relative',
+                                            overflow: 'hidden'
+                                        }}
+                                    >
+                                        <AccordionSummary
+                                            expandIcon={<ExpandMoreIcon />}
+                                            aria-controls="panel-info-content"
+                                            id="panel-info-header"
+                                            sx={{
+                                                backgroundColor: 'transparent',
+                                                '&:hover': { backgroundColor: 'info.lighter' }
+                                            }}
+                                        >
+                                            <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                                <Typography variant="subtitle1" fontWeight={600}>
+                                                    🔍 Funcionamiento de la configuración horaria (haz clic para ver/ocultar)
+                                                </Typography>
+                                                <Box sx={{
+                                                    position: 'absolute',
+                                                    top: 0,
+                                                    right: 58, // Ajustado para dar espacio al icono de expansión
+                                                    backgroundColor: 'red',
+                                                    color: 'white',
+                                                    px: 1,
+                                                    py: 0.5,
+                                                    fontSize: '0.8rem',
+                                                    borderBottomLeftRadius: 4
+                                                }}>
+                                                    BETA
+                                                </Box>
+                                            </Box>
+                                        </AccordionSummary>
+
+                                        <AccordionDetails sx={{ px: 2, pt: 0, pb: 2 }}>
+                                            <Typography variant="body2" paragraph sx={{ mb: 1 }}>
+                                                <strong>Cuando la programación horaria está DESACTIVADA</strong>
+                                            </Typography>
+                                            <ul style={{ marginTop: 0, paddingLeft: '20px' }}>
+                                                <li><Typography variant="body2">El sistema usa únicamente la configuración general (Responder Automáticamente configurada arriba)</Typography></li>
+                                                <li><Typography variant="body2">Si el bot está activado, funcionará como hasta ahora, responde automáticamente.</Typography></li>
+                                                <li><Typography variant="body2">Si está desactivado, nunca responderá automáticamente</Typography></li>
+                                            </ul>
+
+                                            <Typography variant="body2" paragraph sx={{ mb: 1, mt: 2 }}>
+                                                <strong>Cuando la programación horaria está ACTIVADA</strong>
+                                            </Typography>
+                                            <ul style={{ marginTop: 0, paddingLeft: '20px' }}>
+                                                <li><Typography variant="body2">La configuración general (Responder automáticamente) queda temporalmente sobrescrita</Typography></li>
+                                                <li><Typography variant="body2">El bot solo funcionará en los días y franjas horarias que hayas configurado específicamente</Typography></li>
+                                                <li><Typography variant="body2">Para las franjas no configuradas, el bot estará desactivado por defecto</Typography></li>
+                                                <li><Typography variant="body2">Cada franja horaria tiene su propio switch para indicar si el bot debe estar activo o no</Typography></li>
+                                            </ul>
+
+                                            <Typography variant="body2" paragraph sx={{ mb: 1, mt: 2 }}>
+                                                <strong>Ejemplo práctico</strong>
+                                            </Typography>
+                                            <Typography variant="body2">Configuración general: Bot activado (responde siempre)</Typography>
+                                            <Typography variant="body2">Activas la programación horaria y configuras:</Typography>
+                                            <ul style={{ marginTop: 0, paddingLeft: '20px' }}>
+                                                <li><Typography variant="body2">Lunes a viernes: 18:00-09:00 → Bot ACTIVO (fuera de horario laboral)</Typography></li>
+                                                <li><Typography variant="body2">Lunes a viernes: 09:00-18:00 → Bot INACTIVO (horario laboral)</Typography></li>
+                                                <li><Typography variant="body2">Sábados y domingos: Bot ACTIVO todo el día</Typography></li>
+                                            </ul>
+
+                                            <Typography variant="body2" paragraph sx={{ mt: 1 }}>
+                                                Con esta configuración:
+                                            </Typography>
+                                            <ul style={{ marginTop: 0, paddingLeft: '20px' }}>
+                                                <li><Typography variant="body2">Durante el horario laboral de lunes a viernes, el bot NO responderá automáticamente</Typography></li>
+                                                <li><Typography variant="body2">Fuera del horario laboral y fines de semana, el bot SÍ responderá automáticamente</Typography></li>
+                                                <li><Typography variant="body2">Si hay un feriado específico, puedes configurarlo para que el bot se comporte como desees ese día</Typography></li>
+                                            </ul>
+
+                                            {/* NOTA IMPORTANTE SOBRE FRANJAS HORARIAS Y ZONA HORARIA */}
+                                            <Box sx={{
+                                                mt: 3,
+                                                p: 2,
+                                                borderRadius: 1,
+                                                backgroundColor: 'warning.lighter',
+                                                border: '1px solid',
+                                                borderColor: 'warning.main'
+                                            }}>
+                                                <Typography variant="subtitle2" fontWeight={600} gutterBottom>
+                                                    ⚠️ IMPORTANTE: Configura correctamente tus horarios
+                                                </Typography>
+                                                <Typography variant="body2" paragraph>
+                                                    <strong>Sobre la zona horaria:</strong> Selecciona tu zona horaria correcta. Todas las franjas horarias
+                                                    funcionan según la zona horaria que configures, no según la hora del servidor.
+                                                </Typography>
+                                                <Typography variant="body2">
+                                                    <strong>Sobre las franjas horarias:</strong> Para evitar comportamientos inesperados:
+                                                </Typography>
+                                                <ul style={{ marginTop: 4, marginBottom: 4, paddingLeft: '20px' }}>
+                                                    <li><Typography variant="body2">Configura el día completo (24 horas) sin dejar huecos ni solapamientos</Typography></li>
+                                                    <li><Typography variant="body2">Si configuras 09:00-18:00 como inactivo, configura 18:00-09:00 como activo</Typography></li>
+                                                    <li><Typography variant="body2">Las horas son en formato 24 horas (18:00 en lugar de 6:00 PM)</Typography></li>
+                                                </ul>
+                                                <Typography variant="body2" fontWeight={500}>
+                                                    Una configuración incorrecta puede hacer que el bot responda en momentos no deseados o no responda cuando debería hacerlo.
+                                                </Typography>
+                                            </Box>
+                                        </AccordionDetails>
+                                    </Accordion>
+
+                                    <Box sx={{ px: 4, pb: 3, flex: 1 }}>
+                                        <FormGroup>
+                                            <FormControlLabel
+                                                control={
+                                                    <Switch
+                                                        checked={scheduledModeEnabled}
+                                                        onChange={handleScheduledModeToggle}
+                                                        inputProps={{ 'aria-label': 'controlled' }}
+                                                    />
+                                                }
+                                                label={
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                        <span>Activar programación horaria</span>
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                fontWeight: 'medium',
+                                                                color: scheduledModeEnabled ? 'success.main' : 'text.secondary',
+                                                                bgcolor: scheduledModeEnabled ? 'success.lighter' : 'action.hover',
+                                                                px: 1,
+                                                                py: 0.25,
+                                                                borderRadius: 1
+                                                            }}
+                                                        >
+                                                            {scheduledModeEnabled ? 'ACTIVADO' : 'DESACTIVADO'}
+                                                        </Typography>
+                                                    </Box>
+                                                }
                                             />
-                                        }
-                                        label="Tema Oscuro"
-                                    />
-                                </FormGroup>
-                            </Paper>
-                        </Grid>
+                                        </FormGroup>
+
+                                        {scheduledModeEnabled && (
+                                            <>
+                                                <Box sx={{ mt: 2, mb: 3 }}>
+                                                    <FormControl fullWidth>
+                                                        <InputLabel id="timezone-select-label">Zona horaria</InputLabel>
+                                                        <Select
+                                                            labelId="timezone-select-label"
+                                                            value={timezone}
+                                                            label="Zona horaria"
+                                                            onChange={(e) => setTimezone(e.target.value)}
+                                                        >
+                                                            {timezones.map((tz) => (
+                                                                <MenuItem key={tz} value={tz}>{tz}</MenuItem>
+                                                            ))}
+                                                        </Select>
+                                                    </FormControl>
+                                                </Box>
+
+                                                <Box sx={{ my: 3 }}>
+                                                    <Typography variant="h6" gutterBottom>
+                                                        Configuración por día de la semana
+                                                    </Typography>
+                                                    <Typography variant="body2" gutterBottom>
+                                                        Selecciona los días y horarios en los que el bot estará disponible.
+                                                    </Typography>
+
+                                                    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
+                                                        {workDays.map((day, dayIndex) => (
+                                                            <Accordion key={dayIndex}>
+                                                                <AccordionSummary
+                                                                    expandIcon={<ExpandMoreIcon />}
+                                                                    aria-controls={`day-${dayIndex}-content`}
+                                                                    id={`day-${dayIndex}-header`}
+                                                                >
+                                                                    <FormControlLabel
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        onFocus={(e) => e.stopPropagation()}
+                                                                        control={
+                                                                            <Switch
+                                                                                checked={day.active}
+                                                                                onChange={() => toggleDayActive(dayIndex)}
+                                                                            />
+                                                                        }
+                                                                        label={
+                                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                                <span>{dayNames[dayIndex]}</span>
+                                                                                <Typography
+                                                                                    variant="caption"
+                                                                                    sx={{
+                                                                                        fontWeight: 'medium',
+                                                                                        color: day.active ? 'success.main' : 'text.secondary',
+                                                                                        bgcolor: day.active ? 'success.lighter' : 'action.hover',
+                                                                                        px: 1,
+                                                                                        py: 0.25,
+                                                                                        borderRadius: 1
+                                                                                    }}
+                                                                                >
+                                                                                    {day.active ? 'ACTIVADO' : 'DESACTIVADO'}
+                                                                                </Typography>
+                                                                            </Box>
+                                                                        }
+                                                                    />
+                                                                </AccordionSummary>
+                                                                <AccordionDetails>
+                                                                    {day.active ? (
+                                                                        <>
+                                                                            {day.schedule.length === 0 ? (
+                                                                                <Typography variant="body2">
+                                                                                    No hay franjas horarias configuradas. Añade una.
+                                                                                </Typography>
+                                                                            ) : (
+                                                                                <TableContainer component={Paper} variant="outlined">
+                                                                                    <Table size="small">
+                                                                                        <TableHead>
+                                                                                            <TableRow>
+                                                                                                <TableCell>Inicio</TableCell>
+                                                                                                <TableCell>Fin</TableCell>
+                                                                                                <TableCell align="center">Bot activo</TableCell>
+                                                                                                <TableCell align="center">Acciones</TableCell>
+                                                                                            </TableRow>
+                                                                                        </TableHead>
+                                                                                        <TableBody>
+                                                                                            {day.schedule.map((slot, slotIndex) => (
+                                                                                                <TableRow key={slotIndex}>
+                                                                                                    <TableCell>
+                                                                                                        <TimePicker
+                                                                                                            ampm={false}
+                                                                                                            minutesStep={1}
+                                                                                                            skipDisabled={false}
+                                                                                                            timeSteps={{ minutes: 1 }}
+                                                                                                            views={['hours', 'minutes']}
+                                                                                                            format="HH:mm"
+                                                                                                            value={dayjs(`2022-01-01 ${slot.start}`)}
+                                                                                                            onChange={(newValue) => updateTimeSlot(
+                                                                                                                dayIndex,
+                                                                                                                slotIndex,
+                                                                                                                'start',
+                                                                                                                newValue ? newValue.format('HH:mm') : '00:00'
+                                                                                                            )}
+                                                                                                        />
+                                                                                                    </TableCell>
+                                                                                                    <TableCell>
+                                                                                                        <TimePicker
+                                                                                                            ampm={false}
+                                                                                                            minutesStep={1}
+                                                                                                            skipDisabled={false}
+                                                                                                            timeSteps={{ minutes: 1 }}
+                                                                                                            views={['hours', 'minutes']}
+                                                                                                            format="HH:mm"
+                                                                                                            value={dayjs(`2022-01-01 ${slot.end}`)}
+                                                                                                            onChange={(newValue) => updateTimeSlot(
+                                                                                                                dayIndex,
+                                                                                                                slotIndex,
+                                                                                                                'end',
+                                                                                                                newValue ? newValue.format('HH:mm') : '00:00'
+                                                                                                            )}
+                                                                                                        />
+                                                                                                    </TableCell>
+                                                                                                    <TableCell align="center">
+                                                                                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                                                                                            <Switch
+                                                                                                                checked={slot.botEnabled}
+                                                                                                                onChange={() => updateTimeSlot(
+                                                                                                                    dayIndex,
+                                                                                                                    slotIndex,
+                                                                                                                    'botEnabled',
+                                                                                                                    !slot.botEnabled
+                                                                                                                )}
+                                                                                                            />
+                                                                                                            <Typography
+                                                                                                                variant="caption"
+                                                                                                                sx={{
+                                                                                                                    mt: 0.5,
+                                                                                                                    fontWeight: 'medium',
+                                                                                                                    color: slot.botEnabled ? 'success.main' : 'text.secondary',
+                                                                                                                    bgcolor: slot.botEnabled ? 'success.lighter' : 'action.hover',
+                                                                                                                    px: 1,
+                                                                                                                    py: 0.25,
+                                                                                                                    borderRadius: 1
+                                                                                                                }}
+                                                                                                            >
+                                                                                                                {slot.botEnabled ? 'ACTIVO' : 'INACTIVO'}
+                                                                                                            </Typography>
+                                                                                                        </Box>
+                                                                                                    </TableCell>
+                                                                                                    <TableCell align="center">
+                                                                                                        <IconButton
+                                                                                                            size="small"
+                                                                                                            onClick={() => removeTimeSlot(dayIndex, slotIndex)}
+                                                                                                        >
+                                                                                                            <DeleteIcon />
+                                                                                                        </IconButton>
+                                                                                                    </TableCell>
+                                                                                                </TableRow>
+                                                                                            ))}
+                                                                                        </TableBody>
+                                                                                    </Table>
+                                                                                </TableContainer>
+                                                                            )}
+
+                                                                            <Button
+                                                                                startIcon={<AddIcon />}
+                                                                                onClick={() => addTimeSlot(dayIndex)}
+                                                                                variant="outlined"
+                                                                                sx={{ mt: 2 }}
+                                                                            >
+                                                                                Añadir franja horaria
+                                                                            </Button>
+
+                                                                            <Typography variant="body2" sx={{ mt: 2 }}>
+                                                                                Nota: Para cada franja horaria, selecciona si el bot debe estar activo o inactivo.
+                                                                            </Typography>
+                                                                        </>
+                                                                    ) : (
+                                                                        <Typography variant="body2">
+                                                                            Activa este día para configurar franjas horarias.
+                                                                        </Typography>
+                                                                    )}
+                                                                </AccordionDetails>
+                                                            </Accordion>
+                                                        ))}
+                                                    </LocalizationProvider>
+                                                </Box>
+
+                                                <Divider sx={{ my: 3 }} />
+
+                                                <Box sx={{ my: 3 }}>
+                                                    <Typography variant="h6" gutterBottom>
+                                                        Días especiales y feriados
+                                                    </Typography>
+                                                    <Typography variant="body2" gutterBottom>
+                                                        Configura días específicos con reglas especiales (como feriados).
+                                                    </Typography>
+
+                                                    <Box sx={{ display: 'flex', mt: 2, mb: 3, gap: 2 }}>
+                                                        <TextField
+                                                            label="Fecha"
+                                                            type="date"
+                                                            value={newHoliday}
+                                                            onChange={(e) => setNewHoliday(e.target.value)}
+                                                            InputLabelProps={{
+                                                                shrink: true,
+                                                            }}
+                                                            fullWidth
+                                                        />
+                                                        <FormControlLabel
+                                                            control={
+                                                                <Switch
+                                                                    checked={holidayEnabled}
+                                                                    onChange={() => setHolidayEnabled(!holidayEnabled)}
+                                                                />
+                                                            }
+                                                            label="Bot activo"
+                                                        />
+                                                        <Button
+                                                            variant="contained"
+                                                            onClick={addHoliday}
+                                                            disabled={!newHoliday}
+                                                        >
+                                                            Añadir
+                                                        </Button>
+                                                    </Box>
+
+                                                    {holidays.length > 0 ? (
+                                                        <TableContainer component={Paper} variant="outlined">
+                                                            <Table size="small">
+                                                                <TableHead>
+                                                                    <TableRow>
+                                                                        <TableCell>Fecha</TableCell>
+                                                                        <TableCell align="center">Bot activo</TableCell>
+                                                                        <TableCell align="center">Acciones</TableCell>
+                                                                    </TableRow>
+                                                                </TableHead>
+                                                                <TableBody>
+                                                                    {holidays.map((holiday, index) => (
+                                                                        <TableRow key={index}>
+                                                                            <TableCell>{holiday.date}</TableCell>
+                                                                            <TableCell align="center">
+                                                                                {holiday.botEnabled ? "Sí" : "No"}
+                                                                            </TableCell>
+                                                                            <TableCell align="center">
+                                                                                <IconButton
+                                                                                    size="small"
+                                                                                    onClick={() => removeHoliday(index)}
+                                                                                >
+                                                                                    <DeleteIcon />
+                                                                                </IconButton>
+                                                                            </TableCell>
+                                                                        </TableRow>
+                                                                    ))}
+                                                                </TableBody>
+                                                            </Table>
+                                                        </TableContainer>
+                                                    ) : (
+                                                        <Typography variant="body2">
+                                                            No hay días especiales configurados.
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+
+                                                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
+                                                    <Button
+                                                        variant="contained"
+                                                        onClick={saveScheduleConfig}
+                                                    >
+                                                        Guardar configuración de horarios
+                                                    </Button>
+                                                </Box>
+                                            </>
+                                        )}
+                                    </Box>
+                                </Paper>
+
+                                {configUpdated && (
+                                    <Alert severity="success" sx={{ mb: 2 }}>
+                                        Configuración de horarios guardada correctamente.
+                                    </Alert>
+                                )}
+                            </Grid>
+                        )}
                     </Grid>
                     {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
                         <>
@@ -560,7 +1240,7 @@ const MostrarConfiguracion = () => {
 
                             <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
-                                    Otras instrucciones importantes. (10000 caracteres como máximo)
+                                    Otras instrucciones importantes. (20000 caracteres como máximo)
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
                                     Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
@@ -573,8 +1253,8 @@ const MostrarConfiguracion = () => {
                                     value={textoOtros}
                                     disabled={!editarPromptOtros}
                                     onChange={handleChangePromptOtros}
-                                    error={textoOtros.length > 10000}
-                                    helperText={textoOtros.length > 10000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 10000 caracteres` : ''}
+                                    error={textoOtros.length > 20000}
+                                    helperText={textoOtros.length > 20000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 20000 caracteres` : ''}
                                     sx={{ padding: '10px' }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -583,7 +1263,7 @@ const MostrarConfiguracion = () => {
                                             Editar
                                         </Button>
                                     ) : (
-                                        textoOtros.length < 10000 ? (
+                                        textoOtros.length < 20000 ? (
                                             <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
                                                 Actualizar
                                             </Button>
@@ -661,7 +1341,7 @@ const MostrarConfiguracion = () => {
                             </Paper>
                         </>) : null}
                 </Container>
-            </ThemeProvider>
+            </ThemeProvider >
         </>
     );
 };
