@@ -128,7 +128,8 @@ const TablaPreguntasPorResponder = () => {
             size: 120,
             Cell: ({ renderedCellValue }) =>
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {renderedCellValue ? renderedCellValue : 'No disponible'}
+                    {/* {renderedCellValue ? renderedCellValue : 'No disponible'} */}
+                    {renderedCellValue}
                 </Typography>
 
         },
