@@ -32,7 +32,8 @@ import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 const USUARIOS_AUTORIZADOS_PROGRAMACION = [
     1367850269,  // TTEST25875
     145164612,   // KODEK
-    243957260    // PRACTILED
+    243957260,   // PRACTILED
+    296728610,   // SUONO
 ];
 
 
@@ -59,6 +60,12 @@ const MostrarConfiguracion = () => {
     const [pruebasDiarias, setPruebasDiarias] = useState(100);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const [responseDelayEnabled, setResponseDelayEnabled] = useState(
+        usuario.config?.responseDelay?.enabled || false
+    );
+    const [responseDelaySeconds, setResponseDelaySeconds] = useState(
+        usuario.config?.responseDelay?.seconds || 0
+    );
 
     // Nuevos estados para la programación horaria
     const [scheduledModeEnabled, setScheduledModeEnabled] = useState(
@@ -130,6 +137,9 @@ const MostrarConfiguracion = () => {
         setTextoCondicionProducto(usuario.config.prompts.condicionProducto);
         setTextoOtros(usuario.config.prompts.otros);
 
+        setResponseDelayEnabled(usuario.config?.responseDelay?.enabled || false);
+        setResponseDelaySeconds(usuario.config?.responseDelay?.seconds || 0);
+
         // Cargar configuración de horarios
         if (usuario.config?.scheduledMode) {
             setScheduledModeEnabled(usuario.config.scheduledMode.enabled || false);
@@ -144,6 +154,31 @@ const MostrarConfiguracion = () => {
             }
         }
     }, [usuario]);
+
+
+    // Función para actualizar el retardo de respuesta
+    const handleResponseDelayChange = async () => {
+        try {
+            const { data } = await clienteAxios.put(`/configuracion/response-delay/${usuario._id}`, {
+                responseDelay: {
+                    enabled: responseDelayEnabled,
+                    seconds: responseDelaySeconds
+                }
+            });
+
+            setUsuario(prevUser => ({
+                ...prevUser,
+                config: {
+                    ...prevUser.config,
+                    responseDelay: data.config.responseDelay
+                }
+            }));
+        } catch (error) {
+            console.error('Error al actualizar el retardo de respuesta:', error);
+        }
+    };
+
+
 
     // Funciones para días de la semana
     const toggleDayActive = (dayIndex) => {
@@ -554,6 +589,7 @@ const MostrarConfiguracion = () => {
                                                     onChange={handleChatGPTEnabled}
                                                     inputProps={{ 'aria-label': 'controlled' }}
                                                 />
+
                                             }
                                             label={
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -574,6 +610,60 @@ const MostrarConfiguracion = () => {
                                                 </Box>
                                             }
                                         />
+                                        {/* Mostrar configuración de retardo solo para usuarios autorizados */}
+                                        {checked && tieneAccesoProgramacionHoraria() && (
+                                            <Box sx={{ mt: 3, pl: 4 }}>
+                                                <Typography variant="subtitle1" gutterBottom>
+                                                    Configuración de retardo de respuesta
+                                                </Typography>
+                                                <Typography variant="body2" gutterBottom>
+                                                    Añade un retardo a las respuestas automáticas para que no parezcan generadas por un bot.
+                                                </Typography>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1 }}>
+                                                    <FormControlLabel
+                                                        control={
+                                                            <Switch
+                                                                checked={responseDelayEnabled}
+                                                                onChange={(e) => setResponseDelayEnabled(e.target.checked)}
+                                                            />
+                                                        }
+                                                        label="Activar retardo"
+                                                    />
+                                                    {responseDelayEnabled && (
+                                                        <>
+                                                            <TextField
+                                                                label="Tiempo"
+                                                                type="number"
+                                                                size="small"
+                                                                value={responseDelaySeconds}
+                                                                onChange={(e) => {
+                                                                    const value = Math.min(Math.max(parseInt(e.target.value) || 0, 0), 900);
+                                                                    setResponseDelaySeconds(value);
+                                                                }}
+                                                                inputProps={{ min: 0, max: 900 }}
+                                                                sx={{ width: '100px' }}
+                                                            />
+                                                            <Typography variant="body2">
+                                                                segundos (máx. 900s / 15 min)
+                                                            </Typography>
+                                                            <Button
+                                                                variant="contained"
+                                                                size="small"
+                                                                onClick={handleResponseDelayChange}
+                                                            >
+                                                                Guardar
+                                                            </Button>
+                                                        </>
+                                                    )}
+                                                </Box>
+                                                {responseDelayEnabled && responseDelaySeconds > 0 && (
+                                                    <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'info.main' }}>
+                                                        Las respuestas automáticas se enviarán con un retardo de {responseDelaySeconds} segundos
+                                                        ({Math.floor(responseDelaySeconds / 60)}m {responseDelaySeconds % 60}s)
+                                                    </Typography>
+                                                )}
+                                            </Box>
+                                        )}
                                     </FormGroup>
                                 </Paper>
 

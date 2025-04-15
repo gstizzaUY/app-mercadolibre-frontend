@@ -52,6 +52,14 @@ import AppUsers from '../../components/AppUsers';
 import PreguntasDetalladas from '../../components/Informes/PreguntasDetalladas';
 import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto';
 import Chat from '../../paginas/Chat/Chat';
+import PostAddIcon from '@mui/icons-material/PostAdd';
+import MostrarProductsDocs from '../../paginas/MostrarProductsDocs';
+
+// Lista de IDs de usuarios con acceso a subir documentos
+const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
+  1367850269,  // TTEST25875
+  145164612   // KODEK
+];
 
 const drawerWidth = 240;
 const mdTheme = createTheme({
@@ -250,6 +258,8 @@ function DashboardContent() {
   const [mostrarInformePreguntasDetalladas, setMostrarInformePreguntasDetalladas] = useState(false);
   const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
   const [mostrarChat, setMostrarChat] = useState(false);
+  const [mostrarProductsDocs, setMostrarProductsDocs] = useState(false);
+
 
 
 
@@ -281,43 +291,43 @@ function DashboardContent() {
         console.log("🔗 Conectado al servidor");
       });
 
-    socketRef.current.on('preguntas', (preguntas) => {
-      const seller = usuario.mercadolibre.user.user_id;
-      console.log("Preguntas:", preguntas);
-      // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
-      const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
-      setNumNot(preguntasFiltradas.length);
-      console.log("Preguntas filtradas:", preguntasFiltradas);
-      setPreguntasPorResponder(preguntasFiltradas);
-      if (soundEnabled) {
-        playSound(); // Reproduce el sonido cuando llega una nueva notificación
-      }
-    });
+      socketRef.current.on('preguntas', (preguntas) => {
+        const seller = usuario.mercadolibre.user.user_id;
+        console.log("Preguntas:", preguntas);
+        // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
+        const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
+        setNumNot(preguntasFiltradas.length);
+        console.log("Preguntas filtradas:", preguntasFiltradas);
+        setPreguntasPorResponder(preguntasFiltradas);
+        if (soundEnabled) {
+          playSound(); // Reproduce el sonido cuando llega una nueva notificación
+        }
+      });
 
-    socketRef.current.on('respuestas', (answers) => {
-      const seller = usuario.mercadolibre.user.user_id;
-      console.log("Respuestas:", answers);
-      // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
-      const respuestas = answers.filter(answer => answer.seller_id === seller);
-      console.log("Respuestas filtradas:", respuestas);
-      setPreguntasRespondidas(respuestas);
-    });
+      socketRef.current.on('respuestas', (answers) => {
+        const seller = usuario.mercadolibre.user.user_id;
+        console.log("Respuestas:", answers);
+        // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
+        const respuestas = answers.filter(answer => answer.seller_id === seller);
+        console.log("Respuestas filtradas:", respuestas);
+        setPreguntasRespondidas(respuestas);
+      });
 
-    socketRef.current.on('msg:', (msg) => {
-      setNumNot(numNot - 1);
-      setPreguntasPorResponder(preguntasPorResponder);
-      setPreguntasRespondidas(preguntasRespondidas);
-    });
+      socketRef.current.on('msg:', (msg) => {
+        setNumNot(numNot - 1);
+        setPreguntasPorResponder(preguntasPorResponder);
+        setPreguntasRespondidas(preguntasRespondidas);
+      });
 
-    socketRef.current.on('connect_error', (err) => {
-      console.log(`connect_error due to ${err.message}`);
-    });
+      socketRef.current.on('connect_error', (err) => {
+        console.log(`connect_error due to ${err.message}`);
+      });
 
-    socketRef.current.on('disconnect', () => {
-      console.log("🔌 Desconectado del servidor");
-      socketRef.current.connect();
-    });
-  };
+      socketRef.current.on('disconnect', () => {
+        console.log("🔌 Desconectado del servidor");
+        socketRef.current.connect();
+      });
+    };
 
     return () => {
       if (socketRef.current) {
@@ -325,12 +335,12 @@ function DashboardContent() {
         socketRef.current = null;
       }
     };
-  }, [ usuario ]);
+  }, [usuario]);
 
   const enableSound = () => {
     setSoundEnabled(true);
     playSound(); // Reproduce un sonido para confirmar que está habilitado
-    stop(); // Detiene el sonido inmediatamente
+    // stop(); // Detiene el sonido inmediatamente
   };
 
   const AppBar = styled(MuiAppBar, {
@@ -390,6 +400,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
+    setMostrarProductsDocs(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarPreguntas(true);
     }
@@ -407,6 +418,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
+    setMostrarProductsDocs(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarConfiguracion(true);
     }
@@ -424,6 +436,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
+    setMostrarProductsDocs(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarRespuestas_ChatGPT(true);
     }
@@ -441,7 +454,9 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
+    setMostrarProductsDocs(false);
     setMostrarCuenta(true);
+
   };
   const handleMostrarDashboard = () => {
     setMostrarAppUsers(false);
@@ -452,6 +467,7 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
+    setMostrarProductsDocs(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarDashboard(true);
     }
@@ -470,6 +486,7 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
+    setMostrarProductsDocs(false);
     setMostrarAppUsers(true);
   };
 
@@ -481,6 +498,7 @@ function DashboardContent() {
     setMostrarDashboard(false);
     setMostrarAppUsers(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarProductsDocs(false);
     setMostrarChat(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasDetalladas(true);
@@ -500,6 +518,7 @@ function DashboardContent() {
     setMostrarAppUsers(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarChat(false);
+    setMostrarProductsDocs(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasPorProducto(true);
     }
@@ -518,6 +537,7 @@ function DashboardContent() {
     setMostrarAppUsers(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
+    setMostrarProductsDocs(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarChat(true);
     } else {
@@ -525,6 +545,26 @@ function DashboardContent() {
       alert("Para acceder al chat, debe tener una suscripción activa");
     }
   };
+
+
+  const handleMostrarProductsDocs = () => { 
+    setMostrarPreguntas(false);
+    setMostrarConfiguracion(false);
+    setMostrarRespuestas_ChatGPT(false);
+    setMostrarCuenta(false);
+    setMostrarDashboard(false);
+    setMostrarAppUsers(false);
+    setMostrarInformePreguntasDetalladas(false);
+    setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
+    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+      setMostrarProductsDocs(true);
+    }
+    else {
+      setMostrarProductsDocs(false);
+      alert("Para acceder a los documentos de productos, debe tener una suscripción activa");
+    }
+  }
 
 
   return (
@@ -610,6 +650,18 @@ function DashboardContent() {
               <ListItemText primary="Mensajes" />
             </ListItemButton> */}
 
+            {/* Mostrar el menú de documentos a los usuarios autorizados */}
+
+            { USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS.includes(usuario.mercadolibre.user.user_id) ? (
+              <ListItemButton onClick={handleMostrarProductsDocs}>
+                <ListItemIcon>
+                  <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                </ListItemIcon>
+                <ListItemText primary="Documentos" />
+              </ListItemButton>
+            ) : null}
+
+
             <Divider />
 
 
@@ -687,8 +739,8 @@ function DashboardContent() {
                     mostrarInformePreguntasDetalladas ? <PreguntasDetalladas /> :
                       mostrarInformePreguntasPorProducto ? <PreguntasPorProducto /> :
                         mostrarChat ? <Chat /> :
+                          mostrarProductsDocs ? <MostrarProductsDocs /> : 
                           mostrarDashboard ?
-                            
                             <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
                               <Grid container spacing={2}>
                                 {/* Chart */}
