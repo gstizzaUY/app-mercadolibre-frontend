@@ -39,7 +39,12 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DescriptionIcon from '@mui/icons-material/Description';
 import TableChartIcon from '@mui/icons-material/TableChart';
+import TextSnippetIcon from '@mui/icons-material/TextSnippet'; // Nuevo ícono para TXT
+import GridOnIcon from '@mui/icons-material/GridOn'; // Nuevo ícono para CSV
 import { styled } from '@mui/material/styles';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
+import ClearIcon from '@mui/icons-material/Clear';
 
 // Componente para subida de archivos estilizado
 const Input = styled('input')({
@@ -113,12 +118,22 @@ const DropZone = ({ onFilesDrop, validateFiles }) => {
 
             <label htmlFor="contained-button-file">
                 <Input
-                    accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv"
                     id="contained-button-file"
                     multiple
                     type="file"
                     onChange={(e) => {
-                        // ...existing code...
+                        const files = Array.from(e.target.files);
+                        const errors = validateFiles(files);
+                        
+                        if (errors.length > 0) {
+                            alert(errors.join('\n'));
+                            e.target.value = ''; // Limpiar el input
+                            return;
+                        }
+                        
+                        onFilesDrop(files);
+                        e.target.value = ''; // Limpiar el input después de procesar los archivos
                     }}
                 />
                 <Button
@@ -149,6 +164,9 @@ const MostrarProductsDocs = () => {
     const [uploadSuccess, setUploadSuccess] = useState(false);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const [refreshing, setRefreshing] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredProducts, setFilteredProducts] = useState([]);
 
     // Recuperar productos del usuario
     useEffect(() => {
@@ -182,6 +200,7 @@ const MostrarProductsDocs = () => {
             } catch (error) {
                 console.error('Error al obtener datos:', error);
                 // Manejo de error existente...
+                alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
             } finally {
                 setLoading(false);
             }
@@ -193,6 +212,20 @@ const MostrarProductsDocs = () => {
     useEffect(() => {
         console.log('Archivos seleccionados:', selectedFiles);
     }, [selectedFiles]);
+
+    // useEffect para filtrar productos
+    useEffect(() => {
+        if (!searchTerm.trim()) {
+            setFilteredProducts(products);
+            return;
+        }
+
+        const filtered = products.filter(product =>
+            product.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            product.title.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        setFilteredProducts(filtered);
+    }, [searchTerm, products]);
 
 
     // Validar archivos antes de permitir la subida
@@ -208,7 +241,9 @@ const MostrarProductsDocs = () => {
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // Word .docx
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // Excel .xlsx
             'application/vnd.ms-excel',                                         // Excel .xls
-            'text/plain'                                                        // Texto plano
+            'text/plain',                                                       // Texto plano .txt         
+            'text/csv'                                                          // CSV
+            // 
         ];
 
         const errors = [];
@@ -408,6 +443,98 @@ const MostrarProductsDocs = () => {
         }
     };
 
+
+    // Función para forzar la actualización
+    const handleRefreshProducts = async () => {
+        try {
+            setRefreshing(true);
+            const token = localStorage.getItem('token');
+
+            // Usamos el parámetro refresh=true para forzar la recarga sin caché
+            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}?refresh=true`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Obtener documentos del vendedor
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            const { data: documentsData } = await clienteAxios.get(`/documents/seller/${sellerId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Asociar documentos a productos
+            const productsWithDocs = productsData.products.map(product => {
+                const productDocs = documentsData.filter(doc => doc.item_id === product.id);
+                return {
+                    ...product,
+                    documents: productDocs,
+                    document_count: productDocs.length
+                };
+            });
+
+            setProducts(productsWithDocs);
+        } catch (error) {
+            console.error('Error al actualizar productos:', error);
+            alert('Error al actualizar los productos: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setRefreshing(false);
+        }
+    };
+
+
+    // función para buscar un producto específico por ID
+    const handleSearchSpecificProduct = async () => {
+        if (!searchTerm.trim()) return;
+
+        try {
+            setLoading(true);
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+
+            // Buscar el producto específico por ID
+            const { data } = await clienteAxios.get(`/products/find/${sellerId}/${searchTerm}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (data && data.product) {
+                // Verificar si el producto ya existe en la lista
+                const existingProductIndex = products.findIndex(p => p.id === data.product.id);
+
+                if (existingProductIndex >= 0) {
+                    // El producto ya existe, actualizar su información
+                    const updatedProducts = [...products];
+                    updatedProducts[existingProductIndex] = {
+                        ...data.product,
+                        documents: products[existingProductIndex].documents || [],
+                        document_count: products[existingProductIndex].document_count || 0
+                    };
+                    setProducts(updatedProducts);
+                } else {
+                    // El producto no existe, agregarlo a la lista
+                    setProducts([
+                        ...products,
+                        {
+                            ...data.product,
+                            documents: [],
+                            document_count: 0
+                        }
+                    ]);
+                }
+
+                // Limpiar el campo de búsqueda
+                setSearchTerm('');
+            } else {
+                alert('No se encontró el producto con el ID especificado o no pertenece a tu cuenta');
+            }
+        } catch (error) {
+            console.error('Error al buscar producto específico:', error);
+            alert('Error al buscar el producto: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
     // Definición de columnas para la tabla con el orden solicitado
     const columns = [
         {
@@ -589,6 +716,51 @@ const MostrarProductsDocs = () => {
                         gutterBottom>
                         Productos y Documentación
                     </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                onClick={handleRefreshProducts}
+                                startIcon={refreshing ? <CircularProgress size={20} color="inherit" /> : null}
+                                disabled={refreshing}
+                            >
+                                {refreshing ? 'Actualizando...' : 'Actualizar productos'}
+                            </Button>
+                            <Typography variant="body2" color="textSecondary">
+                                {products.length} productos cargados
+                            </Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', width: '350px' }}>
+                            <TextField
+                                fullWidth
+                                size="small"
+                                variant="outlined"
+                                label="Buscar por ID o título"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                InputProps={{
+                                    endAdornment: searchTerm && (
+                                        <InputAdornment position="end">
+                                            <IconButton size="small" onClick={() => setSearchTerm('')}>
+                                                <ClearIcon fontSize="small" />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    )
+                                }}
+                            />
+                            <Button
+                                variant="contained"
+                                color="secondary"
+                                size="small"
+                                disabled={!searchTerm.trim() || loading}
+                                onClick={handleSearchSpecificProduct}
+                                sx={{ ml: 1, whiteSpace: 'nowrap' }}
+                            >
+                                Buscar en ML
+                            </Button>
+                        </Box>
+                    </Box>
 
                     {loading ? (
                         <Box display="flex" justifyContent="center" alignItems="center" minHeight="300px">
@@ -597,7 +769,8 @@ const MostrarProductsDocs = () => {
                     ) : (
                         <MaterialReactTable
                             columns={columns}
-                            data={products}
+                            // data={products}
+                            data={filteredProducts}
                             localization={MRT_Localization_ES}
                             globalFilterFn="contains"
                             enableColumnOrdering
@@ -744,7 +917,7 @@ const MostrarProductsDocs = () => {
                                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                                         <CloudUploadIcon color="primary" sx={{ mr: 1 }} />
                                         <Typography variant="subtitle2">
-                                            Arrastra aquí o selecciona archivos (PDF, Word, Excel, TXT)
+                                            Arrastra aquí o selecciona archivos (PDF, Word, Excel, csv, TXT)
                                         </Typography>
                                     </Box>
 
@@ -798,6 +971,10 @@ const MostrarProductsDocs = () => {
                                                     icon = <DescriptionIcon fontSize="small" sx={{ color: 'primary.main' }} />;
                                                 } else if (file.type.includes('sheet') || file.type.includes('excel')) {
                                                     icon = <TableChartIcon fontSize="small" sx={{ color: 'success.main' }} />;
+                                                } else if (file.type.includes('csv') || file.name.endsWith('.csv')) {
+                                                    icon = <GridOnIcon fontSize="small" sx={{ color: 'info.main' }} />;
+                                                } else if (file.type.includes('plain') || file.name.endsWith('.txt')) {
+                                                    icon = <TextSnippetIcon fontSize="small" sx={{ color: 'secondary.main' }} />;
                                                 }
 
                                                 return (
@@ -892,6 +1069,10 @@ const MostrarProductsDocs = () => {
                                                             <DescriptionIcon sx={{ color: 'primary.main' }} />
                                                         ) : doc.document_type.includes('sheet') || doc.document_type.includes('excel') ? (
                                                             <TableChartIcon sx={{ color: 'success.main' }} />
+                                                        ) : doc.document_type.includes('csv') || doc.document_name.endsWith('.csv') ? (
+                                                            <GridOnIcon sx={{ color: 'info.main' }} />
+                                                        ) : doc.document_type.includes('plain') || doc.document_name.endsWith('.txt') ? (
+                                                            <TextSnippetIcon sx={{ color: 'secondary.main' }} />
                                                         ) : (
                                                             <AttachmentIcon sx={{ color: 'info.main' }} />
                                                         )}
