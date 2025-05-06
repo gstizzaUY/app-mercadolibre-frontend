@@ -346,13 +346,13 @@ function DashboardContent() {
         socketRef.current.connect();
       });
 
-    //   socketRef.current.on('sales', (sales) => {
-    //     const seller = usuario.mercadolibre.user.user_id;
-    //     // filtrar las ventas del array de objetos donde el seller_id sea igual al del usuario
-    //     const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
-    //     console.log("Ventas filtradas:", ventasFiltradas);
-    //   });
-    // };
+      // socketRef.current.on('sales', (sales) => {
+      //   const seller = usuario.mercadolibre.user.user_id;
+      //   // filtrar las ventas del array de objetos donde el seller_id sea igual al del usuario
+      //   const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
+      //   console.log("Ventas filtradas:", ventasFiltradas);
+      // });
+    };
 
     return () => {
       if (socketRef.current) {
