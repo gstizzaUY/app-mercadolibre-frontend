@@ -482,7 +482,7 @@ const MostrarConfiguracion = () => {
     const handleActualizarPromptInstruccionesEntrega = async () => {
         setEditarPromptInstruccionesEntrega(false);
         try {
-            const { data } = await clienteAxios.put(`/configuracion/prompts/instrucciones-entrega/${usuario._id}`, {
+            const { data } = await clienteAxios.put(`/configuracion/prompts/instrucciones-entrega/${usuario._id.toString()}`, {
                 config: {
                     prompts: {
                         instruccionesEntrega: textoInstruccionesEntrega,
