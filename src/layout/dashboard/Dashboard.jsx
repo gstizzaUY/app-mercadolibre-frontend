@@ -33,6 +33,8 @@ import ListSubheader from '@mui/material/ListSubheader';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import DescriptionIcon from '@mui/icons-material/Description';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
@@ -54,11 +56,28 @@ import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto
 import Chat from '../../paginas/Chat/Chat';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import MostrarProductsDocs from '../../paginas/MostrarProductsDocs';
+import MostrarVentas from '../../paginas/MostrarVentas';
 
 // Lista de IDs de usuarios con acceso a subir documentos
 const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
   1367850269,  // TTEST25875
   145164612   // KODEK
+];
+
+// Lista de IDs de usuarios con acceso al listado de ventas
+const USUARIOS_AUTORIZADOS_VENTAS = [
+  1367850269,  // TTEST25875
+  145164612,   // KODEK
+  243957260,   // PRACTILED
+  296728610,   // SUONO ARGENTINA
+  119023482,   // ALLSHOP24
+  73217706,    // MCCARS
+  86586336,    // ROTTPARTS
+  154503522,   // SPOTCOMPRAS
+  529086934,   // TOTO9207212
+  182800948,   // ALLPOWER
+  104045895,   // FREEACCESORIOS
+  2255242312   // SANUP
 ];
 
 const drawerWidth = 240;
@@ -259,8 +278,7 @@ function DashboardContent() {
   const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
   const [mostrarChat, setMostrarChat] = useState(false);
   const [mostrarProductsDocs, setMostrarProductsDocs] = useState(false);
-
-
+  const [mostrarVentas, setMostrarVentas] = useState(false);
 
 
   useEffect(() => {
@@ -326,6 +344,12 @@ function DashboardContent() {
       socketRef.current.on('disconnect', () => {
         console.log("🔌 Desconectado del servidor");
         socketRef.current.connect();
+      });
+
+      socketRef.current.on('sales', (sales) => {
+        const seller = usuario.mercadolibre.user.user_id;
+        // filtrar las ventas del array de objetos donde el seller_id sea igual al del usuario
+        const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
       });
     };
 
@@ -401,6 +425,7 @@ function DashboardContent() {
     setMostrarChat(false);
     setMostrarDashboard(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarPreguntas(true);
     }
@@ -419,6 +444,7 @@ function DashboardContent() {
     setMostrarChat(false);
     setMostrarDashboard(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarConfiguracion(true);
     }
@@ -437,6 +463,7 @@ function DashboardContent() {
     setMostrarChat(false);
     setMostrarDashboard(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarRespuestas_ChatGPT(true);
     }
@@ -455,8 +482,8 @@ function DashboardContent() {
     setMostrarChat(false);
     setMostrarDashboard(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     setMostrarCuenta(true);
-
   };
   const handleMostrarDashboard = () => {
     setMostrarAppUsers(false);
@@ -468,6 +495,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarDashboard(true);
     }
@@ -487,6 +515,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     setMostrarAppUsers(true);
   };
 
@@ -500,6 +529,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarProductsDocs(false);
     setMostrarChat(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasDetalladas(true);
     }
@@ -519,6 +549,7 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarChat(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasPorProducto(true);
     }
@@ -538,6 +569,7 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarProductsDocs(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarChat(true);
     } else {
@@ -547,7 +579,7 @@ function DashboardContent() {
   };
 
 
-  const handleMostrarProductsDocs = () => { 
+  const handleMostrarProductsDocs = () => {
     setMostrarPreguntas(false);
     setMostrarConfiguracion(false);
     setMostrarRespuestas_ChatGPT(false);
@@ -557,12 +589,33 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
+    setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarProductsDocs(true);
     }
     else {
       setMostrarProductsDocs(false);
       alert("Para acceder a los documentos de productos, debe tener una suscripción activa");
+    }
+  }
+
+  const handleMostrarVentas = () => {
+    setMostrarPreguntas(false);
+    setMostrarConfiguracion(false);
+    setMostrarRespuestas_ChatGPT(false);
+    setMostrarCuenta(false);
+    setMostrarDashboard(false);
+    setMostrarAppUsers(false);
+    setMostrarInformePreguntasDetalladas(false);
+    setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
+    setMostrarProductsDocs(false);
+    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+      setMostrarVentas(true);
+    }
+    else {
+      setMostrarVentas(false);
+      alert("Para acceder a las ventas, debe tener una suscripción activa");
     }
   }
 
@@ -651,19 +704,38 @@ function DashboardContent() {
             </ListItemButton> */}
 
             {/* Mostrar el menú de documentos a los usuarios autorizados */}
-
-            { USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS.includes(usuario.mercadolibre.user.user_id) ? (
-              <ListItemButton onClick={handleMostrarProductsDocs}>
-                <ListItemIcon>
-                  <DocumentScannerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-                </ListItemIcon>
-                <ListItemText primary="Documentos" />
-              </ListItemButton>
+            {USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS.includes(usuario.mercadolibre.user.user_id) ? (
+              <>
+                <Divider />
+                <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
+                  Documentos IA
+                </ListSubheader>
+                <ListItemButton onClick={handleMostrarProductsDocs}>
+                  <ListItemIcon>
+                    <DescriptionIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                  </ListItemIcon>
+                  <ListItemText primary="Documentos" />
+                </ListItemButton>
+              </>
             ) : null}
 
+            {/* Mostrar el menú de Ventas a los usuarios autorizados */}
+            {USUARIOS_AUTORIZADOS_VENTAS.includes(usuario.mercadolibre.user.user_id) ? (
+              <>
+                <Divider />
+                <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
+                  Ventas
+                </ListSubheader>
+                <ListItemButton onClick={handleMostrarVentas}>
+                  <ListItemIcon>
+                    <ShoppingCartIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                  </ListItemIcon>
+                  <ListItemText primary="Ventas" />
+                </ListItemButton>
+              </>
+            ) : null}
 
             <Divider />
-
 
             <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
               Informes
@@ -739,83 +811,84 @@ function DashboardContent() {
                     mostrarInformePreguntasDetalladas ? <PreguntasDetalladas /> :
                       mostrarInformePreguntasPorProducto ? <PreguntasPorProducto /> :
                         mostrarChat ? <Chat /> :
-                          mostrarProductsDocs ? <MostrarProductsDocs /> : 
-                          mostrarDashboard ?
-                            <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
-                              <Grid container spacing={2}>
-                                {/* Chart */}
-                                <Grid item xs={12}>
-                                  <Chart />
-                                </Grid>
+                          mostrarProductsDocs ? <MostrarProductsDocs /> :
+                            mostrarVentas ? <MostrarVentas /> :
+                              mostrarDashboard ?
+                                <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
+                                  <Grid container spacing={2}>
+                                    {/* Chart */}
+                                    <Grid item xs={12}>
+                                      <Chart />
+                                    </Grid>
 
-                                {/* Título */}
-                                <Grid item xs={12}>
-                                  <Typography
-                                    variant={isMobile ? 'body1' : 'h6'}
-                                    color="primary"
-                                    fontWeight={700}
-                                    gutterBottom mt={2}>
-                                    Tiempos de Respuesta Promedios:
-                                  </Typography>
-                                </Grid>
+                                    {/* Título */}
+                                    <Grid item xs={12}>
+                                      <Typography
+                                        variant={isMobile ? 'body1' : 'h6'}
+                                        color="primary"
+                                        fontWeight={700}
+                                        gutterBottom mt={2}>
+                                        Tiempos de Respuesta Promedios:
+                                      </Typography>
+                                    </Grid>
 
 
 
-                                <Grid item xs={6} md={4} lg={3}>
-                                  <Paper
-                                    sx={{
-                                      p: 1,
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      height: 200,
-                                    }}
-                                  >
-                                    <MetricsResponseTotal />
-                                  </Paper>
-                                </Grid>
+                                    <Grid item xs={6} md={4} lg={3}>
+                                      <Paper
+                                        sx={{
+                                          p: 1,
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          height: 200,
+                                        }}
+                                      >
+                                        <MetricsResponseTotal />
+                                      </Paper>
+                                    </Grid>
 
-                                <Grid item xs={6} md={4} lg={3}>
-                                  <Paper
-                                    sx={{
-                                      p: 1,
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      height: 200,
-                                    }}
-                                  >
-                                    <MetricsResponseWorkingHours />
-                                  </Paper>
-                                </Grid>
+                                    <Grid item xs={6} md={4} lg={3}>
+                                      <Paper
+                                        sx={{
+                                          p: 1,
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          height: 200,
+                                        }}
+                                      >
+                                        <MetricsResponseWorkingHours />
+                                      </Paper>
+                                    </Grid>
 
-                                <Grid item xs={6} md={4} lg={3}>
-                                  <Paper
-                                    sx={{
-                                      p: 1,
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      height: 200,
-                                    }}
-                                  >
-                                    <MetricsResponseNworkingHours />
-                                  </Paper>
-                                </Grid>
+                                    <Grid item xs={6} md={4} lg={3}>
+                                      <Paper
+                                        sx={{
+                                          p: 1,
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          height: 200,
+                                        }}
+                                      >
+                                        <MetricsResponseNworkingHours />
+                                      </Paper>
+                                    </Grid>
 
-                                <Grid item xs={6} md={4} lg={3}>
-                                  <Paper
-                                    sx={{
-                                      p: 1,
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      height: 200,
-                                    }}
-                                  >
-                                    <MetricsResponseWeekend />
-                                  </Paper>
-                                </Grid>
+                                    <Grid item xs={6} md={4} lg={3}>
+                                      <Paper
+                                        sx={{
+                                          p: 1,
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          height: 200,
+                                        }}
+                                      >
+                                        <MetricsResponseWeekend />
+                                      </Paper>
+                                    </Grid>
 
-                              </Grid>
-                            </Container>
-                            : null}
+                                  </Grid>
+                                </Container>
+                                : null}
         </Box>
       </Box>
     </ThemeProvider>

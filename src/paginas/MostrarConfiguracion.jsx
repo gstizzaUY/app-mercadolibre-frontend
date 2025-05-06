@@ -55,12 +55,14 @@ const MostrarConfiguracion = () => {
     const [textoEnvio, setTextoEnvio] = useState(usuario.config.prompts.envios);
     const [textoCondicionProducto, setTextoCondicionProducto] = useState(usuario.config.prompts.condicionProducto);
     const [textoOtros, setTextoOtros] = useState(usuario.config.prompts.otros);
+    const [textoInstruccionesEntrega, setTextoInstruccionesEntrega] = useState(usuario.config.prompts?.instruccionesEntrega);
     const [editarPromptPrecio, setEditarPromptPrecio] = useState(false);
     const [editarPromptMediosPago, setEditarPromptMediosPago] = useState(false);
     const [editarPromptGarantia, setEditarPromptGarantia] = useState(false);
     const [editarPromptEnvio, setEditarPromptEnvio] = useState(false);
     const [editarPromptCondicionProducto, setEditarPromptCondicionProducto] = useState(false);
     const [editarPromptOtros, setEditarPromptOtros] = useState(false);
+    const [editarPromptInstruccionesEntrega, setEditarPromptInstruccionesEntrega] = useState(false);
     const [urlPrueba, setUrlPrueba] = useState('');
     const [preguntaPrueba, setPreguntaPrueba] = useState('');
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
@@ -144,6 +146,7 @@ const MostrarConfiguracion = () => {
         setTextoEnvio(usuario.config.prompts.envios);
         setTextoCondicionProducto(usuario.config.prompts.condicionProducto);
         setTextoOtros(usuario.config.prompts.otros);
+        setTextoInstruccionesEntrega(usuario.config.prompts?.instruccionesEntrega);
 
         setResponseDelayEnabled(usuario.config?.responseDelay?.enabled || false);
         setResponseDelaySeconds(usuario.config?.responseDelay?.seconds || 0);
@@ -471,6 +474,41 @@ const MostrarConfiguracion = () => {
     const handleChangePromptOtros = (event) => {
         setTextoOtros(event.target.value);
     };
+
+    const handleEditarPromptInstruccionesEntrega = () => {
+        setEditarPromptInstruccionesEntrega(true);
+    };
+
+    const handleActualizarPromptInstruccionesEntrega = async () => {
+        setEditarPromptInstruccionesEntrega(false);
+        try {
+            const { data } = await clienteAxios.put(`/configuracion/prompts/instrucciones-entrega/${usuario._id}`, {
+                config: {
+                    prompts: {
+                        instruccionesEntrega: textoInstruccionesEntrega,
+                    }
+                }
+            });
+            // Actualizar el estado del usuario
+            setUsuario((prevState) => ({
+                ...prevState,
+                config: {
+                    ...prevState.config,
+                    prompts: {
+                        ...prevState.config.prompts,
+                        instruccionesEntrega: data.config.prompts.instruccionesEntrega,
+                    },
+                },
+            }));
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleChangePromptInstruccionesEntrega = (event) => {
+        setTextoInstruccionesEntrega(event.target.value);
+    };
+
 
     const handleUrlPrueba = (event) => {
         setUrlPrueba(event.target.value);
@@ -1364,6 +1402,46 @@ const MostrarConfiguracion = () => {
                                     ) : (
                                         textoOtros.length < 20000 ? (
                                             <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
+                                                Actualizar
+                                            </Button>
+                                        ) : (
+                                            <Button variant="contained" size="medium" disabled>
+                                                Actualizar
+                                            </Button>
+                                        )
+                                    )}
+                                </Box>
+                            </Paper>
+
+                            {/* Mensaje automático post-venta */}
+                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                                    Mensaje automático post-venta (350 caracteres como máximo)
+                                </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                    Este mensaje se enviará automáticamente al comprador después de una venta exitosa y el método de envío sea a través de Mercado Envíos.
+                                    Puedes incluir instrucciones sobre la entrega, información relevante para informar o coordinar con el comprador. (Mercado Libre modera los mensajes, por lo que se debe tener cuidado de no infringir las normas de Mercado Libre).
+                                </Typography>
+                                <TextField
+                                    id="outlined-multiline-flexible-instrucciones-entrega"
+                                    multiline
+                                    maxRows={6}
+                                    minRows={4}
+                                    value={textoInstruccionesEntrega}
+                                    disabled={!editarPromptInstruccionesEntrega}
+                                    onChange={handleChangePromptInstruccionesEntrega}
+                                    error={textoInstruccionesEntrega.length > 350}
+                                    helperText={textoInstruccionesEntrega.length > 350 ? `Caracteres: ${textoInstruccionesEntrega.length}. Ingrese como máximo 350 caracteres` : ''}
+                                    sx={{ padding: '10px' }}
+                                />
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                    {!editarPromptInstruccionesEntrega ? (
+                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptInstruccionesEntrega}>
+                                            Editar
+                                        </Button>
+                                    ) : (
+                                        textoInstruccionesEntrega.length <= 350 ? (
+                                            <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptInstruccionesEntrega}>
                                                 Actualizar
                                             </Button>
                                         ) : (
