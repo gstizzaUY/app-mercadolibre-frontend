@@ -43,11 +43,11 @@ const MostrarVentas = () => {
             try {
                 setLoading(true);
                 const token = localStorage.getItem('token');
-
+    
                 const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-
+    
                 setSales(data);
             } catch (error) {
                 console.error('Error al cargar ventas:', error);
@@ -55,24 +55,39 @@ const MostrarVentas = () => {
                 setLoading(false);
             }
         };
-
+    
         fetchSales();
-
+    
         // Configurar socket para escuchar nuevas ventas
         const socket = io(import.meta.env.VITE_BACKEND_URL, {
+            transports: ["websocket"], // Forzar WebSocket
             auth: {
                 userId: usuario._id
             }
         });
-
-        socket.on('sales', (updatedSales) => {
-            setSales(updatedSales);
+    
+        socket.on('connect', () => {
+            console.log("Conectado al servidor de ventas");
         });
-
+    
+        socket.on('sales', (updatedSales) => {
+            console.log("Nuevas ventas recibidas:", updatedSales);
+            // Filtrar solo las ventas del usuario actual
+            const seller = usuario.mercadolibre.user.user_id;
+            const ventasFiltradas = updatedSales.filter(sale => sale.seller_id == seller);
+            console.log("Ventas filtradas por usuario:", ventasFiltradas);
+            setSales(ventasFiltradas);
+        });
+    
+        socket.on('connect_error', (err) => {
+            console.log(`Error de conexión: ${err.message}`);
+        });
+    
         return () => {
+            console.log("Desconectando socket de ventas");
             socket.disconnect();
         };
-    }, [usuario._id]);
+    }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
 
     // Definición de las columnas
     const columns = [
