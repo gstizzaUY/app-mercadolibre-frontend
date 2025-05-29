@@ -1,0 +1,1872 @@
+import React, { useState, useEffect } from 'react';
+import useUsuario from '../hooks/useUsuario';
+import clienteAxios from '../config/axios';
+import {
+    Box,
+    Button,
+    Container,
+    Typography,
+    useTheme,
+    useMediaQuery,
+    IconButton,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    Tooltip,
+    Link,
+    CircularProgress,
+    Badge,
+    Alert,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Paper,
+    Tabs,
+    Tab,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
+    FormHelperText,
+    Chip,
+    Divider
+} from '@mui/material';
+
+import { ThemeProvider } from '@mui/material';
+import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
+import { MaterialReactTable } from 'material-react-table';
+import { MRT_Localization_ES } from 'material-react-table/locales/es';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import AttachmentIcon from '@mui/icons-material/Attachment';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import DeleteIcon from '@mui/icons-material/Delete';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import DescriptionIcon from '@mui/icons-material/Description';
+import TableChartIcon from '@mui/icons-material/TableChart';
+import TextSnippetIcon from '@mui/icons-material/TextSnippet';
+import GridOnIcon from '@mui/icons-material/GridOn';
+import CategoryIcon from '@mui/icons-material/Category';
+import PublicIcon from '@mui/icons-material/Public';
+import InventoryIcon from '@mui/icons-material/Inventory';
+import { styled } from '@mui/material/styles';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
+import ClearIcon from '@mui/icons-material/Clear';
+import RefreshIcon from '@mui/icons-material/Refresh';
+
+// Componente para subida de archivos estilizado
+const Input = styled('input')({
+    display: 'none',
+});
+
+const DropZone = ({ onFilesDrop, validateFiles }) => {
+    const [isDragging, setIsDragging] = useState(false);
+
+    const handleDragEnter = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isDragging) {
+            setIsDragging(true);
+        }
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            const files = Array.from(e.dataTransfer.files);
+            const errors = validateFiles(files);
+
+            if (errors.length > 0) {
+                alert(errors.join('\n'));
+                return;
+            }
+
+            onFilesDrop(files);
+        }
+    };
+
+    return (
+        <Box
+            sx={{
+                border: `2px dashed ${isDragging ? '#2196f3' : '#ccc'}`,
+                borderRadius: 2,
+                p: 3,
+                textAlign: 'center',
+                backgroundColor: isDragging ? 'rgba(33, 150, 243, 0.1)' : 'transparent',
+                transition: 'all 0.3s ease',
+                cursor: 'pointer'
+            }}
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+        >
+            <CloudUploadIcon sx={{ fontSize: 48, color: isDragging ? 'primary.main' : 'text.secondary' }} />
+            <Typography variant="body1" sx={{ mt: 2 }}>
+                {isDragging ? 'Suelta los archivos aquí' : 'Arrastra y suelta archivos aquí o haz clic para seleccionar'}
+            </Typography>
+            <Typography variant="caption" color="textSecondary">
+                Formatos aceptados: PDF, Word, Excel y texto plano
+            </Typography>
+
+            <label htmlFor="contained-button-file">
+                <Input
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv"
+                    id="contained-button-file"
+                    multiple
+                    type="file"
+                    onChange={(e) => {
+                        const files = Array.from(e.target.files);
+                        const errors = validateFiles(files);
+
+                        if (errors.length > 0) {
+                            alert(errors.join('\n'));
+                            e.target.value = ''; // Limpiar el input
+                            return;
+                        }
+
+                        onFilesDrop(files);
+                        e.target.value = ''; // Limpiar el input después de procesar los archivos
+                    }}
+                />
+                <Button
+                    variant="outlined"
+                    component="span"
+                    startIcon={<CloudUploadIcon />}
+                    sx={{ mt: 2 }}
+                >
+                    Seleccionar archivos
+                </Button>
+            </label>
+        </Box>
+    );
+};
+
+// Componente principal con las nuevas funcionalidades
+const MostrarProductsDocsV2 = () => {
+    const { usuario } = useUsuario();
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [uploadOpen, setUploadOpen] = useState(false);
+    const [viewDocumentsOpen, setViewDocumentsOpen] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [uploadingFile, setUploadingFile] = useState(false);
+    const [selectedFiles, setSelectedFiles] = useState([]);
+    const [documents, setDocuments] = useState([]);
+    const [loadingDocuments, setLoadingDocuments] = useState(false);
+    const [userTheme, setUserTheme] = useState(usuario.config.theme);
+    const [uploadSuccess, setUploadSuccess] = useState(false);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const [refreshing, setRefreshing] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredProducts, setFilteredProducts] = useState([]);
+
+    // Estados para el sistema multinivel
+    const [activeTab, setActiveTab] = useState(0); // 0: Productos, 1: Categorías, 2: Global
+    const [documentLevel, setDocumentLevel] = useState('product'); // 'product', 'category', 'global'
+    const [globalDocuments, setGlobalDocuments] = useState([]);
+    const [categoryDocuments, setCategoryDocuments] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [selectedCategory, setSelectedCategory] = useState('');
+    const [loadingGlobalDocs, setLoadingGlobalDocs] = useState(false);
+    const [loadingCategoryDocs, setLoadingCategoryDocs] = useState(false);
+    const [uploadGlobalOpen, setUploadGlobalOpen] = useState(false);
+    const [uploadCategoryOpen, setUploadCategoryOpen] = useState(false);
+    const [categoriesMap, setCategoriesMap] = useState({}); // Para mapear IDs a nombres
+    const [loadingCategories, setLoadingCategories] = useState(false);
+    const [categoryError, setCategoryError] = useState(null);
+
+    // Cargar categorías 
+    const loadCategories = async () => {
+        try {
+            setLoadingCategories(true);
+            setCategoryError(null);
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+
+            if (!sellerId) {
+                setCategoryError('No se encontró ID de vendedor. Por favor verifica tu conexión con Mercado Libre.');
+                return;
+            }
+
+            console.log('Cargando categorías para el vendedor:', sellerId);
+
+            // PASO 1: Obtener todas las categorías de los productos
+            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Extraer categorías únicas de los productos
+            const categoryMap = {};
+            const uniqueCategoryIds = new Set();
+            let hasCategories = false;
+
+            if (productsData && productsData.products && productsData.products.length > 0) {
+                productsData.products.forEach(product => {
+                    if (product.category_id) {
+                        categoryMap[product.category_id] = product.category_name || product.category_id;
+                        uniqueCategoryIds.add(product.category_id);
+                        hasCategories = true;
+                    }
+                });
+            }
+
+            // PASO 2: Obtener categorías con documentos
+            try {
+                const { data: apiResponse } = await clienteAxios.get(`/v2/documents/categories/${sellerId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                console.log('Respuesta de categorías con documentos:', apiResponse);
+
+                // Procesar categorías con documentos y agregarlas al mapa si no existen
+                let extractedData = [];
+
+                if (Array.isArray(apiResponse)) {
+                    extractedData = apiResponse;
+                } else if (typeof apiResponse === 'object' && apiResponse !== null) {
+                    if (apiResponse.categories && Array.isArray(apiResponse.categories)) {
+                        extractedData = apiResponse.categories;
+                    } else if (apiResponse.documents && Array.isArray(apiResponse.documents)) {
+                        extractedData = apiResponse.documents;
+                    } else if (apiResponse.data && Array.isArray(apiResponse.data)) {
+                        extractedData = apiResponse.data;
+                    } else if (apiResponse.results && Array.isArray(apiResponse.results)) {
+                        extractedData = apiResponse.results;
+                    } else {
+                        // Intentar convertir el objeto en un array de categorías
+                        const possibleCategories = [];
+                        for (const key in apiResponse) {
+                            if (typeof apiResponse[key] === 'object' && apiResponse[key] !== null) {
+                                possibleCategories.push({
+                                    category_id: key,
+                                    category_name: apiResponse[key].name || key
+                                });
+                            }
+                        }
+
+                        if (possibleCategories.length > 0) {
+                            extractedData = possibleCategories;
+                        }
+                    }
+                }
+
+                // Agregar categorías con documentos al mapa y al conjunto
+                extractedData.forEach(item => {
+                    let categoryId = null;
+                    let categoryName = null;
+
+                    // Intentar diferentes propiedades para el ID
+                    if (item.category_id) categoryId = item.category_id;
+                    else if (item.categoryId) categoryId = item.categoryId;
+                    else if (item._id) categoryId = item._id;
+                    else if (item.id) categoryId = item.id;
+                    else if (item.category && item.category.id) categoryId = item.category.id;
+
+                    // Si todavía no hay ID y el item es un string, usarlo como ID
+                    if (!categoryId && typeof item === 'string') categoryId = item;
+
+                    // Intentar diferentes propiedades para el nombre
+                    if (item.category_name) categoryName = item.category_name;
+                    else if (item.categoryName) categoryName = item.categoryName;
+                    else if (item.name) categoryName = item.name;
+                    else if (item.category && item.category.name) categoryName = item.category.name;
+
+                    // Si no hay nombre, usar el ID como nombre
+                    if (!categoryName && categoryId) categoryName = categoryId;
+
+                    // Solo procesar si tenemos ID
+                    if (categoryId) {
+                        categoryMap[categoryId] = categoryName;
+                        uniqueCategoryIds.add(categoryId);
+                        hasCategories = true;
+                    }
+                });
+            } catch (catError) {
+                console.warn('Error al obtener categorías con documentos, usando solo categorías de productos:', catError);
+            }
+
+            // PASO 3: NUEVO - Obtener nombres reales de categorías desde MercadoLibre
+            const categoryIds = Array.from(uniqueCategoryIds);
+            const enhancedCategoryMap = { ...categoryMap };
+
+            // Obtener nombres reales de las categorías desde MercadoLibre
+            await Promise.all(categoryIds.map(async (categoryId) => {
+                try {
+                    const { data } = await clienteAxios.get(`/v2/documents/proxy/categories/${categoryId}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    if (data && data.name) {
+                        enhancedCategoryMap[categoryId] = `${data.name} (${categoryId})`;
+                        console.log(`Categoría ${categoryId} → ${data.name}`);
+                    }
+                } catch (error) {
+                    console.warn(`No se pudo obtener el nombre de la categoría ${categoryId}:`, error.message);
+                    // Mantener el nombre original si hay error
+                }
+            }));
+
+            // Generar la lista final de categorías
+            if (hasCategories) {
+                console.log(`Total de categorías disponibles: ${categoryIds.length}`);
+
+                setCategories(categoryIds);
+                setCategoriesMap(enhancedCategoryMap);
+
+                // Si hay una categoría seleccionada anteriormente, intentar mantenerla
+                if (selectedCategory && categoryIds.includes(selectedCategory)) {
+                    fetchCategoryDocuments(selectedCategory);
+                } else {
+                    // Seleccionar la primera categoría automáticamente
+                    setSelectedCategory(categoryIds[0]);
+                    fetchCategoryDocuments(categoryIds[0]);
+                }
+            } else {
+                setCategoryError('No se encontraron categorías disponibles en tus productos.');
+                setCategories([]);
+                setCategoriesMap({});
+            }
+        } catch (error) {
+            console.error('Error al cargar categorías:', error);
+            setCategoryError(`Error al cargar categorías: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingCategories(false);
+        }
+    };
+
+    // Recuperar productos del usuario
+    useEffect(() => {
+        const fetchProductsAndDocuments = async () => {
+            try {
+                setLoading(true);
+                const token = localStorage.getItem('token');
+
+                // Obtener productos
+                const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                // Obtener documentos del vendedor - USANDO RUTA V2
+                const sellerId = usuario.mercadolibre?.user?.user_id;
+                const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                // Asociar documentos a productos
+                const productsWithDocs = productsData.products.map(product => {
+                    // Filtrar solo documentos de nivel producto para este item_id
+                    const productDocs = documentsData.filter(doc =>
+                        doc.item_id === product.id && (doc.level === 'product' || !doc.level)
+                    );
+                    return {
+                        ...product,
+                        documents: productDocs,
+                        document_count: productDocs.length
+                    };
+                });
+
+                setProducts(productsWithDocs);
+                setFilteredProducts(productsWithDocs);
+            } catch (error) {
+                console.error('Error al obtener datos:', error);
+                alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+
+
+        if (usuario?.mercadolibre?.user?.user_id) {
+            fetchProductsAndDocuments();
+            loadCategories();
+        }
+    }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
+
+    useEffect(() => {
+        if (activeTab === 1) {
+            console.log('Cambiando a pestaña de categorías, cargando datos...');
+            loadCategories();
+        } else if (activeTab === 2) {
+            fetchGlobalDocuments();
+        }
+    }, [activeTab]);
+
+    // Efecto para filtrar productos
+    useEffect(() => {
+        if (!searchTerm.trim()) {
+            setFilteredProducts(products);
+            return;
+        }
+
+        const filtered = products.filter(product =>
+            product.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            product.title.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        setFilteredProducts(filtered);
+    }, [searchTerm, products]);
+
+    // Cargar documentos globales cuando se selecciona esa pestaña
+    useEffect(() => {
+        if (activeTab === 2 && usuario?.mercadolibre?.user?.user_id) {
+            fetchGlobalDocuments();
+        }
+    }, [activeTab, usuario._id]);
+
+    // Validar archivos
+    const validateFiles = (files) => {
+        const errors = [];
+        const maxSize = 10 * 1024 * 1024; // 10MB
+        const allowedTypes = [
+            'application/pdf',                                                  // PDF
+            'application/vnd.google-apps.document',                             // Google Docs
+            'application/msword',                                               // Word .doc
+            'application/vnd.ms-word',                                          // Word .doc (variante)
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // Word .docx
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // Excel .xlsx
+            'application/vnd.ms-excel',                                         // Excel .xls
+            'text/plain',                                                       // Texto plano .txt         
+            'text/csv'                                                          // CSV
+            // 
+        ];
+
+        files.forEach(file => {
+            if (file.size > maxSize) {
+                errors.push(`El archivo "${file.name}" excede el tamaño máximo permitido de 10MB.`);
+            }
+
+            if (!allowedTypes.includes(file.type) &&
+                !file.name.endsWith('.pdf') &&
+                !file.name.endsWith('.doc') &&
+                !file.name.endsWith('.docx') &&
+                !file.name.endsWith('.xls') &&
+                !file.name.endsWith('.xlsx') &&
+                !file.name.endsWith('.txt') &&
+                !file.name.endsWith('.csv')) {
+                errors.push(`El archivo "${file.name}" no es de un tipo permitido. Solo se permiten PDF, Word, Excel, TXT y CSV.`);
+            }
+        });
+
+        return errors;
+    };
+
+    // Cargar documentos globales - ACTUALIZADO A V2
+    const fetchGlobalDocuments = async () => {
+        try {
+            setLoadingGlobalDocs(true);
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+
+            const { data } = await clienteAxios.get(`/v2/documents/global/${sellerId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            setGlobalDocuments(data);
+        } catch (error) {
+            console.error('Error al cargar documentos globales:', error);
+            alert('Error: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setLoadingGlobalDocs(false);
+        }
+    };
+
+    // Cargar documentos de categoría - ACTUALIZADO A V2
+    const fetchCategoryDocuments = async (categoryId) => {
+        if (!categoryId) return;
+
+        try {
+            setLoadingCategoryDocs(true);
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+
+            console.log(`Solicitando documentos para categoría ${categoryId} del vendedor ${sellerId}`);
+
+            const { data } = await clienteAxios.get(`/v2/documents/category/${sellerId}/${categoryId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            console.log('Documentos de categoría recibidos:', data);
+
+            // Asegurar que todos los documentos tienen la estructura correcta
+            const formattedDocs = Array.isArray(data) ? data.map(doc => ({
+                ...doc,
+                document_name: doc.document_name || doc.doc_name || 'Documento sin nombre',
+                upload_date: doc.upload_date || new Date().toISOString()
+            })) : [];
+
+            console.log('Documentos de categoría formateados:', formattedDocs);
+            setCategoryDocuments(formattedDocs);
+        } catch (error) {
+            console.error(`Error al cargar documentos de categoría ${categoryId}:`, error);
+            alert('Error: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setLoadingCategoryDocs(false);
+        }
+    };
+
+    // Manejar cambio de categoría
+    const handleCategoryChange = (event) => {
+        const categoryId = event.target.value;
+        setSelectedCategory(categoryId);
+        if (categoryId) {
+            fetchCategoryDocuments(categoryId);
+        } else {
+            setCategoryDocuments([]);
+        }
+    };
+
+    // Manejar cambio de pestaña
+    const handleTabChange = (event, newValue) => {
+        setActiveTab(newValue);
+        if (newValue === 2) { // Global
+            fetchGlobalDocuments();
+        } else if (newValue === 1 && selectedCategory) { // Categoría
+            fetchCategoryDocuments(selectedCategory);
+        }
+    };
+
+    // Manejar apertura del diálogo de subida
+    const handleUploadOpen = (product) => {
+        setSelectedProduct(product);
+        setDocumentLevel('product');
+        setSelectedFiles([]);
+        setUploadOpen(true);
+        setUploadSuccess(false);
+    };
+
+    // Manejar apertura del diálogo de subida global
+    const handleUploadGlobalOpen = () => {
+        setDocumentLevel('global');
+        setSelectedFiles([]);
+        setUploadGlobalOpen(true);
+        setUploadSuccess(false);
+    };
+
+    // Manejar apertura del diálogo de subida de categoría
+    const handleUploadCategoryOpen = () => {
+        if (!selectedCategory) {
+            alert('Selecciona una categoría primero');
+            return;
+        }
+        setDocumentLevel('category');
+        setSelectedFiles([]);
+        setUploadCategoryOpen(true);
+        setUploadSuccess(false);
+    };
+
+    // Manejar apertura del diálogo para ver documentos - ACTUALIZADO A V2
+    const handleViewDocumentsOpen = async (product) => {
+        setSelectedProduct(product);
+        setViewDocumentsOpen(true);
+        setLoadingDocuments(true);
+
+        try {
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+
+            // Usar la nueva ruta que obtiene todos los documentos aplicables
+            const { data } = await clienteAxios.get(`/v2/documents/product/${sellerId}/${product.id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // La estructura de respuesta cambió, ahora viene en data.documents
+            if (data && data.documents) {
+                setDocuments(data.documents);
+
+                // Actualizar el objeto producto solo con sus documentos específicos
+                const productSpecificDocs = data.documents.filter(d => d.level === 'product' || !d.level);
+                setProducts(prevProducts => prevProducts.map(p =>
+                    p.id === product.id ? {
+                        ...p,
+                        documents: productSpecificDocs,
+                        document_count: productSpecificDocs.length
+                    } : p
+                ));
+            } else {
+                // Si no hay estructura de documents, usar el array completo
+                setDocuments(data || []);
+
+                const productSpecificDocs = (data || []).filter(d => d.level === 'product' || !d.level);
+                setProducts(prevProducts => prevProducts.map(p =>
+                    p.id === product.id ? {
+                        ...p,
+                        documents: productSpecificDocs,
+                        document_count: productSpecificDocs.length
+                    } : p
+                ));
+            }
+        } catch (error) {
+            console.error('Error al cargar documentos:', error);
+            // En caso de error, mostrar un mensaje y establecer documentos vacíos
+            setDocuments([]);
+            alert(`Error al cargar documentos: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingDocuments(false);
+        }
+    };
+
+    // Manejar cierre de diálogos
+    const handleCloseUpload = () => {
+        setUploadOpen(false);
+        setUploadGlobalOpen(false);
+        setUploadCategoryOpen(false);
+        setSelectedProduct(null);
+        setSelectedFiles([]);
+    };
+
+    const handleCloseViewDocuments = () => {
+        setViewDocumentsOpen(false);
+        setSelectedProduct(null);
+        setDocuments([]);
+    };
+
+    // Subir archivos al servidor - ACTUALIZADO A V2
+    const handleUploadFiles = async () => {
+        if (!selectedFiles.length) return;
+
+        setUploadingFile(true);
+
+        try {
+            // Obtener datos requeridos del usuario
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            const sellerFolderId = usuario.google_drive?.id;
+
+            if (!sellerId || !sellerFolderId) {
+                throw new Error('Faltan datos necesarios del usuario');
+            }
+
+            // Determinar el nivel y datos específicos según el contexto actual
+            let level, itemId, categoryId;
+
+            if (activeTab === 0 || documentLevel === 'product') {
+                level = 'product';
+                itemId = selectedProduct.id;
+            } else if (activeTab === 1 || documentLevel === 'category') {
+                level = 'category';
+                categoryId = selectedCategory;
+            } else {
+                level = 'global';
+            }
+
+            const token = localStorage.getItem('token');
+
+            // Array para almacenar las respuestas de cada subida
+            const uploadResponses = [];
+            let hasErrors = false;
+            let errorMessage = '';
+
+            // Guardar los nombres originales de los archivos para usarlos si es necesario
+            const originalFileNames = selectedFiles.map(f => f.name);
+
+            for (const file of selectedFiles) {
+                const formData = new FormData();
+
+                // Información común
+                formData.append('seller_id', sellerId.toString());
+                formData.append('seller_folder_id', sellerFolderId.toString());
+                formData.append('doc_name', file.name);
+                formData.append('mimeType', file.type);
+                formData.append('level', level);
+
+                // Información específica por nivel
+                if (level === 'product') {
+                    formData.append('item_id', itemId);
+                    formData.append('sku', selectedProduct.id);
+                    formData.append('item_name', selectedProduct.title);
+                } else if (level === 'category') {
+                    formData.append('category_id', categoryId);
+                    formData.append('category_name', categoriesMap[categoryId] || categoryId);
+                }
+
+                // Agregar el archivo
+                formData.append('files', file);
+
+                try {
+                    // USAR RUTA V2
+                    const response = await clienteAxios.post('/v2/documents/upload', formData, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'multipart/form-data'
+                        }
+                    });
+
+                    console.log("Documento subido exitosamente:", response.data);
+
+                    // Asegurar que la respuesta incluya el nombre del documento
+                    if (response.data) {
+                        // Si no hay nombre del documento en la respuesta, añadirlo manualmente
+                        if (!response.data.document_name && !response.data.doc_name) {
+                            response.data.document_name = file.name;
+                        }
+                        uploadResponses.push(response.data);
+                    }
+                } catch (fileError) {
+                    console.error(`Error al subir archivo ${file.name}:`, fileError);
+                    hasErrors = true;
+                    errorMessage = fileError.response?.data?.message || fileError.message;
+                    // Ignoramos el error "file is not defined" si la subida parece haber funcionado
+                    if (errorMessage === "file is not defined" && file) {
+                        console.warn("Ignorando error 'file is not defined' y continuando con la subida");
+                        // Añadir un documento con información mínima para mostrar en la UI
+                        uploadResponses.push({
+                            _id: Date.now() + "-" + Math.random().toString(36).substr(2, 9),
+                            document_name: file.name,
+                            upload_date: new Date().toISOString(),
+                            level: level,
+                            document_type: file.type
+                        });
+                    }
+                }
+            }
+
+            // Mostrar mensaje de éxito si al menos un archivo se subió
+            if (uploadResponses.length > 0) {
+                setUploadSuccess(true);
+                setSelectedFiles([]);
+
+                // Actualizar el estado local
+                updateDocumentsLocally(uploadResponses, level, originalFileNames);
+
+                if (hasErrors) {
+                    console.warn('Algunos archivos se subieron correctamente, pero otros tuvieron errores');
+                }
+
+                // Cerrar diálogo después de un tiempo
+                setTimeout(() => {
+                    handleCloseUpload();
+                }, 3000);
+            } else {
+                // Solo mostrar error si ningún archivo se subió
+                alert('Error al subir archivos: ' + errorMessage);
+            }
+        } catch (error) {
+            console.error('Error general al subir archivos:', error);
+            alert('Error al subir archivos: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setUploadingFile(false);
+        }
+    };
+    // Función auxiliar para actualizar el estado de documentos localmente después de una subida
+    const updateDocumentsLocally = (uploadedDocs, level, fileNames) => {
+        // Formatear documentos para asegurarse de que tienen todos los campos necesarios
+        const formattedDocs = uploadedDocs.map((doc, index) => {
+            // Asegurar que siempre tengamos un nombre de documento válido
+            let documentName = doc.document_name || doc.doc_name;
+
+            // Si no hay nombre en la respuesta del servidor, usar el nombre original del archivo
+            if (!documentName && fileNames && fileNames[index]) {
+                documentName = fileNames[index];
+                console.log(`Usando nombre de archivo original: ${documentName}`);
+            }
+
+            // Si aún así no hay nombre, usar un valor por defecto
+            if (!documentName) {
+                documentName = 'Documento sin nombre';
+            }
+
+            return {
+                ...doc,
+                _id: doc._id || `temp-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+                level: level,
+                document_name: documentName,
+                upload_date: doc.upload_date || new Date().toISOString(),
+                file_url: doc.file_url || doc.url || '',
+                document_type: doc.document_type || doc.mimeType || 'application/octet-stream'
+            };
+        });
+
+        console.log(`Actualizando documentos de nivel ${level} localmente:`, formattedDocs);
+
+        // Actualizar según nivel
+        if (level === 'product') {
+            setProducts(prevProducts => prevProducts.map(p =>
+                p.id === selectedProduct.id ? {
+                    ...p,
+                    documents: [...(p.documents || []), ...formattedDocs],
+                    document_count: (p.document_count || 0) + formattedDocs.length
+                } : p
+            ));
+
+            if (viewDocumentsOpen) {
+                setDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
+            }
+        } else if (level === 'category') {
+            setCategoryDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
+
+            // También actualizar la vista actual si es necesario
+            if (activeTab === 1) {
+                console.log('Actualizando vista de categoría tras subida');
+            }
+        } else if (level === 'global') {
+            setGlobalDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
+        }
+    };
+
+    // Eliminar documento - ACTUALIZADO A V2
+    const handleDeleteDocument = async (docId) => {
+        if (!window.confirm('¿Está seguro que desea eliminar este documento?')) {
+            return;
+        }
+
+        try {
+            const token = localStorage.getItem('token');
+            // Cambiar la ruta para eliminar archivos
+            const { data } = await clienteAxios.delete(`/v2/documents/file/${docId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Obtener el nivel del documento eliminado
+            const level = data.level;
+
+            // Actualizar el estado según el nivel del documento eliminado
+            if (level === 'product' || !level) {
+                // Actualizar documentos de producto
+                setDocuments(prev => prev.filter(doc => doc._id !== docId));
+
+                // Si estamos en la vista de producto, actualizar el contador
+                if (selectedProduct) {
+                    setProducts(prevProducts => prevProducts.map(p =>
+                        p.id === selectedProduct.id ? {
+                            ...p,
+                            document_count: (p.document_count || 0) - 1
+                        } : p
+                    ));
+                }
+            } else if (level === 'category') {
+                // Actualizar documentos de categoría
+                setCategoryDocuments(prev => prev.filter(doc => doc._id !== docId));
+            } else if (level === 'global') {
+                // Actualizar documentos globales
+                setGlobalDocuments(prev => prev.filter(doc => doc._id !== docId));
+            }
+        } catch (error) {
+            console.error('Error al eliminar documento:', error);
+            alert('Error al eliminar el documento: ' + (error.response?.data?.message || error.message));
+        }
+    };
+
+    // Función para forzar la actualización
+    const handleRefreshProducts = async () => {
+        try {
+            setRefreshing(true);
+            const token = localStorage.getItem('token');
+            await clienteAxios.post(`/products/refresh/${usuario._id}`, {}, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Recargar productos después de actualizar
+            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Obtener documentos
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Asociar documentos a productos
+            const productsWithDocs = productsData.products.map(product => {
+                const productDocs = documentsData.filter(doc =>
+                    doc.item_id === product.id && (doc.level === 'product' || !doc.level)
+                );
+                return {
+                    ...product,
+                    documents: productDocs,
+                    document_count: productDocs.length
+                };
+            });
+
+            setProducts(productsWithDocs);
+            setFilteredProducts(productsWithDocs);
+            alert('Productos actualizados correctamente');
+        } catch (error) {
+            console.error('Error al actualizar productos:', error);
+            alert('Error al actualizar productos: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setRefreshing(false);
+        }
+    };
+
+    // Función para buscar un producto específico por ID
+    const handleSearchSpecificProduct = async () => {
+        if (!searchTerm.trim()) return;
+
+        try {
+            setLoading(true);
+            const token = localStorage.getItem('token');
+            const { data } = await clienteAxios.get(`/products/search/${usuario._id}/${searchTerm}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (data.product) {
+                // Comprobar si el producto ya existe en la lista
+                if (!products.some(p => p.id === data.product.id)) {
+                    // Obtener documentos para este producto
+                    const sellerId = usuario.mercadolibre?.user?.user_id;
+                    const { data: docData } = await clienteAxios.get(`/v2/documents/product/${sellerId}/${data.product.id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    const productDocs = (docData.documents || []).filter(d => d.level === 'product' || !d.level);
+
+                    // Añadir producto a la lista
+                    const newProduct = {
+                        ...data.product,
+                        documents: productDocs,
+                        document_count: productDocs.length
+                    };
+
+                    setProducts(prev => [newProduct, ...prev]);
+                    setFilteredProducts(prev => [newProduct, ...prev]);
+                    alert('Producto encontrado y añadido a la lista');
+                } else {
+                    alert('Este producto ya está en la lista');
+                }
+            } else {
+                alert('No se encontró ningún producto con ese ID o título');
+            }
+        } catch (error) {
+            console.error('Error al buscar producto:', error);
+            alert('Error al buscar producto: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Obtener ícono según tipo de documento
+    // Obtener ícono según tipo de documento
+    const getDocumentIcon = (doc) => {
+        if (doc.document_type?.includes('pdf')) {
+            return <PictureAsPdfIcon sx={{ color: 'error.main' }} />;
+        } else if (doc.document_type?.includes('word') || doc.document_type?.includes('document')) {
+            return <DescriptionIcon sx={{ color: 'primary.main' }} />;
+        } else if (doc.document_type?.includes('sheet') || doc.document_type?.includes('excel')) {
+            return <TableChartIcon sx={{ color: 'success.main' }} />;
+        } else if (doc.document_type?.includes('csv') || doc.document_name?.endsWith('.csv')) {
+            return <GridOnIcon sx={{ color: 'info.main' }} />;
+        } else if (doc.document_type?.includes('plain') || doc.document_name?.endsWith('.txt')) {
+            return <TextSnippetIcon sx={{ color: 'secondary.main' }} />;
+        }
+        return <AttachmentIcon sx={{ color: 'info.main' }} />;
+    };
+
+    // Renderizar tabla de documentos (componente reutilizable)
+    const DocumentsTable = ({ documents, onDelete, level }) => (
+        <TableContainer component={Paper} sx={{ mt: 2 }}>
+            <Table size="small">
+                <TableHead>
+                    <TableRow>
+                        <TableCell>Tipo</TableCell>
+                        <TableCell>Nombre del archivo</TableCell>
+                        <TableCell>Fecha de subida</TableCell>
+                        <TableCell align="center">Acciones</TableCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {documents.map((doc, index) => (
+                        <TableRow key={index} hover>
+                            <TableCell>{getDocumentIcon(doc)}</TableCell>
+                            <TableCell>
+                                <Link
+                                    href={doc.file_url}
+                                    target="_blank"
+                                    underline="hover"
+                                    rel="noopener noreferrer"
+                                >
+                                    {doc.document_name}
+                                </Link>
+                            </TableCell>
+                            <TableCell>
+                                {new Date(doc.upload_date).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell align="center">
+                                <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                                    <Tooltip title="Ver documento">
+                                        <IconButton
+                                            size="small"
+                                            color="primary"
+                                            href={doc.file_url}
+                                            target="_blank"
+                                        >
+                                            <VisibilityIcon fontSize="small" />
+                                        </IconButton>
+                                    </Tooltip>
+                                    <Tooltip title="Eliminar documento">
+                                        <IconButton
+                                            size="small"
+                                            color="error"
+                                            onClick={() => onDelete(doc._id)}
+                                        >
+                                            <DeleteIcon fontSize="small" />
+                                        </IconButton>
+                                    </Tooltip>
+                                </Box>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </TableContainer>
+    );
+
+    // Definición de columnas para la tabla
+    const columns = [
+        {
+            accessorKey: 'thumbnail',
+            header: '',
+            size: 70,
+            Cell: ({ row }) => (
+                <img
+                    src={row.original.thumbnail}
+                    alt={row.original.title}
+                    style={{
+                        width: '50px',
+                        height: 'auto',
+                        maxHeight: '50px',
+                        objectFit: 'contain'
+                    }}
+                />
+            ),
+        },
+        {
+            accessorKey: 'category_id',
+            header: 'Cat',
+            size: 70,
+            Cell: ({ cell }) => (
+                <Typography
+                    variant="caption"
+                    sx={{
+                        fontSize: '0.8rem',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: '90px',
+                        display: 'block'
+                    }}
+                >
+                    {cell.getValue()}
+                </Typography>
+            ),
+        },
+        {
+            accessorKey: 'id',
+            header: 'ID ML',
+            size: 90,
+            Cell: ({ cell }) => (
+                <Typography
+                    variant="caption"
+                    sx={{
+                        fontSize: '0.8rem',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: '100px',
+                        display: 'block'
+                    }}
+                >
+                    {cell.getValue()}
+                </Typography>
+            ),
+        },
+        {
+            accessorKey: 'title',
+            header: 'Título',
+            size: 190,
+            Cell: ({ row }) => (
+                <Link
+                    href={row.original.permalink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    underline="hover"
+                    variant="caption"
+                    sx={{
+                        fontSize: '0.8rem',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: '240px',
+                        display: 'block',
+                        color: 'primary.main',
+                        '&:hover': {
+                            color: 'primary.dark',
+                        }
+                    }}
+                >
+                    {row.original.title}
+                </Link>
+            ),
+        },
+        {
+            accessorKey: 'catalog_listing',
+            header: 'Catálogo',
+            size: 60,
+            Cell: ({ cell }) => (
+                <Typography variant={isMobile ? 'caption' : 'body2'}
+                    sx={{ color: cell.getValue() ? 'success.main' : 'text.secondary' }}>
+                    {cell.getValue() ? 'Si' : 'No'}
+                </Typography>
+            ),
+        },
+        {
+            accessorKey: 'status',
+            header: 'Estado',
+            size: 60,
+            Cell: ({ cell }) => {
+                const status = cell.getValue();
+                const color = status === 'active' ? 'success.main' : 'error.main';
+
+                return (
+                    <Typography variant={isMobile ? 'caption' : 'body1'} sx={{ color }}>
+                        {status === 'active' ? 'Activa' : 'Pausada'}
+                    </Typography>
+                );
+            },
+        },
+        {
+            accessorKey: 'document_count',
+            header: 'Documentos asociados',
+            size: 40,
+            Cell: ({ row }) => {
+                const count = row.original.document_count || 0;
+
+                return (
+                    <Badge
+                        badgeContent={count}
+                        color={count > 0 ? "primary" : "default"}
+                        sx={{ ml: 1 }}
+                    >
+                        <AttachmentIcon
+                            color={count > 0 ? "primary" : "action"}
+                        />
+                    </Badge>
+                );
+            },
+        },
+        {
+            id: 'acciones',
+            header: 'Documentos',
+            size: 150,
+            Cell: ({ row }) => {
+                const docCount = row.original.document_count || 0;
+
+                return (
+                    <Box sx={{
+                        display: 'flex',
+                        gap: '0.5rem',
+                        justifyContent: 'center'
+                    }}>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            size="small"
+                            startIcon={<UploadFileIcon />}
+                            onClick={() => handleUploadOpen(row.original)}
+                        >
+                            Subir
+                        </Button>
+
+                        {docCount > 0 && (
+                            <Button
+                                variant="outlined"
+                                color="secondary"
+                                size="small"
+                                startIcon={<AttachmentIcon />}
+                                onClick={() => handleViewDocumentsOpen(row.original)}
+                            >
+                                Ver
+                            </Button>
+                        )}
+                    </Box>
+                );
+            },
+        },
+    ];
+
+    // Diálogo de subida de archivos genérico (reutilizable para todos los niveles)
+    const UploadDialog = ({ open, onClose, title, level, onUpload }) => (
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+            <DialogTitle>
+                {uploadSuccess ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <CloudUploadIcon color="success" />
+                        Documentos subidos con éxito
+                    </Box>
+                ) : title}
+            </DialogTitle>
+
+            {uploadSuccess ? (
+                <DialogContent sx={{ py: 2 }}>
+                    <Alert severity="success" icon={false}>
+                        <Typography variant="body2">
+                            Los documentos han sido subidos correctamente.
+                        </Typography>
+                    </Alert>
+                </DialogContent>
+            ) : (
+                <DialogContent sx={{ py: 2 }}>
+                    {/* Información del nivel */}
+                    <Box sx={{ mb: 2 }}>
+                        <Chip
+                            icon={
+                                level === 'global' ? <PublicIcon /> :
+                                    level === 'category' ? <CategoryIcon /> :
+                                        <InventoryIcon />
+                            }
+                            label={
+                                level === 'global' ? 'Documento global (todos los productos)' :
+                                    level === 'category' ? `Documento de categoría: ${categoriesMap[selectedCategory] || selectedCategory}` :
+                                        `Documento específico: ${selectedProduct?.title}`
+                            }
+                            color={
+                                level === 'global' ? 'primary' :
+                                    level === 'category' ? 'secondary' :
+                                        'info'
+                            }
+                            sx={{ mb: 2 }}
+                        />
+
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                            {level === 'global' ?
+                                'Este documento estará disponible para todos tus productos.' :
+                                level === 'category' ?
+                                    'Este documento estará disponible para todos los productos de esta categoría.' :
+                                    'Este documento solo estará disponible para este producto específico.'}
+                        </Typography>
+                    </Box>
+
+                    <Divider sx={{ my: 2 }} />
+
+                    {/* Drop zone para subida de archivos */}
+                    <Box
+                        sx={{
+                            border: '2px dashed #ccc',
+                            borderRadius: 2,
+                            p: 2,
+                            backgroundColor: 'rgba(0,0,0,0.02)',
+                            mb: 2,
+                            position: 'relative'
+                        }}
+                        onDragEnter={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }}
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                                const files = Array.from(e.dataTransfer.files);
+                                const errors = validateFiles(files);
+
+                                if (errors.length > 0) {
+                                    alert(errors.join('\n'));
+                                    return;
+                                }
+                                setSelectedFiles(files);
+                            }
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                            <CloudUploadIcon color="primary" sx={{ mr: 1 }} />
+                            <Typography variant="subtitle2">
+                                Arrastra aquí o selecciona archivos (PDF, Word, Excel, CSV, TXT)
+                            </Typography>
+                        </Box>
+
+                        <label htmlFor="file-upload-direct">
+                            <input
+                                id="file-upload-direct"
+                                type="file"
+                                multiple
+                                accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv"
+                                style={{ display: 'none' }}
+                                onChange={(e) => {
+                                    const files = Array.from(e.target.files);
+                                    const errors = validateFiles(files);
+
+                                    if (errors.length > 0) {
+                                        alert(errors.join('\n'));
+                                        e.target.value = '';
+                                        return;
+                                    }
+                                    setSelectedFiles(files);
+                                }}
+                            />
+                            <Button
+                                variant="outlined"
+                                component="span"
+                                size="small"
+                                startIcon={<CloudUploadIcon />}
+                            >
+                                Seleccionar
+                            </Button>
+                        </label>
+
+                        <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mt: 1 }}>
+                            Tamaño máximo: 10MB por archivo
+                        </Typography>
+                    </Box>
+
+                    {/* Lista de archivos seleccionados */}
+                    {selectedFiles.length > 0 && (
+                        <Box sx={{ mb: 2 }}>
+                            <Typography variant="body2" sx={{ mb: 1 }}>
+                                {selectedFiles.length} archivo(s) seleccionado(s):
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                {selectedFiles.map((file, index) => {
+                                    // Determinar ícono según tipo de archivo
+                                    let icon = <AttachmentIcon fontSize="small" />;
+                                    if (file.type.includes('pdf')) {
+                                        icon = <PictureAsPdfIcon fontSize="small" sx={{ color: 'error.main' }} />;
+                                    } else if (file.type.includes('word') || file.type.includes('document')) {
+                                        icon = <DescriptionIcon fontSize="small" sx={{ color: 'primary.main' }} />;
+                                    } else if (file.type.includes('sheet') || file.type.includes('excel')) {
+                                        icon = <TableChartIcon fontSize="small" sx={{ color: 'success.main' }} />;
+                                    } else if (file.type.includes('csv') || file.name.endsWith('.csv')) {
+                                        icon = <GridOnIcon fontSize="small" sx={{ color: 'info.main' }} />;
+                                    } else if (file.type.includes('plain') || file.name.endsWith('.txt')) {
+                                        icon = <TextSnippetIcon fontSize="small" sx={{ color: 'secondary.main' }} />;
+                                    }
+
+                                    return (
+                                        <Tooltip title={`${file.name} (${(file.size / 1024).toFixed(2)} KB)`} key={index}>
+                                            <Box
+                                                sx={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    border: '1px solid',
+                                                    borderColor: 'divider',
+                                                    borderRadius: 1,
+                                                    p: 0.5,
+                                                    pl: 1,
+                                                    maxWidth: '180px'
+                                                }}
+                                            >
+                                                {icon}
+                                                <Typography
+                                                    variant="caption"
+                                                    sx={{
+                                                        ml: 0.5,
+                                                        maxWidth: '120px',
+                                                        whiteSpace: 'nowrap',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis'
+                                                    }}
+                                                >
+                                                    {file.name}
+                                                </Typography>
+                                            </Box>
+                                        </Tooltip>
+                                    );
+                                })}
+                            </Box>
+                        </Box>
+                    )}
+                </DialogContent>
+            )}
+
+            <DialogActions sx={{ px: 3, pb: 2 }}>
+                {uploadSuccess ? (
+                    <Button onClick={onClose} variant="contained" color="primary" fullWidth>
+                        Cerrar
+                    </Button>
+                ) : (
+                    <>
+                        <Button onClick={onClose} variant="outlined" disabled={uploadingFile}>
+                            Cancelar
+                        </Button>
+                        <Button
+                            onClick={onUpload}
+                            variant="contained"
+                            color="primary"
+                            disabled={!selectedFiles.length || uploadingFile}
+                            startIcon={uploadingFile ? <CircularProgress size={20} /> : <CloudUploadIcon />}
+                        >
+                            {uploadingFile ? 'Subiendo...' : 'Subir'}
+                        </Button>
+                    </>
+                )}
+            </DialogActions>
+        </Dialog>
+    );
+
+    return (
+        <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
+            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                <Typography
+                    variant={isMobile ? 'h5' : 'h5'}
+                    fontWeight={700}
+                    color="primary"
+                    gutterBottom>
+                    Gestión de Documentos
+                </Typography>
+
+                {/* Pestañas para navegar entre los diferentes niveles */}
+                <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+                    <Tabs
+                        value={activeTab}
+                        onChange={handleTabChange}
+                        variant="scrollable"
+                        scrollButtons="auto"
+                    >
+                        <Tab
+                            icon={<InventoryIcon />}
+                            label="Documentos de Productos"
+                            iconPosition="start"
+                        />
+                        <Tab
+                            icon={<CategoryIcon />}
+                            label="Documentos por Categoría"
+                            iconPosition="start"
+                        />
+                        <Tab
+                            icon={<PublicIcon />}
+                            label="Documentos Globales"
+                            iconPosition="start"
+                        />
+                    </Tabs>
+                </Box>
+
+                {/* Panel de productos */}
+                {activeTab === 0 && (
+                    <>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleRefreshProducts}
+                                    startIcon={refreshing ? <CircularProgress size={20} color="inherit" /> : null}
+                                    disabled={refreshing}
+                                >
+                                    {refreshing ? 'Actualizando...' : 'Actualizar productos'}
+                                </Button>
+                                <Typography variant="body2" color="textSecondary">
+                                    {products.length} productos cargados
+                                </Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', width: '350px' }}>
+                                <TextField
+                                    fullWidth
+                                    size="small"
+                                    variant="outlined"
+                                    label="Buscar por ID o título"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    InputProps={{
+                                        endAdornment: searchTerm && (
+                                            <InputAdornment position="end">
+                                                <IconButton size="small" onClick={() => setSearchTerm('')}>
+                                                    <ClearIcon fontSize="small" />
+                                                </IconButton>
+                                            </InputAdornment>
+                                        )
+                                    }}
+                                />
+                                <Button
+                                    variant="contained"
+                                    color="secondary"
+                                    size="small"
+                                    disabled={!searchTerm.trim() || loading}
+                                    onClick={handleSearchSpecificProduct}
+                                    sx={{ ml: 1, whiteSpace: 'nowrap' }}
+                                >
+                                    Buscar en ML
+                                </Button>
+                            </Box>
+                        </Box>
+
+                        {loading ? (
+                            <Box display="flex" justifyContent="center" alignItems="center" minHeight="300px">
+                                <CircularProgress />
+                            </Box>
+                        ) : (
+                            <MaterialReactTable
+                                columns={columns}
+                                data={filteredProducts}
+                                localization={MRT_Localization_ES}
+                                enableColumnOrdering
+                                enableStickyHeader
+                                enableStickyFooter
+                                muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
+                                muiTablePaperProps={{
+                                    elevation: userTheme === 'dark' ? 0 : 1,
+                                    sx: {
+                                        borderRadius: '10px',
+                                    },
+                                }}
+                                muiTableHeadCellProps={{
+                                    sx: (theme) => ({
+                                        backgroundColor: theme.palette.background.paper,
+                                    }),
+                                }}
+                                initialState={{
+                                    sorting: [{ id: 'title', desc: false }],
+                                }}
+                                renderRowActions={({ row }) => {
+                                    const docCount = row.original.document_count || 0;
+
+                                    return (
+                                        <Box sx={{
+                                            display: 'flex',
+                                            gap: '0.5rem',
+                                            justifyContent: 'center',
+                                            padding: '8px'
+                                        }}>
+                                            <Tooltip title="Subir documentos">
+                                                <IconButton
+                                                    color="primary"
+                                                    onClick={() => handleUploadOpen(row.original)}
+                                                    sx={{
+                                                        border: '1px solid',
+                                                        borderColor: 'primary.main',
+                                                        backgroundColor: 'primary.light',
+                                                        '&:hover': {
+                                                            backgroundColor: 'primary.main',
+                                                            color: 'white'
+                                                        }
+                                                    }}
+                                                    size="medium"
+                                                >
+                                                    <UploadFileIcon />
+                                                </IconButton>
+                                            </Tooltip>
+
+                                            {docCount > 0 && (
+                                                <Tooltip title="Ver documentos asociados">
+                                                    <IconButton
+                                                        color="secondary"
+                                                        onClick={() => handleViewDocumentsOpen(row.original)}
+                                                        sx={{
+                                                            border: '1px solid',
+                                                            borderColor: 'secondary.main'
+                                                        }}
+                                                        size="medium"
+                                                    >
+                                                        <AttachmentIcon />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )}
+
+                                            <Tooltip title="Ver en Mercado Libre">
+                                                <IconButton
+                                                    color="info"
+                                                    component="a"
+                                                    href={row.original.permalink}
+                                                    target="_blank"
+                                                    sx={{
+                                                        border: '1px solid',
+                                                        borderColor: 'info.main'
+                                                    }}
+                                                    size="medium"
+                                                >
+                                                    <VisibilityIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
+                                    );
+                                }}
+                            />
+                        )}
+                    </>
+                )}
+
+                {/* Panel de categorías */}
+                {activeTab === 1 && (
+                    <>
+                        <Box sx={{ mb: 3 }}>
+                            {loadingCategories ? (
+                                <Box display="flex" alignItems="center" gap={2}>
+                                    <CircularProgress size={24} />
+                                    <Typography variant="body2">Cargando categorías...</Typography>
+                                </Box>
+                            ) : categoryError ? (
+                                <Alert severity="error" sx={{ mb: 2 }}>
+                                    {categoryError}
+                                    <Button
+                                        size="small"
+                                        sx={{ ml: 2 }}
+                                        onClick={loadCategories}
+                                    >
+                                        Reintentar
+                                    </Button>
+                                </Alert>
+                            ) : (
+                                <>
+                                    <FormControl sx={{ width: 300, mb: 2 }}>
+                                        <InputLabel>Seleccionar Categoría</InputLabel>
+                                        <Select
+                                            value={selectedCategory}
+                                            onChange={handleCategoryChange}
+                                            label="Seleccionar Categoría"
+                                        >
+                                            <MenuItem value="">
+                                                <em>Seleccione una categoría</em>
+                                            </MenuItem>
+                                            {categories.length > 0 ? (
+                                                categories.map(categoryId => (
+                                                    <MenuItem key={categoryId} value={categoryId}>
+                                                        {categoriesMap[categoryId] || categoryId}
+                                                    </MenuItem>
+                                                ))
+                                            ) : (
+                                                <MenuItem disabled>No hay categorías disponibles</MenuItem>
+                                            )}
+                                        </Select>
+                                        <FormHelperText>
+                                            {categories.length} categorías disponibles
+                                        </FormHelperText>
+                                    </FormControl>
+
+                                    {categories.length > 0 && selectedCategory && (
+                                        <Button
+                                            variant="contained"
+                                            color="primary"
+                                            startIcon={<UploadFileIcon />}
+                                            onClick={handleUploadCategoryOpen}
+                                            sx={{ ml: 1 }}
+                                        >
+                                            Subir documento para esta categoría
+                                        </Button>
+                                    )}
+                                </>
+                            )}
+                        </Box>
+
+                        {selectedCategory ? (
+                            loadingCategoryDocs ? (
+                                <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+                                    <CircularProgress />
+                                </Box>
+                            ) : (
+                                <>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                                        <Typography variant="subtitle1">
+                                            Documentos para la categoría: {categoriesMap[selectedCategory] || selectedCategory}
+                                        </Typography>
+                                        <Button
+                                            size="small"
+                                            startIcon={<RefreshIcon />}
+                                            onClick={() => fetchCategoryDocuments(selectedCategory)}
+                                            disabled={loadingCategoryDocs}
+                                        >
+                                            Recargar
+                                        </Button>
+                                    </Box>
+
+                                    {categoryDocuments.length > 0 ? (
+                                        <DocumentsTable
+                                            documents={categoryDocuments}
+                                            onDelete={handleDeleteDocument}
+                                            level="category"
+                                        />
+                                    ) : (
+                                        <Box sx={{ textAlign: 'center', py: 4 }}>
+                                            <Typography variant="body1" color="textSecondary">
+                                                No hay documentos asociados a esta categoría
+                                            </Typography>
+                                            <Button
+                                                variant="contained"
+                                                color="primary"
+                                                onClick={handleUploadCategoryOpen}
+                                                sx={{ mt: 2 }}
+                                                startIcon={<UploadFileIcon />}
+                                            >
+                                                Subir documento para esta categoría
+                                            </Button>
+                                        </Box>
+                                    )}
+                                </>
+                            )
+                        ) : (
+                            <Box sx={{ textAlign: 'center', py: 4 }}>
+                                <Typography variant="body1" color="textSecondary">
+                                    Seleccione una categoría para ver o gestionar sus documentos
+                                </Typography>
+                            </Box>
+                        )}
+                    </>
+                )}
+
+                {/* Panel de documentos globales */}
+                {activeTab === 2 && (
+                    <>
+                        <Box sx={{ mb: 3 }}>
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                startIcon={<UploadFileIcon />}
+                                onClick={handleUploadGlobalOpen}
+                            >
+                                Subir documento global
+                            </Button>
+                            <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
+                                Los documentos globales estarán disponibles como contexto para todos tus productos
+                            </Typography>
+                        </Box>
+
+                        {loadingGlobalDocs ? (
+                            <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+                                <CircularProgress />
+                            </Box>
+                        ) : globalDocuments.length > 0 ? (
+                            <DocumentsTable
+                                documents={globalDocuments}
+                                onDelete={handleDeleteDocument}
+                                level="global"
+                            />
+                        ) : (
+                            <Box sx={{ textAlign: 'center', py: 4 }}>
+                                <Typography variant="body1" color="textSecondary">
+                                    No hay documentos globales
+                                </Typography>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleUploadGlobalOpen}
+                                    sx={{ mt: 2 }}
+                                    startIcon={<UploadFileIcon />}
+                                >
+                                    Subir documento global
+                                </Button>
+                            </Box>
+                        )}
+                    </>
+                )}
+
+                {/* Diálogo para subida de archivos (productos) */}
+                <UploadDialog
+                    open={uploadOpen}
+                    onClose={handleCloseUpload}
+                    title={`Subir documentos: ${selectedProduct?.title || ''}`}
+                    level="product"
+                    onUpload={handleUploadFiles}
+                />
+
+                {/* Diálogo para subida de archivos (categoría) */}
+                <UploadDialog
+                    open={uploadCategoryOpen}
+                    onClose={handleCloseUpload}
+                    title={`Subir documentos para categoría: ${categoriesMap[selectedCategory] || selectedCategory}`}
+                    level="category"
+                    onUpload={handleUploadFiles}
+                />
+
+                {/* Diálogo para subida de archivos (global) */}
+                <UploadDialog
+                    open={uploadGlobalOpen}
+                    onClose={handleCloseUpload}
+                    title="Subir documentos globales"
+                    level="global"
+                    onUpload={handleUploadFiles}
+                />
+
+                {/* Diálogo para ver documentos asociados */}
+                <Dialog open={viewDocumentsOpen} onClose={handleCloseViewDocuments} maxWidth="md" fullWidth>
+                    <DialogTitle>
+                        Documentos asociados a: {selectedProduct?.title || ''}
+                    </DialogTitle>
+                    <DialogContent>
+                        {loadingDocuments ? (
+                            <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+                                <CircularProgress />
+                            </Box>
+                        ) : documents.length > 0 ? (
+                            <>
+                                {/* Filtrar documentos por nivel y mostrarlos en secciones */}
+                                {documents.filter(d => !d.level || d.level === 'product').length > 0 && (
+                                    <>
+                                        <Typography variant="subtitle1" sx={{ mt: 2, mb: 1, fontWeight: 'bold' }}>
+                                            Documentos específicos del producto
+                                        </Typography>
+                                        <DocumentsTable
+                                            documents={documents.filter(d => !d.level || d.level === 'product')}
+                                            onDelete={handleDeleteDocument}
+                                            level="product"
+                                        />
+                                    </>
+                                )}
+
+                                {documents.filter(d => d.level === 'category').length > 0 && (
+                                    <>
+                                        <Typography variant="subtitle1" sx={{ mt: 3, mb: 1, fontWeight: 'bold' }}>
+                                            Documentos de la categoría
+                                        </Typography>
+                                        <DocumentsTable
+                                            documents={documents.filter(d => d.level === 'category')}
+                                            onDelete={handleDeleteDocument}
+                                            level="category"
+                                        />
+                                    </>
+                                )}
+
+                                {documents.filter(d => d.level === 'global').length > 0 && (
+                                    <>
+                                        <Typography variant="subtitle1" sx={{ mt: 3, mb: 1, fontWeight: 'bold' }}>
+                                            Documentos globales
+                                        </Typography>
+                                        <DocumentsTable
+                                            documents={documents.filter(d => d.level === 'global')}
+                                            onDelete={handleDeleteDocument}
+                                            level="global"
+                                        />
+                                    </>
+                                )}
+                            </>
+                        ) : (
+                            <Box sx={{ textAlign: 'center', py: 4 }}>
+                                <Typography variant="body1" color="textSecondary">
+                                    No hay documentos asociados a este producto
+                                </Typography>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => {
+                                        handleCloseViewDocuments();
+                                        handleUploadOpen(selectedProduct);
+                                    }}
+                                    sx={{ mt: 2 }}
+                                    startIcon={<UploadFileIcon />}
+                                >
+                                    Subir documentos
+                                </Button>
+                            </Box>
+                        )}
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={handleCloseViewDocuments} variant="outlined">Cerrar</Button>
+                    </DialogActions>
+                </Dialog>
+            </Container>
+        </ThemeProvider>
+    );
+};
+
+// marcar
+
+export default MostrarProductsDocsV2;

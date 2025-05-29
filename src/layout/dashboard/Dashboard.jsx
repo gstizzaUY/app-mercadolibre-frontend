@@ -56,12 +56,14 @@ import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto
 import Chat from '../../paginas/Chat/Chat';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import MostrarProductsDocs from '../../paginas/MostrarProductsDocs';
+import MostrarProductsDocsV2 from '../../paginas/MostrarProductsDocsV2';
 import MostrarVentas from '../../paginas/MostrarVentas';
 
 // Lista de IDs de usuarios con acceso a subir documentos
 const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
   1367850269,  // TTEST25875
-  145164612   // KODEK
+  145164612,  // KODEK
+  425901767  // LA ESPUMERIA
 ];
 
 // Lista de IDs de usuarios con acceso al listado de ventas
@@ -279,6 +281,7 @@ function DashboardContent() {
   const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
   const [mostrarChat, setMostrarChat] = useState(false);
   const [mostrarProductsDocs, setMostrarProductsDocs] = useState(false);
+  const [mostrarProductsDocsV2, setMostrarProductsDocsV2] = useState(false);
   const [mostrarVentas, setMostrarVentas] = useState(false);
 
 
@@ -426,7 +429,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarPreguntas(true);
@@ -436,6 +439,7 @@ function DashboardContent() {
       alert("Para acceder a las preguntas por responder, debe tener una suscripción activa");
     }
   };
+
   const handleMostrarConfiguracion = () => {
     setMostrarAppUsers(false);
     setMostrarPreguntas(false);
@@ -445,7 +449,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarConfiguracion(true);
@@ -455,6 +459,7 @@ function DashboardContent() {
       alert("Para acceder a la configuración de la cuenta, debe tener una suscripción activa");
     }
   };
+
   const handleMostrarRespuestasChatGPT = () => {
     setMostrarAppUsers(false);
     setMostrarPreguntas(false);
@@ -464,7 +469,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarRespuestas_ChatGPT(true);
@@ -474,6 +479,7 @@ function DashboardContent() {
       alert("Para acceder a las respuestas de ChatGPT, debe tener una suscripción activa");
     }
   };
+
   const handleMostrarCuenta = () => {
     setMostrarAppUsers(false);
     setMostrarPreguntas(false);
@@ -483,10 +489,11 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarDashboard(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     setMostrarCuenta(true);
   };
+
   const handleMostrarDashboard = () => {
     setMostrarAppUsers(false);
     setMostrarPreguntas(false);
@@ -496,7 +503,7 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarDashboard(true);
@@ -516,7 +523,7 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     setMostrarAppUsers(true);
   };
@@ -529,7 +536,7 @@ function DashboardContent() {
     setMostrarDashboard(false);
     setMostrarAppUsers(false);
     setMostrarInformePreguntasPorProducto(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarChat(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
@@ -550,7 +557,7 @@ function DashboardContent() {
     setMostrarAppUsers(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarChat(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarInformePreguntasPorProducto(true);
@@ -570,7 +577,7 @@ function DashboardContent() {
     setMostrarAppUsers(false);
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     setMostrarVentas(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarChat(true);
@@ -592,6 +599,7 @@ function DashboardContent() {
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
     setMostrarVentas(false);
+    setMostrarProductsDocsV2(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarProductsDocs(true);
     }
@@ -611,13 +619,33 @@ function DashboardContent() {
     setMostrarInformePreguntasDetalladas(false);
     setMostrarInformePreguntasPorProducto(false);
     setMostrarChat(false);
-    setMostrarProductsDocs(false);
+    setMostrarProductsDocsV2(false);
     if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
       setMostrarVentas(true);
     }
     else {
       setMostrarVentas(false);
       alert("Para acceder a las ventas, debe tener una suscripción activa");
+    }
+  }
+
+  const handleMostrarProductsDocsV2 = () => {
+    setMostrarPreguntas(false);
+    setMostrarConfiguracion(false);
+    setMostrarRespuestas_ChatGPT(false);
+    setMostrarCuenta(false);
+    setMostrarDashboard(false);
+    setMostrarAppUsers(false);
+    setMostrarInformePreguntasDetalladas(false);
+    setMostrarInformePreguntasPorProducto(false);
+    setMostrarChat(false);
+    setMostrarVentas(false);
+    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+      setMostrarProductsDocsV2(true);
+    }
+    else {
+      setMostrarProductsDocsV2(false);
+      alert("Para acceder a los documentos de productos, debe tener una suscripción activa");
     }
   }
 
@@ -712,11 +740,18 @@ function DashboardContent() {
                 <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
                   Documentos IA
                 </ListSubheader>
-                <ListItemButton onClick={handleMostrarProductsDocs}>
+                {/* <ListItemButton onClick={handleMostrarProductsDocs}>
                   <ListItemIcon>
                     <DescriptionIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
                   </ListItemIcon>
                   <ListItemText primary="Documentos" />
+                </ListItemButton> */}
+
+                <ListItemButton onClick={handleMostrarProductsDocsV2}>
+                  <ListItemIcon>
+                    <PostAddIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                  </ListItemIcon>
+                  <ListItemText primary="Documentos V2" />
                 </ListItemButton>
               </>
             ) : null}
@@ -813,7 +848,7 @@ function DashboardContent() {
                     mostrarInformePreguntasDetalladas ? <PreguntasDetalladas /> :
                       mostrarInformePreguntasPorProducto ? <PreguntasPorProducto /> :
                         mostrarChat ? <Chat /> :
-                          mostrarProductsDocs ? <MostrarProductsDocs /> :
+                            mostrarProductsDocsV2 ? <MostrarProductsDocsV2 /> :
                             mostrarVentas ? <MostrarVentas /> :
                               mostrarDashboard ?
                                 <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
