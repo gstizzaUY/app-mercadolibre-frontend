@@ -62,8 +62,9 @@ import MostrarVentas from '../../paginas/MostrarVentas';
 // Lista de IDs de usuarios con acceso a subir documentos
 const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
   1367850269,  // TTEST25875
-  145164612,  // KODEK
-  425901767  // LA ESPUMERIA
+  145164612,   // KODEK
+  425901767,   // LA ESPUMERIA
+  2004876920   // CATRIEL MERCURIO
 ];
 
 // Lista de IDs de usuarios con acceso al listado de ventas
@@ -79,8 +80,9 @@ const USUARIOS_AUTORIZADOS_VENTAS = [
   529086934,   // TOTO9207212
   182800948,   // ALLPOWER
   104045895,   // FREEACCESORIOS
-  2255242312,   // SANUP
-  425901767    // LA ESPUMERIA
+  2255242312,  // SANUP
+  425901767,   // LA ESPUMERIA
+  2004876920   // CATRIEL MERCURIO
 ];
 
 const drawerWidth = 240;
