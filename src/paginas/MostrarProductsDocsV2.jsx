@@ -199,164 +199,174 @@ const MostrarProductsDocsV2 = () => {
 
     // Cargar categorías 
     const loadCategories = async () => {
+    try {
+        setLoadingCategories(true);
+        setCategoryError(null);
+        const token = localStorage.getItem('token');
+        const sellerId = usuario.mercadolibre?.user?.user_id;
+
+        if (!sellerId) {
+            setCategoryError('No se encontró ID de vendedor. Por favor verifica tu conexión con Mercado Libre.');
+            return;
+        }
+
+        console.log('Cargando categorías para el vendedor:', sellerId);
+
+        // PASO 1: Obtener todas las categorías de los productos
+        const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        // Extraer categorías únicas de los productos
+        const categoryMap = {};
+        const uniqueCategoryIds = new Set();
+        let hasCategories = false;
+
+        if (productsData && productsData.products && productsData.products.length > 0) {
+            productsData.products.forEach(product => {
+                if (product.category_id) {
+                    categoryMap[product.category_id] = product.category_name || product.category_id;
+                    uniqueCategoryIds.add(product.category_id);
+                    hasCategories = true;
+                }
+            });
+        }
+
+        // PASO 2: Obtener categorías con documentos
         try {
-            setLoadingCategories(true);
-            setCategoryError(null);
-            const token = localStorage.getItem('token');
-            const sellerId = usuario.mercadolibre?.user?.user_id;
-
-            if (!sellerId) {
-                setCategoryError('No se encontró ID de vendedor. Por favor verifica tu conexión con Mercado Libre.');
-                return;
-            }
-
-            console.log('Cargando categorías para el vendedor:', sellerId);
-
-            // PASO 1: Obtener todas las categorías de los productos
-            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+            const { data: apiResponse } = await clienteAxios.get(`/v2/documents/categories/${sellerId}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            // Extraer categorías únicas de los productos
-            const categoryMap = {};
-            const uniqueCategoryIds = new Set();
-            let hasCategories = false;
+            console.log('Respuesta de categorías con documentos:', apiResponse);
 
-            if (productsData && productsData.products && productsData.products.length > 0) {
-                productsData.products.forEach(product => {
-                    if (product.category_id) {
-                        categoryMap[product.category_id] = product.category_name || product.category_id;
-                        uniqueCategoryIds.add(product.category_id);
-                        hasCategories = true;
-                    }
-                });
-            }
+            // Procesar categorías con documentos y agregarlas al mapa si no existen
+            let extractedData = [];
 
-            // PASO 2: Obtener categorías con documentos
-            try {
-                const { data: apiResponse } = await clienteAxios.get(`/v2/documents/categories/${sellerId}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                console.log('Respuesta de categorías con documentos:', apiResponse);
-
-                // Procesar categorías con documentos y agregarlas al mapa si no existen
-                let extractedData = [];
-
-                if (Array.isArray(apiResponse)) {
-                    extractedData = apiResponse;
-                } else if (typeof apiResponse === 'object' && apiResponse !== null) {
-                    if (apiResponse.categories && Array.isArray(apiResponse.categories)) {
-                        extractedData = apiResponse.categories;
-                    } else if (apiResponse.documents && Array.isArray(apiResponse.documents)) {
-                        extractedData = apiResponse.documents;
-                    } else if (apiResponse.data && Array.isArray(apiResponse.data)) {
-                        extractedData = apiResponse.data;
-                    } else if (apiResponse.results && Array.isArray(apiResponse.results)) {
-                        extractedData = apiResponse.results;
-                    } else {
-                        // Intentar convertir el objeto en un array de categorías
-                        const possibleCategories = [];
-                        for (const key in apiResponse) {
-                            if (typeof apiResponse[key] === 'object' && apiResponse[key] !== null) {
-                                possibleCategories.push({
-                                    category_id: key,
-                                    category_name: apiResponse[key].name || key
-                                });
-                            }
-                        }
-
-                        if (possibleCategories.length > 0) {
-                            extractedData = possibleCategories;
-                        }
-                    }
-                }
-
-                // Agregar categorías con documentos al mapa y al conjunto
-                extractedData.forEach(item => {
-                    let categoryId = null;
-                    let categoryName = null;
-
-                    // Intentar diferentes propiedades para el ID
-                    if (item.category_id) categoryId = item.category_id;
-                    else if (item.categoryId) categoryId = item.categoryId;
-                    else if (item._id) categoryId = item._id;
-                    else if (item.id) categoryId = item.id;
-                    else if (item.category && item.category.id) categoryId = item.category.id;
-
-                    // Si todavía no hay ID y el item es un string, usarlo como ID
-                    if (!categoryId && typeof item === 'string') categoryId = item;
-
-                    // Intentar diferentes propiedades para el nombre
-                    if (item.category_name) categoryName = item.category_name;
-                    else if (item.categoryName) categoryName = item.categoryName;
-                    else if (item.name) categoryName = item.name;
-                    else if (item.category && item.category.name) categoryName = item.category.name;
-
-                    // Si no hay nombre, usar el ID como nombre
-                    if (!categoryName && categoryId) categoryName = categoryId;
-
-                    // Solo procesar si tenemos ID
-                    if (categoryId) {
-                        categoryMap[categoryId] = categoryName;
-                        uniqueCategoryIds.add(categoryId);
-                        hasCategories = true;
-                    }
-                });
-            } catch (catError) {
-                console.warn('Error al obtener categorías con documentos, usando solo categorías de productos:', catError);
-            }
-
-            // PASO 3: NUEVO - Obtener nombres reales de categorías desde MercadoLibre
-            const categoryIds = Array.from(uniqueCategoryIds);
-            const enhancedCategoryMap = { ...categoryMap };
-
-            // Obtener nombres reales de las categorías desde MercadoLibre
-            await Promise.all(categoryIds.map(async (categoryId) => {
-                try {
-                    const { data } = await clienteAxios.get(`/v2/documents/proxy/categories/${categoryId}`, {
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        params: { seller_id: sellerId } // Añadir seller_id como parámetro de consulta
-                    });
-
-                    if (data && data.name) {
-                        // Usar el display_name si está disponible, o crear uno personalizado
-                        enhancedCategoryMap[categoryId] = data.display_name || `${data.name} - ${categoryId}`;
-                        console.log(`Categoría ${categoryId} → ${data.name}`);
-                    }
-                } catch (error) {
-                    console.warn(`No se pudo obtener el nombre de la categoría ${categoryId}:`, error.message);
-                    // Mantener el nombre original si hay error
-                }
-            }));
-
-            // Generar la lista final de categorías
-            if (hasCategories) {
-                console.log(`Total de categorías disponibles: ${categoryIds.length}`);
-
-                setCategories(categoryIds);
-                setCategoriesMap(enhancedCategoryMap);
-
-                // Si hay una categoría seleccionada anteriormente, intentar mantenerla
-                if (selectedCategory && categoryIds.includes(selectedCategory)) {
-                    fetchCategoryDocuments(selectedCategory);
+            if (Array.isArray(apiResponse)) {
+                extractedData = apiResponse;
+            } else if (typeof apiResponse === 'object' && apiResponse !== null) {
+                if (apiResponse.categories && Array.isArray(apiResponse.categories)) {
+                    extractedData = apiResponse.categories;
+                } else if (apiResponse.documents && Array.isArray(apiResponse.documents)) {
+                    extractedData = apiResponse.documents;
+                } else if (apiResponse.data && Array.isArray(apiResponse.data)) {
+                    extractedData = apiResponse.data;
+                } else if (apiResponse.results && Array.isArray(apiResponse.results)) {
+                    extractedData = apiResponse.results;
                 } else {
-                    // Seleccionar la primera categoría automáticamente
-                    setSelectedCategory(categoryIds[0]);
-                    fetchCategoryDocuments(categoryIds[0]);
+                    // Intentar convertir el objeto en un array de categorías
+                    const possibleCategories = [];
+                    for (const key in apiResponse) {
+                        if (typeof apiResponse[key] === 'object' && apiResponse[key] !== null) {
+                            possibleCategories.push({
+                                category_id: key,
+                                category_name: apiResponse[key].name || key
+                            });
+                        }
+                    }
+
+                    if (possibleCategories.length > 0) {
+                        extractedData = possibleCategories;
+                    }
                 }
-            } else {
-                setCategoryError('No se encontraron categorías disponibles en tus productos.');
-                setCategories([]);
-                setCategoriesMap({});
             }
-        } catch (error) {
-            console.error('Error al cargar categorías:', error);
-            setCategoryError(`Error al cargar categorías: ${error.response?.data?.message || error.message}`);
-        } finally {
-            setLoadingCategories(false);
+
+            // Agregar categorías con documentos al mapa y al conjunto
+            extractedData.forEach(item => {
+                let categoryId = null;
+                let categoryName = null;
+
+                // Intentar diferentes propiedades para el ID
+                if (item.category_id) categoryId = item.category_id;
+                else if (item.categoryId) categoryId = item.categoryId;
+                else if (item._id) categoryId = item._id;
+                else if (item.id) categoryId = item.id;
+                else if (item.category && item.category.id) categoryId = item.category.id;
+
+                // Si todavía no hay ID y el item es un string, usarlo como ID
+                if (!categoryId && typeof item === 'string') categoryId = item;
+
+                // Intentar diferentes propiedades para el nombre
+                if (item.category_name) categoryName = item.category_name;
+                else if (item.categoryName) categoryName = item.categoryName;
+                else if (item.name) categoryName = item.name;
+                else if (item.category && item.category.name) categoryName = item.category.name;
+
+                // Si no hay nombre, usar el ID como nombre
+                if (!categoryName && categoryId) categoryName = categoryId;
+
+                // Solo procesar si tenemos ID
+                if (categoryId) {
+                    categoryMap[categoryId] = categoryName;
+                    uniqueCategoryIds.add(categoryId);
+                    hasCategories = true;
+                }
+            });
+        } catch (catError) {
+            console.warn('Error al obtener categorías con documentos, usando solo categorías de productos:', catError);
         }
-    };
+
+        // PASO 3: NUEVO - Obtener nombres reales de categorías desde MercadoLibre
+        const categoryIds = Array.from(uniqueCategoryIds);
+        const enhancedCategoryMap = { ...categoryMap };
+
+        // Obtener nombres reales de las categorías desde MercadoLibre
+        await Promise.all(categoryIds.map(async (categoryId) => {
+            try {
+                const { data } = await clienteAxios.get(`/v2/documents/proxy/categories/${categoryId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    params: { seller_id: sellerId }
+                });
+
+                if (data && data.name) {
+                    // Usar el display_name si está disponible, o crear uno personalizado
+                    enhancedCategoryMap[categoryId] = data.display_name || `${data.name} - ${categoryId}`;
+                    console.log(`Categoría ${categoryId} → ${data.name}`);
+                }
+            } catch (error) {
+                console.warn(`No se pudo obtener el nombre de la categoría ${categoryId}:`, error.message);
+                // Mantener el nombre original si hay error
+            }
+        }));
+
+        // PASO 4: ORDENAR CATEGORÍAS ALFABÉTICAMENTE POR NOMBRE
+        if (hasCategories) {
+            console.log(`Total de categorías disponibles: ${categoryIds.length}`);
+
+            // Ordenar categorías alfabéticamente por su nombre
+            const sortedCategoryIds = categoryIds.sort((a, b) => {
+                const nameA = (enhancedCategoryMap[a] || a).toLowerCase();
+                const nameB = (enhancedCategoryMap[b] || b).toLowerCase();
+                return nameA.localeCompare(nameB, 'es', { 
+                    numeric: true, 
+                    sensitivity: 'base' 
+                });
+            });
+
+            setCategories(sortedCategoryIds);
+            setCategoriesMap(enhancedCategoryMap);
+
+            // Si hay una categoría seleccionada anteriormente, intentar mantenerla
+            if (selectedCategory && sortedCategoryIds.includes(selectedCategory)) {
+                fetchCategoryDocuments(selectedCategory);
+            } else {
+                // Seleccionar la primera categoría automáticamente (ahora será la primera alfabéticamente)
+                setSelectedCategory(sortedCategoryIds[0]);
+                fetchCategoryDocuments(sortedCategoryIds[0]);
+            }
+        } else {
+            setCategoryError('No se encontraron categorías disponibles en tus productos.');
+            setCategories([]);
+            setCategoriesMap({});
+        }
+    } catch (error) {
+        console.error('Error al cargar categorías:', error);
+        setCategoryError(`Error al cargar categorías: ${error.response?.data?.message || error.message}`);
+    } finally {
+        setLoadingCategories(false);
+    }
+};
 
     // Recuperar productos del usuario
     useEffect(() => {
