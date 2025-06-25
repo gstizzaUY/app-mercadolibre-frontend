@@ -315,11 +315,13 @@ const MostrarProductsDocsV2 = () => {
             await Promise.all(categoryIds.map(async (categoryId) => {
                 try {
                     const { data } = await clienteAxios.get(`/v2/documents/proxy/categories/${categoryId}`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        params: { seller_id: sellerId } // Añadir seller_id como parámetro de consulta
                     });
 
                     if (data && data.name) {
-                        enhancedCategoryMap[categoryId] = `${data.name} (${categoryId})`;
+                        // Usar el display_name si está disponible, o crear uno personalizado
+                        enhancedCategoryMap[categoryId] = data.display_name || `${data.name} - ${categoryId}`;
                         console.log(`Categoría ${categoryId} → ${data.name}`);
                     }
                 } catch (error) {
