@@ -1,5 +1,3 @@
-// configuración de la barra lateral y el contenido principal del dashboard
-import * as React from 'react';
 import { useEffect, useState, useRef } from 'react';
 import { styled, createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -32,14 +30,9 @@ import ListItemText from '@mui/material/ListItemText';
 import ListSubheader from '@mui/material/ListSubheader';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
-import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import DescriptionIcon from '@mui/icons-material/Description';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
-import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import AssessmentIcon from '@mui/icons-material/Assessment';
-import NotificationImportantIcon from '@mui/icons-material/NotificationImportant';
 import EditNotificationsIcon from '@mui/icons-material/EditNotifications';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MostrarPreguntas from '../../paginas/MostrarPreguntas';
@@ -55,7 +48,6 @@ import PreguntasDetalladas from '../../components/Informes/PreguntasDetalladas';
 import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto';
 import Chat from '../../paginas/Chat/Chat';
 import PostAddIcon from '@mui/icons-material/PostAdd';
-import MostrarProductsDocs from '../../paginas/MostrarProductsDocs';
 import MostrarProductsDocsV2 from '../../paginas/MostrarProductsDocsV2';
 import MostrarVentas from '../../paginas/MostrarVentas';
 
@@ -67,7 +59,10 @@ const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
   2004876920,  // CATRIEL MERCURIO
   522356525,   // BELCORP CHILE
   522343464,   // BELCORP COLOMBIA
-  227892423    // SPRINGWALL
+  227892423,   // SPRINGWALL
+  256324891,   // PILISAR ARGENTINA
+  256189964,   // NEWSAN
+  2587221833   // TIENDAMOTOROLAOFICIAL
 ];
 
 // Lista de IDs de usuarios con acceso al listado de ventas
@@ -76,9 +71,9 @@ const USUARIOS_AUTORIZADOS_VENTAS = [
   145164612,   // KODEK
   243957260,   // PRACTILED
   296728610,   // SUONO ARGENTINA
-  119023482,   // ALLSHOP24
-  73217706,    // MCCARS
-  86586336,    // ROTTPARTS
+  // 119023482,   // ALLSHOP24
+  // 73217706,    // MCCARS
+  // 86586336,    // ROTTPARTS
   154503522,   // SPOTCOMPRAS
   529086934,   // TOTO9207212
   182800948,   // ALLPOWER
@@ -86,9 +81,12 @@ const USUARIOS_AUTORIZADOS_VENTAS = [
   2255242312,  // SANUP
   425901767,   // LA ESPUMERIA
   2004876920,  // CATRIEL MERCURIO
-  522356525,   // BELCORP CHILE
-  522343464,   // BELCORP COLOMBIA
-  227892423    // SPRINGWALL
+  // 522356525,   // BELCORP CHILE
+  // 522343464,   // BELCORP COLOMBIA
+  // 227892423    // SPRINGWALL
+  256324891,   // PILISAR ARGENTINA
+  256189964,   // NEWSAN
+  2587221833  // TIENDAMOTOROLAOFICIAL
 ];
 
 const drawerWidth = 240;
@@ -275,12 +273,13 @@ function DashboardContent() {
   const [mostrarCuenta, setMostrarCuenta] = useState(false);
   const [mostrarDashboard, setMostrarDashboard] = useState(true);
   const [mostrarAppUsers, setMostrarAppUsers] = useState(false);
-  const { usuario, setUsuario } = useUsuario();
+  const { usuario } = useUsuario();
   const { preguntasPorResponder, setPreguntasPorResponder } = useUsuario();
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  // const [soundEnabled, setSoundEnabled] = useState(false);
+  const { soundEnabled, setSoundEnabled } = useUsuario();
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
@@ -288,7 +287,6 @@ function DashboardContent() {
   const [mostrarInformePreguntasDetalladas, setMostrarInformePreguntasDetalladas] = useState(false);
   const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
   const [mostrarChat, setMostrarChat] = useState(false);
-  const [mostrarProductsDocs, setMostrarProductsDocs] = useState(false);
   const [mostrarProductsDocsV2, setMostrarProductsDocsV2] = useState(false);
   const [mostrarVentas, setMostrarVentas] = useState(false);
 
@@ -347,6 +345,7 @@ function DashboardContent() {
         setNumNot(numNot - 1);
         setPreguntasPorResponder(preguntasPorResponder);
         setPreguntasRespondidas(preguntasRespondidas);
+        console.log("Mensaje recibido:", msg);
       });
 
       socketRef.current.on('connect_error', (err) => {
@@ -364,7 +363,7 @@ function DashboardContent() {
       //   const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
       //   console.log("Ventas filtradas:", ventasFiltradas);
       // });
-    };
+    }
 
     return () => {
       if (socketRef.current) {
@@ -556,66 +555,45 @@ function DashboardContent() {
     }
   };
 
-  const handleMostrarInformePreguntasPorProducto = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarAppUsers(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarChat(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarInformePreguntasPorProducto(true);
-    }
-    else {
-      setMostrarInformePreguntasPorProducto(false);
-      alert("Para acceder al informe de preguntas por producto, debe tener una suscripción activa");
-    }
-  };
+  // const handleMostrarInformePreguntasPorProducto = () => {
+  //   setMostrarPreguntas(false);
+  //   setMostrarConfiguracion(false);
+  //   setMostrarRespuestas_ChatGPT(false);
+  //   setMostrarCuenta(false);
+  //   setMostrarDashboard(false);
+  //   setMostrarAppUsers(false);
+  //   setMostrarInformePreguntasDetalladas(false);
+  //   setMostrarChat(false);
+  //   setMostrarProductsDocsV2(false);
+  //   setMostrarVentas(false);
+  //   if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+  //     setMostrarInformePreguntasPorProducto(true);
+  //   }
+  //   else {
+  //     setMostrarInformePreguntasPorProducto(false);
+  //     alert("Para acceder al informe de preguntas por producto, debe tener una suscripción activa");
+  //   }
+  // };
 
-  const handleMostrarChat = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarAppUsers(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarChat(true);
-    } else {
-      setMostrarChat(false);
-      alert("Para acceder al chat, debe tener una suscripción activa");
-    }
-  };
+  // const handleMostrarChat = () => {
+  //   setMostrarPreguntas(false);
+  //   setMostrarConfiguracion(false);
+  //   setMostrarRespuestas_ChatGPT(false);
+  //   setMostrarCuenta(false);
+  //   setMostrarDashboard(false);
+  //   setMostrarAppUsers(false);
+  //   setMostrarInformePreguntasDetalladas(false);
+  //   setMostrarInformePreguntasPorProducto(false);
+  //   setMostrarProductsDocsV2(false);
+  //   setMostrarVentas(false);
+  //   if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
+  //     setMostrarChat(true);
+  //   } else {
+  //     setMostrarChat(false);
+  //     alert("Para acceder al chat, debe tener una suscripción activa");
+  //   }
+  // };
 
-
-  const handleMostrarProductsDocs = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarAppUsers(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarVentas(false);
-    setMostrarProductsDocsV2(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarProductsDocs(true);
-    }
-    else {
-      setMostrarProductsDocs(false);
-      alert("Para acceder a los documentos de productos, debe tener una suscripción activa");
-    }
-  }
 
   const handleMostrarVentas = () => {
     setMostrarPreguntas(false);

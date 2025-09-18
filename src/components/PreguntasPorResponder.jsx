@@ -8,10 +8,10 @@ import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { io } from 'socket.io-client';
+// import { io } from 'socket.io-client';
 
 const TablaPreguntasPorResponder = () => {
-    const { usuario, setUsuario, preguntasPorResponder, setPreguntasPorResponder, preguntasRespondidas, setPreguntasRespondidas, numNot, setNumNot } = useUsuario();
+    const { usuario, setUsuario, preguntasPorResponder, setPreguntasPorResponder, preguntasRespondidas, setPreguntasRespondidas, numNot, setNumNot, soundEnabled, setSoundEnabled } = useUsuario();
     const [editarRespuesta, setEditarRespuesta] = useState('');
     const [open, setOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState(null);
@@ -19,45 +19,45 @@ const TablaPreguntasPorResponder = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [playSound] = useSound(notificacion);
-    const socketRef = React.useRef(null);
-    const [soundEnabled, setSoundEnabled] = useState(false);
+    // const socketRef = React.useRef(null);
+    // const [soundEnabled, setSoundEnabled] = useState(false);
 
     console.log('Sonido habilitado:', soundEnabled);
-    console.log('Socket:', socketRef.current);
+    // console.log('Socket:', socketRef.current);
     
 
-    useEffect(() => {
-        // Configurar socket
-        if (!socketRef.current) {
-            socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
-                transports: ["websocket"],
-                auth: { userId: usuario._id },
-            });
+    // useEffect(() => {
+    //     // Configurar socket
+    //     if (!socketRef.current) {
+    //         socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
+    //             transports: ["websocket"],
+    //             auth: { userId: usuario._id },
+    //         });
 
-            socketRef.current.on('preguntas', (preguntas) => {
-                const seller = usuario.mercadolibre.user.user_id;
-                const preguntasFiltradas = preguntas.filter(pregunta =>
-                    pregunta.seller_id === seller
-                );
+    //         socketRef.current.on('preguntas', (preguntas) => {
+    //             const seller = usuario.mercadolibre.user.user_id;
+    //             const preguntasFiltradas = preguntas.filter(pregunta =>
+    //                 pregunta.seller_id === seller
+    //             );
 
-                if (preguntasFiltradas.length > 0) {
-                    setPreguntasPorResponder(preguntasFiltradas);
-                    setNumNot(preguntasFiltradas.length);
-                    if (soundEnabled) {
-                        console.log('Suena la notificación');
-                        playSound();
-                    }
-                }
-            });
-        }
+    //             if (preguntasFiltradas.length > 0) {
+    //                 setPreguntasPorResponder(preguntasFiltradas);
+    //                 setNumNot(preguntasFiltradas.length);
+    //                 if (soundEnabled) {
+    //                     console.log('Suena la notificación');
+    //                     playSound();
+    //                 }
+    //             }
+    //         });
+    //     }
 
-        return () => {
-            if (socketRef.current) {
-                socketRef.current.disconnect();
-                socketRef.current = null;
-            }
-        };
-    }, [usuario._id, setPreguntasPorResponder, setNumNot, soundEnabled, playSound]);
+    //     return () => {
+    //         if (socketRef.current) {
+    //             socketRef.current.disconnect();
+    //             socketRef.current = null;
+    //         }
+    //     };
+    // }, [usuario._id, setPreguntasPorResponder, setNumNot, soundEnabled, playSound]);
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
