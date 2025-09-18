@@ -13,7 +13,6 @@ function App() {
 
   return (
     <BrowserRouter>
-
       <UsuarioProvider>
         <Routes>
 
@@ -35,6 +34,5 @@ function App() {
     </BrowserRouter>
   );
 }
-
 
 export default App

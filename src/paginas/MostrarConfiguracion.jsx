@@ -11,7 +11,7 @@ import Box from '@mui/material/Box';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import { ThemeProvider } from '@mui/material/styles';
 import {
-    Typography, Container, Snackbar, useTheme, useMediaQuery, Grid,
+    Typography, Container, useTheme, useMediaQuery, Grid,
     Select, MenuItem, FormControl, InputLabel, IconButton, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
     Accordion, AccordionSummary, AccordionDetails, Alert
@@ -27,16 +27,18 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 
-
-// Lista de IDs de usuarios con acceso a la programación horaria
+/**
+ * Lista de IDs de usuarios autorizados para acceder a la funcionalidad de programación horaria
+ * @constant {number[]}
+ */
 const USUARIOS_AUTORIZADOS_PROGRAMACION = [
     1367850269,  // TTEST25875
     145164612,   // KODEK
     243957260,   // PRACTILED
     296728610,   // SUONO ARGENTINA
-    119023482,   // ALLSHOP24
-    73217706,    // MCCARS
-    86586336,    // ROTTPARTS
+    // 119023482,   // ALLSHOP24
+    // 73217706,    // MCCARS
+    // 86586336,    // ROTTPARTS
     154503522,   // SPOTCOMPRAS
     529086934,   // TOTO9207212
     182800948,   // ALLPOWERS
@@ -44,16 +46,37 @@ const USUARIOS_AUTORIZADOS_PROGRAMACION = [
     2255242312,  // SANUP
     425901767,   // LA ESPUMERIA
     2004876920,  // CATRIEL MERCURIO
-    522356525,   // BELCORP CHILE
-    522343464,   // BELCORP COLOMBIA
-    227892423    // SPRINGWALL
+    // 522356525,   // BELCORP CHILE
+    // 522343464,   // BELCORP COLOMBIA
+    // 227892423    // SPRINGWALL
+    256324891,   // PILISAR ARGENTINA
+    256189964,   // NEWSAN
+    2587221833   // TIENDAMOTOROLAOFICIAL
 ];
 
-
-
+/**
+ * Componente principal para mostrar y gestionar la configuración del usuario
+ * Permite configurar:
+ * - Respuestas automáticas de ChatGPT
+ * - Tema de la interfaz (claro/oscuro)
+ * - Programación horaria del bot (para usuarios autorizados)
+ * - Prompts personalizados para diferentes tipos de preguntas
+ * - Retardo de respuesta
+ * - Pruebas de configuración
+ * 
+ * @component
+ * @returns {JSX.Element} Interfaz de configuración del usuario
+ */
 const MostrarConfiguracion = () => {
-    const { usuario, setUsuario, loading } = useUsuario();
+    const { usuario, setUsuario } = useUsuario();
+    
+    // Estados para configuración general
     const [checked, setChecked] = useState(usuario.config.chatGPTEnabled);
+    const [userTheme, setUserTheme] = useState(usuario.config.theme);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    // Estados para prompts personalizados
     const [textoPrecio, setTextoPrecio] = useState(usuario.config.prompts.precio);
     const [textoMediosPago, setTextoMediosPago] = useState(usuario.config.prompts.mediosPago);
     const [textoGarantia, setTextoGarantia] = useState(usuario.config.prompts.garantia);
@@ -61,6 +84,8 @@ const MostrarConfiguracion = () => {
     const [textoCondicionProducto, setTextoCondicionProducto] = useState(usuario.config.prompts.condicionProducto);
     const [textoOtros, setTextoOtros] = useState(usuario.config.prompts.otros);
     const [textoInstruccionesEntrega, setTextoInstruccionesEntrega] = useState(usuario.config.prompts?.instruccionesEntrega);
+
+    // Estados para modo edición de prompts
     const [editarPromptPrecio, setEditarPromptPrecio] = useState(false);
     const [editarPromptMediosPago, setEditarPromptMediosPago] = useState(false);
     const [editarPromptGarantia, setEditarPromptGarantia] = useState(false);
@@ -68,13 +93,14 @@ const MostrarConfiguracion = () => {
     const [editarPromptCondicionProducto, setEditarPromptCondicionProducto] = useState(false);
     const [editarPromptOtros, setEditarPromptOtros] = useState(false);
     const [editarPromptInstruccionesEntrega, setEditarPromptInstruccionesEntrega] = useState(false);
+
+    // Estados para pruebas de configuración
     const [urlPrueba, setUrlPrueba] = useState('');
     const [preguntaPrueba, setPreguntaPrueba] = useState('');
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [pruebasDiarias, setPruebasDiarias] = useState(100);
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    // Estados para retardo de respuesta
     const [responseDelayEnabled, setResponseDelayEnabled] = useState(
         usuario.config?.responseDelay?.enabled || false
     );
@@ -82,7 +108,7 @@ const MostrarConfiguracion = () => {
         usuario.config?.responseDelay?.seconds || 0
     );
 
-    // Nuevos estados para la programación horaria
+    // Estados para programación horaria
     const [scheduledModeEnabled, setScheduledModeEnabled] = useState(
         usuario.config?.scheduledMode?.enabled || false
     );
@@ -114,7 +140,10 @@ const MostrarConfiguracion = () => {
     const [holidayEnabled, setHolidayEnabled] = useState(true);
     const [configUpdated, setConfigUpdated] = useState(false);
 
-    // Zona horaria opciones
+    /**
+     * Opciones de zonas horarias disponibles
+     * @constant {string[]}
+     */
     const timezones = [
         'America/Argentina/Buenos_Aires',
         'America/Santiago',
@@ -126,11 +155,16 @@ const MostrarConfiguracion = () => {
         'America/Asuncion'
     ];
 
-    // Nombres de los días de la semana
+    /**
+     * Nombres de los días de la semana en español
+     * @constant {string[]}
+     */
     const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-
-    // Función para verificar si el usuario actual tiene acceso a la programación horaria
+    /**
+     * Verifica si el usuario actual tiene acceso a la funcionalidad de programación horaria
+     * @returns {boolean} true si el usuario tiene acceso, false en caso contrario
+     */
     const tieneAccesoProgramacionHoraria = () => {
         // Verificar si existe el objeto usuario y sus propiedades necesarias
         if (!usuario || !usuario.mercadolibre || !usuario.mercadolibre.user || !usuario.mercadolibre.user.user_id) {
@@ -141,8 +175,10 @@ const MostrarConfiguracion = () => {
         return USUARIOS_AUTORIZADOS_PROGRAMACION.includes(usuario.mercadolibre.user.user_id);
     };
 
-
-
+    /**
+     * Effect que sincroniza el estado local con la configuración del usuario
+     * Se ejecuta cuando cambia el objeto usuario
+     */
     useEffect(() => {
         setChecked(usuario.config.chatGPTEnabled);
         setTextoPrecio(usuario.config.prompts.precio);
@@ -171,8 +207,11 @@ const MostrarConfiguracion = () => {
         }
     }, [usuario]);
 
-
-    // Función para actualizar el retardo de respuesta
+    /**
+     * Actualiza la configuración del retardo de respuesta en el servidor
+     * @async
+     * @function
+     */
     const handleResponseDelayChange = async () => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/response-delay/${usuario._id}`, {
@@ -194,15 +233,20 @@ const MostrarConfiguracion = () => {
         }
     };
 
-
-
-    // Funciones para días de la semana
+    /**
+     * Alterna el estado activo/inactivo de un día específico de la semana
+     * @param {number} dayIndex - Índice del día (0=domingo, 6=sábado)
+     */
     const toggleDayActive = (dayIndex) => {
         const updatedWorkDays = [...workDays];
         updatedWorkDays[dayIndex].active = !updatedWorkDays[dayIndex].active;
         setWorkDays(updatedWorkDays);
     };
 
+    /**
+     * Añade una nueva franja horaria a un día específico
+     * @param {number} dayIndex - Índice del día donde añadir la franja horaria
+     */
     const addTimeSlot = (dayIndex) => {
         const updatedWorkDays = [...workDays];
         updatedWorkDays[dayIndex].schedule.push({
@@ -213,19 +257,33 @@ const MostrarConfiguracion = () => {
         setWorkDays(updatedWorkDays);
     };
 
+    /**
+     * Elimina una franja horaria específica de un día
+     * @param {number} dayIndex - Índice del día
+     * @param {number} slotIndex - Índice de la franja horaria a eliminar
+     */
     const removeTimeSlot = (dayIndex, slotIndex) => {
         const updatedWorkDays = [...workDays];
         updatedWorkDays[dayIndex].schedule.splice(slotIndex, 1);
         setWorkDays(updatedWorkDays);
     };
 
+    /**
+     * Actualiza un campo específico de una franja horaria
+     * @param {number} dayIndex - Índice del día
+     * @param {number} slotIndex - Índice de la franja horaria
+     * @param {string} field - Campo a actualizar ('start', 'end', 'botEnabled')
+     * @param {string|boolean} value - Nuevo valor para el campo
+     */
     const updateTimeSlot = (dayIndex, slotIndex, field, value) => {
         const updatedWorkDays = [...workDays];
         updatedWorkDays[dayIndex].schedule[slotIndex][field] = value;
         setWorkDays(updatedWorkDays);
     };
 
-    // Funciones para días festivos
+    /**
+     * Añade un nuevo día festivo a la configuración
+     */
     const addHoliday = () => {
         if (!newHoliday) return;
 
@@ -239,13 +297,21 @@ const MostrarConfiguracion = () => {
         setNewHoliday('');
     };
 
+    /**
+     * Elimina un día festivo de la configuración
+     * @param {number} index - Índice del día festivo a eliminar
+     */
     const removeHoliday = (index) => {
         const updatedHolidays = [...holidays];
         updatedHolidays.splice(index, 1);
         setHolidays(updatedHolidays);
     };
 
-    // Guardar configuración de programación horaria
+    /**
+     * Guarda la configuración de programación horaria en el servidor
+     * @async
+     * @function
+     */
     const saveScheduleConfig = async () => {
         try {
             const scheduledModeConfig = {
@@ -279,13 +345,25 @@ const MostrarConfiguracion = () => {
         }
     };
 
-    const handleChatGPTEnabled = async (event) => {
+    /**
+     * Maneja el cambio del estado de ChatGPT habilitado/deshabilitado
+     * @async
+     * @function
+     */
+    const handleChatGPTEnabled = async () => {
         const newChatGPTEnabled = !checked;
         setChecked(newChatGPTEnabled);
         try { await actualizarConfiguracion(usuario._id, { chatGPTEnabled: newChatGPTEnabled }); }
         catch (error) { console.log(error); }
     };
 
+    /**
+     * Actualiza la configuración de ChatGPT en el servidor
+     * @async
+     * @param {string} id - ID del usuario
+     * @param {Object} configuracion - Objeto con la nueva configuración
+     * @param {boolean} configuracion.chatGPTEnabled - Estado de ChatGPT
+     */
     const actualizarConfiguracion = async (id, configuracion) => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/chatgpt-enabled/${id}`, configuracion);
@@ -296,6 +374,11 @@ const MostrarConfiguracion = () => {
         } catch (error) { console.log(error); }
     };
 
+    /**
+     * Maneja el cambio del tema de la interfaz
+     * @async
+     * @param {Event} event - Evento del switch
+     */
     const handleUserTheme = async (event) => {
         setUserTheme(event.target.checked ? 'dark' : 'light');
         try {
@@ -303,6 +386,13 @@ const MostrarConfiguracion = () => {
         } catch (error) { console.log(error); }
     };
 
+    /**
+     * Actualiza el tema del usuario en el servidor
+     * @async
+     * @param {string} id - ID del usuario
+     * @param {Object} configuracion - Objeto con la configuración del tema
+     * @param {string} configuracion.theme - Tema seleccionado ('light' o 'dark')
+     */
     const actualizarTheme = async (id, configuracion) => {
         try {
             const { data } = await clienteAxios.put(`/configuracion/theme/${id}`, configuracion);
@@ -310,7 +400,17 @@ const MostrarConfiguracion = () => {
         } catch (error) { console.log(error); }
     };
 
+    // Funciones para manejo de prompts de precio
+    /**
+     * Habilita la edición del prompt de precio
+     */
     const handleEditarPromptPrecio = () => { setEditarPromptPrecio(true); };
+    
+    /**
+     * Actualiza el prompt de precio en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptPrecio = async () => {
         setEditarPromptPrecio(false);
         try {
@@ -331,8 +431,24 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
+    
+    /**
+     * Maneja el cambio del texto del prompt de precio
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptPrecio = (event) => { setTextoPrecio(event.target.value); };
+
+    // Funciones para manejo de prompts de medios de pago
+    /**
+     * Habilita la edición del prompt de medios de pago
+     */
     const handleEditarPromptMediosPago = () => { setEditarPromptMediosPago(true); };
+    
+    /**
+     * Actualiza el prompt de medios de pago en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptMediosPago = async () => {
         setEditarPromptMediosPago(false);
         try {
@@ -343,7 +459,6 @@ const MostrarConfiguracion = () => {
                     }
                 }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -358,8 +473,24 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
+    
+    /**
+     * Maneja el cambio del texto del prompt de medios de pago
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptMediosPago = (event) => { setTextoMediosPago(event.target.value); };
+
+    // Funciones para manejo de prompts de garantía
+    /**
+     * Habilita la edición del prompt de garantía
+     */
     const handleEditarPromptGarantia = () => { setEditarPromptGarantia(true); };
+    
+    /**
+     * Actualiza el prompt de garantía en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptGarantia = async () => {
         setEditarPromptGarantia(false);
         try {
@@ -370,7 +501,6 @@ const MostrarConfiguracion = () => {
                     }
                 }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -385,8 +515,24 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
+    
+    /**
+     * Maneja el cambio del texto del prompt de garantía
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptGarantia = (event) => { setTextoGarantia(event.target.value); };
+
+    // Funciones para manejo de prompts de envío
+    /**
+     * Habilita la edición del prompt de envío
+     */
     const handleEditarPromptEnvio = () => { setEditarPromptEnvio(true); };
+    
+    /**
+     * Actualiza el prompt de envío en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptEnvio = async () => {
         setEditarPromptEnvio(false);
         try {
@@ -397,7 +543,6 @@ const MostrarConfiguracion = () => {
                     }
                 }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -412,13 +557,28 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
+    
+    /**
+     * Maneja el cambio del texto del prompt de envío
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptEnvio = (event) => {
         setTextoEnvio(event.target.value);
     };
 
+    // Funciones para manejo de prompts de condición del producto
+    /**
+     * Habilita la edición del prompt de condición del producto
+     */
     const handleEditarPromptCondicionProducto = () => {
         setEditarPromptCondicionProducto(true);
     };
+    
+    /**
+     * Actualiza el prompt de condición del producto en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptCondicionProducto = async () => {
         setEditarPromptCondicionProducto(false);
         try {
@@ -429,7 +589,6 @@ const MostrarConfiguracion = () => {
                     }
                 }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -444,13 +603,28 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
+    
+    /**
+     * Maneja el cambio del texto del prompt de condición del producto
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptCondicionProducto = (event) => {
         setTextoCondicionProducto(event.target.value);
     };
 
+    // Funciones para manejo de prompts de otros temas
+    /**
+     * Habilita la edición del prompt de otros temas
+     */
     const handleEditarPromptOtros = () => {
         setEditarPromptOtros(true);
     };
+    
+    /**
+     * Actualiza el prompt de otros temas en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptOtros = async () => {
         setEditarPromptOtros(false);
         try {
@@ -461,7 +635,6 @@ const MostrarConfiguracion = () => {
                     }
                 }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -476,14 +649,28 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
+    
+    /**
+     * Maneja el cambio del texto del prompt de otros temas
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptOtros = (event) => {
         setTextoOtros(event.target.value);
     };
 
+    // Funciones para manejo de prompts de instrucciones de entrega
+    /**
+     * Habilita la edición del prompt de instrucciones de entrega
+     */
     const handleEditarPromptInstruccionesEntrega = () => {
         setEditarPromptInstruccionesEntrega(true);
     };
 
+    /**
+     * Actualiza el prompt de instrucciones de entrega en el servidor
+     * @async
+     * @function
+     */
     const handleActualizarPromptInstruccionesEntrega = async () => {
         setEditarPromptInstruccionesEntrega(false);
         try {
@@ -494,7 +681,6 @@ const MostrarConfiguracion = () => {
                     }
                 }
             });
-            // Actualizar el estado del usuario
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -510,18 +696,36 @@ const MostrarConfiguracion = () => {
         }
     };
 
+    /**
+     * Maneja el cambio del texto del prompt de instrucciones de entrega
+     * @param {Event} event - Evento del input
+     */
     const handleChangePromptInstruccionesEntrega = (event) => {
         setTextoInstruccionesEntrega(event.target.value);
     };
 
-
+    // Funciones para pruebas de configuración
+    /**
+     * Maneja el cambio de la URL de prueba
+     * @param {Event} event - Evento del input
+     */
     const handleUrlPrueba = (event) => {
         setUrlPrueba(event.target.value);
     };
+    
+    /**
+     * Maneja el cambio de la pregunta de prueba
+     * @param {Event} event - Evento del input
+     */
     const handleChangePreguntaPrueba = (event) => {
         setPreguntaPrueba(event.target.value);
     };
 
+    /**
+     * Envía una prueba de configuración al servidor y obtiene la respuesta del bot
+     * @async
+     * @function
+     */
     const handleSubmitPrueba = async () => {
         setPruebasDiarias(pruebasDiarias - 1);
         let refreshToken = usuario.mercadolibre.authorization.refresh_token;
@@ -533,7 +737,6 @@ const MostrarConfiguracion = () => {
 
         try {
             const { data } = await clienteAxios.post(`/configuracion/prueba/${usuario._id}`, {
-
                 urlPrueba: urlPrueba,
                 preguntaPrueba: preguntaPrueba,
                 prompts: {
@@ -552,12 +755,21 @@ const MostrarConfiguracion = () => {
         }
     };
 
+    /**
+     * Limpia los campos de prueba de configuración
+     */
     const handleLimpiarPrueba = () => {
         setUrlPrueba('');
         setPreguntaPrueba('');
         setRespuestaPrueba('');
     };
 
+    /**
+     * Maneja el cambio del estado de la programación horaria
+     * Si se desactiva, guarda automáticamente la configuración
+     * @async
+     * @function
+     */
     const handleScheduledModeToggle = async () => {
         const newEnabledValue = !scheduledModeEnabled;
         setScheduledModeEnabled(newEnabledValue);
