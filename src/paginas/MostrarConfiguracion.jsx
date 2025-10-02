@@ -36,9 +36,6 @@ const USUARIOS_AUTORIZADOS_PROGRAMACION = [
     145164612,   // KODEK
     243957260,   // PRACTILED
     296728610,   // SUONO ARGENTINA
-    // 119023482,   // ALLSHOP24
-    // 73217706,    // MCCARS
-    // 86586336,    // ROTTPARTS
     154503522,   // SPOTCOMPRAS
     529086934,   // TOTO9207212
     182800948,   // ALLPOWERS
@@ -46,9 +43,6 @@ const USUARIOS_AUTORIZADOS_PROGRAMACION = [
     2255242312,  // SANUP
     425901767,   // LA ESPUMERIA
     2004876920,  // CATRIEL MERCURIO
-    // 522356525,   // BELCORP CHILE
-    // 522343464,   // BELCORP COLOMBIA
-    // 227892423    // SPRINGWALL
     256324891,   // PILISAR ARGENTINA
     256189964,   // NEWSAN
     2587221833   // TIENDAMOTOROLAOFICIAL
@@ -69,7 +63,7 @@ const USUARIOS_AUTORIZADOS_PROGRAMACION = [
  */
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario } = useUsuario();
-    
+
     // Estados para configuración general
     const [checked, setChecked] = useState(usuario.config.chatGPTEnabled);
     const [userTheme, setUserTheme] = useState(usuario.config.theme);
@@ -81,6 +75,15 @@ const MostrarConfiguracion = () => {
     const [textoMediosPago, setTextoMediosPago] = useState(usuario.config.prompts.mediosPago);
     const [textoGarantia, setTextoGarantia] = useState(usuario.config.prompts.garantia);
     const [textoEnvio, setTextoEnvio] = useState(usuario.config.prompts.envios);
+
+    // NUEVOS ESTADOS
+    const [textoEnvioMe1, setTextoEnvioMe1] = useState(usuario.config.prompts?.enviosMe1 || '');
+    const [textoEnvioMe2, setTextoEnvioMe2] = useState(usuario.config.prompts?.enviosMe2 || '');
+    const [textoEnvioFull, setTextoEnvioFull] = useState(usuario.config.prompts?.enviosFull || '');
+    const [textoEnvioRetiroLocal, setTextoEnvioRetiroLocal] = useState(usuario.config.prompts?.enviosRetiroLocal || '');
+    const [textoEnvioCustom, setTextoEnvioCustom] = useState(usuario.config.prompts?.enviosCustom || '');
+
+
     const [textoCondicionProducto, setTextoCondicionProducto] = useState(usuario.config.prompts.condicionProducto);
     const [textoOtros, setTextoOtros] = useState(usuario.config.prompts.otros);
     const [textoInstruccionesEntrega, setTextoInstruccionesEntrega] = useState(usuario.config.prompts?.instruccionesEntrega);
@@ -99,6 +102,7 @@ const MostrarConfiguracion = () => {
     const [preguntaPrueba, setPreguntaPrueba] = useState('');
     const [respuestaPrueba, setRespuestaPrueba] = useState('');
     const [pruebasDiarias, setPruebasDiarias] = useState(100);
+    const [loadingPrueba, setLoadingPrueba] = useState(false);
 
     // Estados para retardo de respuesta
     const [responseDelayEnabled, setResponseDelayEnabled] = useState(
@@ -139,6 +143,8 @@ const MostrarConfiguracion = () => {
     const [newHoliday, setNewHoliday] = useState('');
     const [holidayEnabled, setHolidayEnabled] = useState(true);
     const [configUpdated, setConfigUpdated] = useState(false);
+
+
 
     /**
      * Opciones de zonas horarias disponibles
@@ -188,6 +194,12 @@ const MostrarConfiguracion = () => {
         setTextoCondicionProducto(usuario.config.prompts.condicionProducto);
         setTextoOtros(usuario.config.prompts.otros);
         setTextoInstruccionesEntrega(usuario.config.prompts?.instruccionesEntrega);
+
+        setTextoEnvioMe1(usuario.config.prompts?.enviosMe1 || '');
+        setTextoEnvioMe2(usuario.config.prompts?.enviosMe2 || '');
+        setTextoEnvioFull(usuario.config.prompts?.enviosFull || '');
+        setTextoEnvioRetiroLocal(usuario.config.prompts?.enviosRetiroLocal || '');
+        setTextoEnvioCustom(usuario.config.prompts?.enviosCustom || '');
 
         setResponseDelayEnabled(usuario.config?.responseDelay?.enabled || false);
         setResponseDelaySeconds(usuario.config?.responseDelay?.seconds || 0);
@@ -405,7 +417,7 @@ const MostrarConfiguracion = () => {
      * Habilita la edición del prompt de precio
      */
     const handleEditarPromptPrecio = () => { setEditarPromptPrecio(true); };
-    
+
     /**
      * Actualiza el prompt de precio en el servidor
      * @async
@@ -431,7 +443,7 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    
+
     /**
      * Maneja el cambio del texto del prompt de precio
      * @param {Event} event - Evento del input
@@ -443,7 +455,7 @@ const MostrarConfiguracion = () => {
      * Habilita la edición del prompt de medios de pago
      */
     const handleEditarPromptMediosPago = () => { setEditarPromptMediosPago(true); };
-    
+
     /**
      * Actualiza el prompt de medios de pago en el servidor
      * @async
@@ -473,7 +485,7 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    
+
     /**
      * Maneja el cambio del texto del prompt de medios de pago
      * @param {Event} event - Evento del input
@@ -485,7 +497,7 @@ const MostrarConfiguracion = () => {
      * Habilita la edición del prompt de garantía
      */
     const handleEditarPromptGarantia = () => { setEditarPromptGarantia(true); };
-    
+
     /**
      * Actualiza el prompt de garantía en el servidor
      * @async
@@ -515,7 +527,7 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    
+
     /**
      * Maneja el cambio del texto del prompt de garantía
      * @param {Event} event - Evento del input
@@ -527,7 +539,7 @@ const MostrarConfiguracion = () => {
      * Habilita la edición del prompt de envío
      */
     const handleEditarPromptEnvio = () => { setEditarPromptEnvio(true); };
-    
+
     /**
      * Actualiza el prompt de envío en el servidor
      * @async
@@ -540,6 +552,12 @@ const MostrarConfiguracion = () => {
                 config: {
                     prompts: {
                         envios: textoEnvio,
+                        // Nuevos campos específicos por tipo de envío
+                        enviosMe1: textoEnvioMe1,
+                        enviosMe2: textoEnvioMe2,
+                        enviosFull: textoEnvioFull,
+                        enviosRetiroLocal: textoEnvioRetiroLocal,
+                        enviosCustom: textoEnvioCustom,
                     }
                 }
             });
@@ -549,7 +567,13 @@ const MostrarConfiguracion = () => {
                     ...prevState.config,
                     prompts: {
                         ...prevState.config.prompts,
-                        envios: data.config.prompts.envios,
+                        envios: data?.config?.prompts?.envios ?? textoEnvio,
+                        // Asegurar que se actualicen también los nuevos campos (con fallback al estado local por compatibilidad)
+                        enviosMe1: data?.config?.prompts?.enviosMe1 ?? textoEnvioMe1,
+                        enviosMe2: data?.config?.prompts?.enviosMe2 ?? textoEnvioMe2,
+                        enviosFull: data?.config?.prompts?.enviosFull ?? textoEnvioFull,
+                        enviosRetiroLocal: data?.config?.prompts?.enviosRetiroLocal ?? textoEnvioRetiroLocal,
+                        enviosCustom: data?.config?.prompts?.enviosCustom ?? textoEnvioCustom,
                     },
                 },
             }));
@@ -557,7 +581,7 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    
+
     /**
      * Maneja el cambio del texto del prompt de envío
      * @param {Event} event - Evento del input
@@ -573,7 +597,7 @@ const MostrarConfiguracion = () => {
     const handleEditarPromptCondicionProducto = () => {
         setEditarPromptCondicionProducto(true);
     };
-    
+
     /**
      * Actualiza el prompt de condición del producto en el servidor
      * @async
@@ -603,7 +627,7 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    
+
     /**
      * Maneja el cambio del texto del prompt de condición del producto
      * @param {Event} event - Evento del input
@@ -619,7 +643,7 @@ const MostrarConfiguracion = () => {
     const handleEditarPromptOtros = () => {
         setEditarPromptOtros(true);
     };
-    
+
     /**
      * Actualiza el prompt de otros temas en el servidor
      * @async
@@ -649,7 +673,7 @@ const MostrarConfiguracion = () => {
             console.log(error);
         }
     };
-    
+
     /**
      * Maneja el cambio del texto del prompt de otros temas
      * @param {Event} event - Evento del input
@@ -712,7 +736,7 @@ const MostrarConfiguracion = () => {
     const handleUrlPrueba = (event) => {
         setUrlPrueba(event.target.value);
     };
-    
+
     /**
      * Maneja el cambio de la pregunta de prueba
      * @param {Event} event - Evento del input
@@ -727,31 +751,45 @@ const MostrarConfiguracion = () => {
      * @function
      */
     const handleSubmitPrueba = async () => {
-        setPruebasDiarias(pruebasDiarias - 1);
-        let refreshToken = usuario.mercadolibre.authorization.refresh_token;
-
         if (pruebasDiarias === 0) {
             alert('Has alcanzado el límite de pruebas diarias. Por favor, vuelve mañana.');
             return;
         }
 
+        setLoadingPrueba(true);
+        setPruebasDiarias(pruebasDiarias - 1);
+        let refreshToken = usuario.mercadolibre.authorization.refresh_token;
+
         try {
+            // Construir prompts incluyendo nuevos campos de envíos SOLO si autorizado
+            const promptsForTest = {
+                precio: textoPrecio,
+                mediosPago: textoMediosPago,
+                garantia: textoGarantia,
+                envios: textoEnvio,
+                condicionProducto: textoCondicionProducto,
+                otros: textoOtros,
+            };
+            if (tieneAccesoProgramacionHoraria()) {
+                promptsForTest.enviosMe1 = textoEnvioMe1 || '';
+                promptsForTest.enviosMe2 = textoEnvioMe2 || '';
+                promptsForTest.enviosFull = textoEnvioFull || '';
+                promptsForTest.enviosRetiroLocal = textoEnvioRetiroLocal || '';
+                promptsForTest.enviosCustom = textoEnvioCustom || '';
+            }
+
             const { data } = await clienteAxios.post(`/configuracion/prueba/${usuario._id}`, {
                 urlPrueba: urlPrueba,
                 preguntaPrueba: preguntaPrueba,
-                prompts: {
-                    precio: textoPrecio,
-                    mediosPago: textoMediosPago,
-                    garantia: textoGarantia,
-                    envios: textoEnvio,
-                    condicionProducto: textoCondicionProducto,
-                    otros: textoOtros,
-                },
+                prompts: promptsForTest,
                 refreshToken,
             });
             setRespuestaPrueba(data);
         } catch (error) {
             console.log(error);
+            alert('Error al procesar la prueba. Por favor, inténtalo de nuevo.');
+        } finally {
+            setLoadingPrueba(false);
         }
     };
 
@@ -1535,6 +1573,89 @@ const MostrarConfiguracion = () => {
                                     helperText={textoEnvio.length > 1000 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 1000 caracteres` : ''}
                                     sx={{ padding: '10px' }}
                                 />
+                                {/* Nuevos campos específicos por tipo de envío: solo disponibles para usuarios autorizados */}
+                                {tieneAccesoProgramacionHoraria() && (
+                                <Box sx={{ px: 2, pb: 1 }}>
+                                    <Typography variant="subtitle1" sx={{ mt: 1, mb: 1 }}>Instrucciones específicas por tipo de envío</Typography>
+                                    <Grid container spacing={2}>
+                                        <Grid item xs={12} md={6}>
+                                            <TextField
+                                                label="ME1"
+                                                id="outlined-multiline-flexible-envio-me1"
+                                                multiline
+                                                maxRows={4}
+                                                minRows={3}
+                                                value={textoEnvioMe1}
+                                                disabled={!editarPromptEnvio}
+                                                onChange={(e) => setTextoEnvioMe1(e.target.value)}
+                                                error={textoEnvioMe1.length > 1000}
+                                                helperText={textoEnvioMe1.length > 1000 ? `Caracteres: ${textoEnvioMe1.length}. Máximo 1000` : ''}
+                                                fullWidth
+                                            />
+                                        </Grid>
+                                        <Grid item xs={12} md={6}>
+                                            <TextField
+                                                label="ME2"
+                                                id="outlined-multiline-flexible-envio-me2"
+                                                multiline
+                                                maxRows={4}
+                                                minRows={3}
+                                                value={textoEnvioMe2}
+                                                disabled={!editarPromptEnvio}
+                                                onChange={(e) => setTextoEnvioMe2(e.target.value)}
+                                                error={textoEnvioMe2.length > 1000}
+                                                helperText={textoEnvioMe2.length > 1000 ? `Caracteres: ${textoEnvioMe2.length}. Máximo 1000` : ''}
+                                                fullWidth
+                                            />
+                                        </Grid>
+                                        <Grid item xs={12} md={6}>
+                                            <TextField
+                                                label="Full (Fulfillment)"
+                                                id="outlined-multiline-flexible-envio-full"
+                                                multiline
+                                                maxRows={4}
+                                                minRows={3}
+                                                value={textoEnvioFull}
+                                                disabled={!editarPromptEnvio}
+                                                onChange={(e) => setTextoEnvioFull(e.target.value)}
+                                                error={textoEnvioFull.length > 1000}
+                                                helperText={textoEnvioFull.length > 1000 ? `Caracteres: ${textoEnvioFull.length}. Máximo 1000` : ''}
+                                                fullWidth
+                                            />
+                                        </Grid>
+                                        <Grid item xs={12} md={6}>
+                                            <TextField
+                                                label="Retiro en tienda/local"
+                                                id="outlined-multiline-flexible-envio-retiro-local"
+                                                multiline
+                                                maxRows={4}
+                                                minRows={3}
+                                                value={textoEnvioRetiroLocal}
+                                                disabled={!editarPromptEnvio}
+                                                onChange={(e) => setTextoEnvioRetiroLocal(e.target.value)}
+                                                error={textoEnvioRetiroLocal.length > 1000}
+                                                helperText={textoEnvioRetiroLocal.length > 1000 ? `Caracteres: ${textoEnvioRetiroLocal.length}. Máximo 1000` : ''}
+                                                fullWidth
+                                            />
+                                        </Grid>
+                                        <Grid item xs={12}>
+                                            <TextField
+                                                label="Custom / Otro"
+                                                id="outlined-multiline-flexible-envio-custom"
+                                                multiline
+                                                maxRows={4}
+                                                minRows={3}
+                                                value={textoEnvioCustom}
+                                                disabled={!editarPromptEnvio}
+                                                onChange={(e) => setTextoEnvioCustom(e.target.value)}
+                                                error={textoEnvioCustom.length > 1000}
+                                                helperText={textoEnvioCustom.length > 1000 ? `Caracteres: ${textoEnvioCustom.length}. Máximo 1000` : ''}
+                                                fullWidth
+                                            />
+                                        </Grid>
+                                    </Grid>
+                                </Box>
+                                )}
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptEnvio ? (
                                         <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptEnvio}>
@@ -1717,15 +1838,27 @@ const MostrarConfiguracion = () => {
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
-                                        <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleSubmitPrueba}>
-                                            Probar
+                                        <Button 
+                                            variant="contained" 
+                                            size="medium" 
+                                            sx={{ margin: '8px' }} 
+                                            onClick={handleSubmitPrueba}
+                                            disabled={loadingPrueba}
+                                        >
+                                            {loadingPrueba ? 'Procesando...' : 'Probar'}
                                         </Button>
                                     ) : (
                                         <Button variant="contained" size="medium" disabled>
                                             Probar
                                         </Button>
                                     )}
-                                    <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleLimpiarPrueba}>
+                                    <Button 
+                                        variant="contained" 
+                                        size="medium" 
+                                        sx={{ margin: '8px' }} 
+                                        onClick={handleLimpiarPrueba}
+                                        disabled={loadingPrueba}
+                                    >
                                         Limpiar
                                     </Button>
                                 </Box>
