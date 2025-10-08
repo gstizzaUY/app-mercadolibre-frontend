@@ -14,7 +14,7 @@ import {
     Typography, Container, useTheme, useMediaQuery, Grid,
     Select, MenuItem, FormControl, InputLabel, IconButton, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    Accordion, AccordionSummary, AccordionDetails, Alert
+    Accordion, AccordionSummary, AccordionDetails, Alert, Chip
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -145,6 +145,15 @@ const MostrarConfiguracion = () => {
     const [configUpdated, setConfigUpdated] = useState(false);
 
 
+    // NUEVOS ESTADOS PARA TIENDAS OFICIALES
+    const [officialStores, setOfficialStores] = useState([]);
+    const [loadingOfficialStores, setLoadingOfficialStores] = useState(false);
+    const [officialStoresLoaded, setOfficialStoresLoaded] = useState(false);
+    const [lastUpdatedStores, setLastUpdatedStores] = useState(null);
+    const [updatingStore, setUpdatingStore] = useState(null);
+    const [saludoGeneral, setSaludoGeneral] = useState(usuario.config.prompts?.saludoGeneral || '');
+    const [editarSaludoGeneral, setEditarSaludoGeneral] = useState(false);
+
 
     /**
      * Opciones de zonas horarias disponibles
@@ -195,6 +204,8 @@ const MostrarConfiguracion = () => {
         setTextoOtros(usuario.config.prompts.otros);
         setTextoInstruccionesEntrega(usuario.config.prompts?.instruccionesEntrega);
 
+        setSaludoGeneral(usuario.config.prompts?.saludoGeneral || '');
+
         setTextoEnvioMe1(usuario.config.prompts?.enviosMe1 || '');
         setTextoEnvioMe2(usuario.config.prompts?.enviosMe2 || '');
         setTextoEnvioFull(usuario.config.prompts?.enviosFull || '');
@@ -218,6 +229,27 @@ const MostrarConfiguracion = () => {
             }
         }
     }, [usuario]);
+
+
+    /**
+     * Effect para cargar tiendas oficiales automáticamente
+     */
+    useEffect(() => {
+        if (usuario && usuario._id && !officialStoresLoaded) {
+            // Verificar si ya tiene tiendas oficiales en el usuario
+            if (usuario.config?.officialStores?.stores?.length > 0) {
+                setOfficialStores(usuario.config.officialStores.stores);
+                setLastUpdatedStores(usuario.config.officialStores.lastUpdated);
+                setOfficialStoresLoaded(true);
+            } else {
+                // Si no tiene tiendas guardadas, hacer la consulta automática
+                loadOfficialStores();
+            }
+        }
+    }, [usuario, officialStoresLoaded]);
+
+
+
 
     /**
      * Actualiza la configuración del retardo de respuesta en el servidor
@@ -845,6 +877,128 @@ const MostrarConfiguracion = () => {
         }
     };
 
+    /**
+     * Carga las tiendas oficiales del usuario
+     * @async
+     * @function
+     */
+    const loadOfficialStores = async (forceUpdate = false) => {
+        if (loadingOfficialStores) return;
+
+        setLoadingOfficialStores(true);
+        try {
+            const endpoint = forceUpdate
+                ? `/api/official-stores/update/${usuario._id}`
+                : `/api/official-stores/${usuario._id}`;
+
+            const { data } = await clienteAxios.get(endpoint);
+
+            setOfficialStores(data.stores);
+            setLastUpdatedStores(data.lastUpdated);
+            setOfficialStoresLoaded(true);
+
+            // Actualizar el contexto del usuario
+            setUsuario(prevUser => ({
+                ...prevUser,
+                config: {
+                    ...prevUser.config,
+                    officialStores: {
+                        stores: data.stores,
+                        lastUpdated: data.lastUpdated
+                    }
+                }
+            }));
+
+        } catch (error) {
+            console.error('Error al cargar tiendas oficiales:', error);
+            setOfficialStores([]);
+            setOfficialStoresLoaded(true);
+        } finally {
+            setLoadingOfficialStores(false);
+        }
+    };
+
+    /**
+     * Actualiza el saludo personalizado de una tienda oficial
+     * @async
+     * @param {number} officialStoreId - ID de la tienda oficial
+     * @param {string} customGreeting - Nuevo saludo personalizado
+     */
+    const updateStoreGreeting = async (officialStoreId, customGreeting) => {
+        setUpdatingStore(officialStoreId);
+        try {
+            const { data } = await clienteAxios.put(`/api/official-stores/greeting/${usuario._id}`, {
+                official_store_id: officialStoreId,
+                customGreeting: customGreeting
+            });
+
+            // Actualizar el estado local
+            setOfficialStores(prevStores =>
+                prevStores.map(store =>
+                    store.official_store_id === officialStoreId
+                        ? { ...store, customGreeting: customGreeting }
+                        : store
+                )
+            );
+
+            // Actualizar el usuario en el contexto
+            setUsuario(prevUser => ({
+                ...prevUser,
+                config: {
+                    ...prevUser.config,
+                    officialStores: {
+                        ...prevUser.config.officialStores,
+                        stores: prevUser.config.officialStores.stores.map(store =>
+                            store.official_store_id === officialStoreId
+                                ? { ...store, customGreeting: customGreeting }
+                                : store
+                        )
+                    }
+                }
+            }));
+
+        } catch (error) {
+            console.error('Error al actualizar saludo de tienda:', error);
+        } finally {
+            setUpdatingStore(null);
+        }
+    };
+
+    /**
+     * Funciones para manejo del saludo general
+     */
+    const handleEditarSaludoGeneral = () => { setEditarSaludoGeneral(true); };
+
+    const handleActualizarSaludoGeneral = async () => {
+        setEditarSaludoGeneral(false);
+        try {
+            const { data } = await clienteAxios.put(`/configuracion/prompts/saludo-general/${usuario._id}`, {
+                config: {
+                    prompts: {
+                        saludoGeneral: saludoGeneral,
+                    }
+                }
+            });
+            setUsuario((prevState) => ({
+                ...prevState,
+                config: {
+                    ...prevState.config,
+                    prompts: {
+                        ...prevState.config.prompts,
+                        saludoGeneral: data.config.prompts.saludoGeneral,
+                    },
+                },
+            }));
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleChangeSaludoGeneral = (event) => { setSaludoGeneral(event.target.value); };
+
+
+
+
     return (
         <>
             <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
@@ -1437,6 +1591,196 @@ const MostrarConfiguracion = () => {
                             </Grid>
                         )}
                     </Grid>
+
+                    {/* NUEVA SECCIÓN: Tiendas Oficiales - Solo para usuarios autorizados */}
+                    {tieneAccesoProgramacionHoraria() && (
+                        <Grid item xs={12} sx={{ width: '100%', mb: 2 }}>
+                            <Paper elevation={1} sx={{ p: 3 }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                    Tiendas Oficiales
+                                </Typography>
+                            <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                Configura saludos personalizados para cada una de tus tiendas oficiales en MercadoLibre.
+                                Si no tienes tiendas oficiales, esta sección estará vacía.
+                            </Typography>
+
+                            {loadingOfficialStores ? (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                                    <Typography>Cargando tiendas oficiales...</Typography>
+                                </Box>
+                            ) : officialStores.length > 0 ? (
+                                <>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                                        <Typography variant="subtitle1">
+                                            {officialStores.length} tienda{officialStores.length !== 1 ? 's' : ''} oficial{officialStores.length !== 1 ? 'es' : ''} encontrada{officialStores.length !== 1 ? 's' : ''}
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                                            {lastUpdatedStores && (
+                                                <Typography variant="caption" color="text.secondary">
+                                                    Última actualización: {new Date(lastUpdatedStores).toLocaleDateString('es-ES')}
+                                                </Typography>
+                                            )}
+                                            <Button
+                                                variant="outlined"
+                                                size="small"
+                                                onClick={() => loadOfficialStores(true)}
+                                                disabled={loadingOfficialStores}
+                                            >
+                                                Actualizar
+                                            </Button>
+                                        </Box>
+                                    </Box>
+
+                                    {/* Saludo General */}
+                                    <Box sx={{ mb: 3, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                                        <Typography variant="h6" gutterBottom>
+                                            Saludo General (por defecto)
+                                        </Typography>
+                                        <Typography variant="body2" gutterBottom sx={{ mb: 2 }}>
+                                            Este saludo se usará cuando el producto no pertenezca a ninguna tienda oficial específica
+                                            o cuando la tienda oficial no tenga un saludo personalizado configurado.
+                                        </Typography>
+                                        <TextField
+                                            id="saludo-general"
+                                            multiline
+                                            maxRows={3}
+                                            minRows={2}
+                                            value={saludoGeneral}
+                                            disabled={!editarSaludoGeneral}
+                                            onChange={handleChangeSaludoGeneral}
+                                            error={saludoGeneral.length > 500}
+                                            helperText={saludoGeneral.length > 500 ? `Caracteres: ${saludoGeneral.length}. Máximo 500 caracteres` : ''}
+                                            fullWidth
+                                            placeholder="¡Gracias por tu consulta! Quedamos a tu disposición."
+                                        />
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+                                            {!editarSaludoGeneral ? (
+                                                <Button variant="contained" size="small" onClick={handleEditarSaludoGeneral}>
+                                                    Editar
+                                                </Button>
+                                            ) : (
+                                                saludoGeneral.length <= 500 ? (
+                                                    <Button variant="contained" size="small" onClick={handleActualizarSaludoGeneral}>
+                                                        Actualizar
+                                                    </Button>
+                                                ) : (
+                                                    <Button variant="contained" size="small" disabled>
+                                                        Actualizar
+                                                    </Button>
+                                                )
+                                            )}
+                                        </Box>
+                                    </Box>
+
+                                    {/* Lista de Tiendas Oficiales */}
+                                    <Grid container spacing={2}>
+                                        {officialStores.map((store) => (
+                                            <Grid item xs={12} md={6} key={store.official_store_id}>
+                                                <Paper
+                                                    elevation={2}
+                                                    sx={{
+                                                        p: 2,
+                                                        border: '1px solid',
+                                                        borderColor: 'primary.light',
+                                                        borderRadius: 2
+                                                    }}
+                                                >
+                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                                                        <Box>
+                                                            <Typography variant="h6" color="primary">
+                                                                {store.name}
+                                                            </Typography>
+                                                            <Typography variant="body2" color="text.secondary">
+                                                                ID: {store.official_store_id}
+                                                            </Typography>
+                                                            <Chip
+                                                                label={store.status.toUpperCase()}
+                                                                size="small"
+                                                                color={store.status === 'active' ? 'success' : 'warning'}
+                                                                sx={{ mt: 0.5 }}
+                                                            />
+                                                        </Box>
+                                                        {store.permalink && (
+                                                            <Button
+                                                                variant="outlined"
+                                                                size="small"
+                                                                href={store.permalink}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                            >
+                                                                Ver tienda
+                                                            </Button>
+                                                        )}
+                                                    </Box>
+
+                                                    <TextField
+                                                        label="Saludo personalizado"
+                                                        multiline
+                                                        maxRows={4}
+                                                        minRows={3}
+                                                        value={store.customGreeting || ''}
+                                                        onChange={(e) => {
+                                                            const newStores = officialStores.map(s =>
+                                                                s.official_store_id === store.official_store_id
+                                                                    ? { ...s, customGreeting: e.target.value }
+                                                                    : s
+                                                            );
+                                                            setOfficialStores(newStores);
+                                                        }}
+                                                        error={(store.customGreeting || '').length > 500}
+                                                        helperText={
+                                                            (store.customGreeting || '').length > 500
+                                                                ? `Caracteres: ${store.customGreeting.length}. Máximo 500 caracteres`
+                                                                : 'Deja vacío para usar el saludo general'
+                                                        }
+                                                        fullWidth
+                                                        placeholder="Saludo específico para esta tienda oficial..."
+                                                        disabled={updatingStore === store.official_store_id}
+                                                    />
+
+                                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                                                        <Button
+                                                            variant="contained"
+                                                            size="small"
+                                                            onClick={() => updateStoreGreeting(
+                                                                store.official_store_id,
+                                                                store.customGreeting || ''
+                                                            )}
+                                                            disabled={
+                                                                updatingStore === store.official_store_id ||
+                                                                (store.customGreeting || '').length > 500
+                                                            }
+                                                        >
+                                                            {updatingStore === store.official_store_id ? 'Guardando...' : 'Guardar'}
+                                                        </Button>
+                                                    </Box>
+                                                </Paper>
+                                            </Grid>
+                                        ))}
+                                    </Grid>
+                                </>
+                            ) : (
+                                <Box sx={{ textAlign: 'center', p: 3 }}>
+                                    <Typography variant="body1" color="text.secondary" gutterBottom>
+                                        No se encontraron tiendas oficiales asociadas a tu cuenta.
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                                        Si crees que esto es un error, puedes intentar actualizar la información.
+                                    </Typography>
+                                    <Button
+                                        variant="outlined"
+                                        onClick={() => loadOfficialStores(true)}
+                                        disabled={loadingOfficialStores}
+                                        sx={{ mt: 1 }}
+                                    >
+                                        {loadingOfficialStores ? 'Consultando...' : 'Consultar nuevamente'}
+                                    </Button>
+                                </Box>
+                            )}
+                        </Paper>
+                    </Grid>
+                    )}
+
                     {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
                         <>
                             <Paper elevation={1} sx={{ mt: 2, mb: 2, display: 'flex', flexDirection: 'column' }}>
@@ -1575,86 +1919,86 @@ const MostrarConfiguracion = () => {
                                 />
                                 {/* Nuevos campos específicos por tipo de envío: solo disponibles para usuarios autorizados */}
                                 {tieneAccesoProgramacionHoraria() && (
-                                <Box sx={{ px: 2, pb: 1 }}>
-                                    <Typography variant="subtitle1" sx={{ mt: 1, mb: 1 }}>Instrucciones específicas por tipo de envío</Typography>
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12} md={6}>
-                                            <TextField
-                                                label="ME1"
-                                                id="outlined-multiline-flexible-envio-me1"
-                                                multiline
-                                                maxRows={4}
-                                                minRows={3}
-                                                value={textoEnvioMe1}
-                                                disabled={!editarPromptEnvio}
-                                                onChange={(e) => setTextoEnvioMe1(e.target.value)}
-                                                error={textoEnvioMe1.length > 1000}
-                                                helperText={textoEnvioMe1.length > 1000 ? `Caracteres: ${textoEnvioMe1.length}. Máximo 1000` : ''}
-                                                fullWidth
-                                            />
+                                    <Box sx={{ px: 2, pb: 1 }}>
+                                        <Typography variant="subtitle1" sx={{ mt: 1, mb: 1 }}>Instrucciones específicas por tipo de envío</Typography>
+                                        <Grid container spacing={2}>
+                                            <Grid item xs={12} md={6}>
+                                                <TextField
+                                                    label="ME1"
+                                                    id="outlined-multiline-flexible-envio-me1"
+                                                    multiline
+                                                    maxRows={4}
+                                                    minRows={3}
+                                                    value={textoEnvioMe1}
+                                                    disabled={!editarPromptEnvio}
+                                                    onChange={(e) => setTextoEnvioMe1(e.target.value)}
+                                                    error={textoEnvioMe1.length > 1000}
+                                                    helperText={textoEnvioMe1.length > 1000 ? `Caracteres: ${textoEnvioMe1.length}. Máximo 1000` : ''}
+                                                    fullWidth
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12} md={6}>
+                                                <TextField
+                                                    label="ME2"
+                                                    id="outlined-multiline-flexible-envio-me2"
+                                                    multiline
+                                                    maxRows={4}
+                                                    minRows={3}
+                                                    value={textoEnvioMe2}
+                                                    disabled={!editarPromptEnvio}
+                                                    onChange={(e) => setTextoEnvioMe2(e.target.value)}
+                                                    error={textoEnvioMe2.length > 1000}
+                                                    helperText={textoEnvioMe2.length > 1000 ? `Caracteres: ${textoEnvioMe2.length}. Máximo 1000` : ''}
+                                                    fullWidth
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12} md={6}>
+                                                <TextField
+                                                    label="Full (Fulfillment)"
+                                                    id="outlined-multiline-flexible-envio-full"
+                                                    multiline
+                                                    maxRows={4}
+                                                    minRows={3}
+                                                    value={textoEnvioFull}
+                                                    disabled={!editarPromptEnvio}
+                                                    onChange={(e) => setTextoEnvioFull(e.target.value)}
+                                                    error={textoEnvioFull.length > 1000}
+                                                    helperText={textoEnvioFull.length > 1000 ? `Caracteres: ${textoEnvioFull.length}. Máximo 1000` : ''}
+                                                    fullWidth
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12} md={6}>
+                                                <TextField
+                                                    label="Retiro en tienda/local"
+                                                    id="outlined-multiline-flexible-envio-retiro-local"
+                                                    multiline
+                                                    maxRows={4}
+                                                    minRows={3}
+                                                    value={textoEnvioRetiroLocal}
+                                                    disabled={!editarPromptEnvio}
+                                                    onChange={(e) => setTextoEnvioRetiroLocal(e.target.value)}
+                                                    error={textoEnvioRetiroLocal.length > 1000}
+                                                    helperText={textoEnvioRetiroLocal.length > 1000 ? `Caracteres: ${textoEnvioRetiroLocal.length}. Máximo 1000` : ''}
+                                                    fullWidth
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12}>
+                                                <TextField
+                                                    label="Custom / Otro"
+                                                    id="outlined-multiline-flexible-envio-custom"
+                                                    multiline
+                                                    maxRows={4}
+                                                    minRows={3}
+                                                    value={textoEnvioCustom}
+                                                    disabled={!editarPromptEnvio}
+                                                    onChange={(e) => setTextoEnvioCustom(e.target.value)}
+                                                    error={textoEnvioCustom.length > 1000}
+                                                    helperText={textoEnvioCustom.length > 1000 ? `Caracteres: ${textoEnvioCustom.length}. Máximo 1000` : ''}
+                                                    fullWidth
+                                                />
+                                            </Grid>
                                         </Grid>
-                                        <Grid item xs={12} md={6}>
-                                            <TextField
-                                                label="ME2"
-                                                id="outlined-multiline-flexible-envio-me2"
-                                                multiline
-                                                maxRows={4}
-                                                minRows={3}
-                                                value={textoEnvioMe2}
-                                                disabled={!editarPromptEnvio}
-                                                onChange={(e) => setTextoEnvioMe2(e.target.value)}
-                                                error={textoEnvioMe2.length > 1000}
-                                                helperText={textoEnvioMe2.length > 1000 ? `Caracteres: ${textoEnvioMe2.length}. Máximo 1000` : ''}
-                                                fullWidth
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} md={6}>
-                                            <TextField
-                                                label="Full (Fulfillment)"
-                                                id="outlined-multiline-flexible-envio-full"
-                                                multiline
-                                                maxRows={4}
-                                                minRows={3}
-                                                value={textoEnvioFull}
-                                                disabled={!editarPromptEnvio}
-                                                onChange={(e) => setTextoEnvioFull(e.target.value)}
-                                                error={textoEnvioFull.length > 1000}
-                                                helperText={textoEnvioFull.length > 1000 ? `Caracteres: ${textoEnvioFull.length}. Máximo 1000` : ''}
-                                                fullWidth
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} md={6}>
-                                            <TextField
-                                                label="Retiro en tienda/local"
-                                                id="outlined-multiline-flexible-envio-retiro-local"
-                                                multiline
-                                                maxRows={4}
-                                                minRows={3}
-                                                value={textoEnvioRetiroLocal}
-                                                disabled={!editarPromptEnvio}
-                                                onChange={(e) => setTextoEnvioRetiroLocal(e.target.value)}
-                                                error={textoEnvioRetiroLocal.length > 1000}
-                                                helperText={textoEnvioRetiroLocal.length > 1000 ? `Caracteres: ${textoEnvioRetiroLocal.length}. Máximo 1000` : ''}
-                                                fullWidth
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12}>
-                                            <TextField
-                                                label="Custom / Otro"
-                                                id="outlined-multiline-flexible-envio-custom"
-                                                multiline
-                                                maxRows={4}
-                                                minRows={3}
-                                                value={textoEnvioCustom}
-                                                disabled={!editarPromptEnvio}
-                                                onChange={(e) => setTextoEnvioCustom(e.target.value)}
-                                                error={textoEnvioCustom.length > 1000}
-                                                helperText={textoEnvioCustom.length > 1000 ? `Caracteres: ${textoEnvioCustom.length}. Máximo 1000` : ''}
-                                                fullWidth
-                                            />
-                                        </Grid>
-                                    </Grid>
-                                </Box>
+                                    </Box>
                                 )}
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptEnvio ? (
@@ -1838,10 +2182,10 @@ const MostrarConfiguracion = () => {
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
-                                        <Button 
-                                            variant="contained" 
-                                            size="medium" 
-                                            sx={{ margin: '8px' }} 
+                                        <Button
+                                            variant="contained"
+                                            size="medium"
+                                            sx={{ margin: '8px' }}
                                             onClick={handleSubmitPrueba}
                                             disabled={loadingPrueba}
                                         >
@@ -1852,10 +2196,10 @@ const MostrarConfiguracion = () => {
                                             Probar
                                         </Button>
                                     )}
-                                    <Button 
-                                        variant="contained" 
-                                        size="medium" 
-                                        sx={{ margin: '8px' }} 
+                                    <Button
+                                        variant="contained"
+                                        size="medium"
+                                        sx={{ margin: '8px' }}
                                         onClick={handleLimpiarPrueba}
                                         disabled={loadingPrueba}
                                     >
