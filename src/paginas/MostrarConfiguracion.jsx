@@ -891,7 +891,11 @@ const MostrarConfiguracion = () => {
                 ? `/official-stores/update/${usuario._id}`
                 : `/official-stores/${usuario._id}`;
 
-            const { data } = await clienteAxios.get(endpoint);
+            // ✅ AGREGAR TOKEN DE AUTENTICACIÓN
+            const token = localStorage.getItem('token');
+            const { data } = await clienteAxios.get(endpoint, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
 
             setOfficialStores(data.stores);
             setLastUpdatedStores(data.lastUpdated);
@@ -927,9 +931,13 @@ const MostrarConfiguracion = () => {
     const updateStoreGreeting = async (officialStoreId, customGreeting) => {
         setUpdatingStore(officialStoreId);
         try {
+            // ✅ AGREGAR TOKEN DE AUTENTICACIÓN
+            const token = localStorage.getItem('token');
             const { data } = await clienteAxios.put(`/official-stores/greeting/${usuario._id}`, {
                 official_store_id: officialStoreId,
                 customGreeting: customGreeting
+            }, {
+                headers: { 'Authorization': `Bearer ${token}` }
             });
 
             // Actualizar el estado local
@@ -1599,186 +1607,186 @@ const MostrarConfiguracion = () => {
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Tiendas Oficiales
                                 </Typography>
-                            <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
-                                Configura saludos personalizados para cada una de tus tiendas oficiales en MercadoLibre.
-                                Si no tienes tiendas oficiales, esta sección estará vacía.
-                            </Typography>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                    Configura saludos personalizados para cada una de tus tiendas oficiales en MercadoLibre.
+                                    Si no tienes tiendas oficiales, esta sección estará vacía.
+                                </Typography>
 
-                            {loadingOfficialStores ? (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-                                    <Typography>Cargando tiendas oficiales...</Typography>
-                                </Box>
-                            ) : officialStores.length > 0 ? (
-                                <>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                                        <Typography variant="subtitle1">
-                                            {officialStores.length} tienda{officialStores.length !== 1 ? 's' : ''} oficial{officialStores.length !== 1 ? 'es' : ''} encontrada{officialStores.length !== 1 ? 's' : ''}
-                                        </Typography>
-                                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                                            {lastUpdatedStores && (
-                                                <Typography variant="caption" color="text.secondary">
-                                                    Última actualización: {new Date(lastUpdatedStores).toLocaleDateString('es-ES')}
-                                                </Typography>
-                                            )}
-                                            <Button
-                                                variant="outlined"
-                                                size="small"
-                                                onClick={() => loadOfficialStores(true)}
-                                                disabled={loadingOfficialStores}
-                                            >
-                                                Actualizar
-                                            </Button>
-                                        </Box>
+                                {loadingOfficialStores ? (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                                        <Typography>Cargando tiendas oficiales...</Typography>
                                     </Box>
-
-                                    {/* Saludo General */}
-                                    <Box sx={{ mb: 3, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="h6" gutterBottom>
-                                            Saludo General (por defecto)
-                                        </Typography>
-                                        <Typography variant="body2" gutterBottom sx={{ mb: 2 }}>
-                                            Este saludo se usará cuando el producto no pertenezca a ninguna tienda oficial específica
-                                            o cuando la tienda oficial no tenga un saludo personalizado configurado.
-                                        </Typography>
-                                        <TextField
-                                            id="saludo-general"
-                                            multiline
-                                            maxRows={3}
-                                            minRows={2}
-                                            value={saludoGeneral}
-                                            disabled={!editarSaludoGeneral}
-                                            onChange={handleChangeSaludoGeneral}
-                                            error={saludoGeneral.length > 500}
-                                            helperText={saludoGeneral.length > 500 ? `Caracteres: ${saludoGeneral.length}. Máximo 500 caracteres` : ''}
-                                            fullWidth
-                                            placeholder="¡Gracias por tu consulta! Quedamos a tu disposición."
-                                        />
-                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
-                                            {!editarSaludoGeneral ? (
-                                                <Button variant="contained" size="small" onClick={handleEditarSaludoGeneral}>
-                                                    Editar
+                                ) : officialStores.length > 0 ? (
+                                    <>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                                            <Typography variant="subtitle1">
+                                                {officialStores.length} tienda{officialStores.length !== 1 ? 's' : ''} oficial{officialStores.length !== 1 ? 'es' : ''} encontrada{officialStores.length !== 1 ? 's' : ''}
+                                            </Typography>
+                                            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                                                {lastUpdatedStores && (
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        Última actualización: {new Date(lastUpdatedStores).toLocaleDateString('es-ES')}
+                                                    </Typography>
+                                                )}
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    onClick={() => loadOfficialStores(true)}
+                                                    disabled={loadingOfficialStores}
+                                                >
+                                                    Actualizar
                                                 </Button>
-                                            ) : (
-                                                saludoGeneral.length <= 500 ? (
-                                                    <Button variant="contained" size="small" onClick={handleActualizarSaludoGeneral}>
-                                                        Actualizar
+                                            </Box>
+                                        </Box>
+
+                                        {/* Saludo General */}
+                                        <Box sx={{ mb: 3, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                                            <Typography variant="h6" gutterBottom>
+                                                Saludo General (por defecto)
+                                            </Typography>
+                                            <Typography variant="body2" gutterBottom sx={{ mb: 2 }}>
+                                                Este saludo se usará cuando el producto no pertenezca a ninguna tienda oficial específica
+                                                o cuando la tienda oficial no tenga un saludo personalizado configurado.
+                                            </Typography>
+                                            <TextField
+                                                id="saludo-general"
+                                                multiline
+                                                maxRows={3}
+                                                minRows={2}
+                                                value={saludoGeneral}
+                                                disabled={!editarSaludoGeneral}
+                                                onChange={handleChangeSaludoGeneral}
+                                                error={saludoGeneral.length > 500}
+                                                helperText={saludoGeneral.length > 500 ? `Caracteres: ${saludoGeneral.length}. Máximo 500 caracteres` : ''}
+                                                fullWidth
+                                                placeholder="¡Gracias por tu consulta! Quedamos a tu disposición."
+                                            />
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+                                                {!editarSaludoGeneral ? (
+                                                    <Button variant="contained" size="small" onClick={handleEditarSaludoGeneral}>
+                                                        Editar
                                                     </Button>
                                                 ) : (
-                                                    <Button variant="contained" size="small" disabled>
-                                                        Actualizar
-                                                    </Button>
-                                                )
-                                            )}
-                                        </Box>
-                                    </Box>
-
-                                    {/* Lista de Tiendas Oficiales */}
-                                    <Grid container spacing={2}>
-                                        {officialStores.map((store) => (
-                                            <Grid item xs={12} md={6} key={store.official_store_id}>
-                                                <Paper
-                                                    elevation={2}
-                                                    sx={{
-                                                        p: 2,
-                                                        border: '1px solid',
-                                                        borderColor: 'primary.light',
-                                                        borderRadius: 2
-                                                    }}
-                                                >
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                                                        <Box>
-                                                            <Typography variant="h6" color="primary">
-                                                                {store.name}
-                                                            </Typography>
-                                                            <Typography variant="body2" color="text.secondary">
-                                                                ID: {store.official_store_id}
-                                                            </Typography>
-                                                            <Chip
-                                                                label={store.status.toUpperCase()}
-                                                                size="small"
-                                                                color={store.status === 'active' ? 'success' : 'warning'}
-                                                                sx={{ mt: 0.5 }}
-                                                            />
-                                                        </Box>
-                                                        {store.permalink && (
-                                                            <Button
-                                                                variant="outlined"
-                                                                size="small"
-                                                                href={store.permalink}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                            >
-                                                                Ver tienda
-                                                            </Button>
-                                                        )}
-                                                    </Box>
-
-                                                    <TextField
-                                                        label="Saludo personalizado"
-                                                        multiline
-                                                        maxRows={4}
-                                                        minRows={3}
-                                                        value={store.customGreeting || ''}
-                                                        onChange={(e) => {
-                                                            const newStores = officialStores.map(s =>
-                                                                s.official_store_id === store.official_store_id
-                                                                    ? { ...s, customGreeting: e.target.value }
-                                                                    : s
-                                                            );
-                                                            setOfficialStores(newStores);
-                                                        }}
-                                                        error={(store.customGreeting || '').length > 500}
-                                                        helperText={
-                                                            (store.customGreeting || '').length > 500
-                                                                ? `Caracteres: ${store.customGreeting.length}. Máximo 500 caracteres`
-                                                                : 'Deja vacío para usar el saludo general'
-                                                        }
-                                                        fullWidth
-                                                        placeholder="Saludo específico para esta tienda oficial..."
-                                                        disabled={updatingStore === store.official_store_id}
-                                                    />
-
-                                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-                                                        <Button
-                                                            variant="contained"
-                                                            size="small"
-                                                            onClick={() => updateStoreGreeting(
-                                                                store.official_store_id,
-                                                                store.customGreeting || ''
-                                                            )}
-                                                            disabled={
-                                                                updatingStore === store.official_store_id ||
-                                                                (store.customGreeting || '').length > 500
-                                                            }
-                                                        >
-                                                            {updatingStore === store.official_store_id ? 'Guardando...' : 'Guardar'}
+                                                    saludoGeneral.length <= 500 ? (
+                                                        <Button variant="contained" size="small" onClick={handleActualizarSaludoGeneral}>
+                                                            Actualizar
                                                         </Button>
-                                                    </Box>
-                                                </Paper>
-                                            </Grid>
-                                        ))}
-                                    </Grid>
-                                </>
-                            ) : (
-                                <Box sx={{ textAlign: 'center', p: 3 }}>
-                                    <Typography variant="body1" color="text.secondary" gutterBottom>
-                                        No se encontraron tiendas oficiales asociadas a tu cuenta.
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                                        Si crees que esto es un error, puedes intentar actualizar la información.
-                                    </Typography>
-                                    <Button
-                                        variant="outlined"
-                                        onClick={() => loadOfficialStores(true)}
-                                        disabled={loadingOfficialStores}
-                                        sx={{ mt: 1 }}
-                                    >
-                                        {loadingOfficialStores ? 'Consultando...' : 'Consultar nuevamente'}
-                                    </Button>
-                                </Box>
-                            )}
-                        </Paper>
-                    </Grid>
+                                                    ) : (
+                                                        <Button variant="contained" size="small" disabled>
+                                                            Actualizar
+                                                        </Button>
+                                                    )
+                                                )}
+                                            </Box>
+                                        </Box>
+
+                                        {/* Lista de Tiendas Oficiales */}
+                                        <Grid container spacing={2}>
+                                            {officialStores.map((store) => (
+                                                <Grid item xs={12} md={6} key={store.official_store_id}>
+                                                    <Paper
+                                                        elevation={2}
+                                                        sx={{
+                                                            p: 2,
+                                                            border: '1px solid',
+                                                            borderColor: 'primary.light',
+                                                            borderRadius: 2
+                                                        }}
+                                                    >
+                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                                                            <Box>
+                                                                <Typography variant="h6" color="primary">
+                                                                    {store.name}
+                                                                </Typography>
+                                                                <Typography variant="body2" color="text.secondary">
+                                                                    ID: {store.official_store_id}
+                                                                </Typography>
+                                                                <Chip
+                                                                    label={store.status.toUpperCase()}
+                                                                    size="small"
+                                                                    color={store.status === 'active' ? 'success' : 'warning'}
+                                                                    sx={{ mt: 0.5 }}
+                                                                />
+                                                            </Box>
+                                                            {store.permalink && (
+                                                                <Button
+                                                                    variant="outlined"
+                                                                    size="small"
+                                                                    href={store.permalink}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                >
+                                                                    Ver tienda
+                                                                </Button>
+                                                            )}
+                                                        </Box>
+
+                                                        <TextField
+                                                            label="Saludo personalizado"
+                                                            multiline
+                                                            maxRows={4}
+                                                            minRows={3}
+                                                            value={store.customGreeting || ''}
+                                                            onChange={(e) => {
+                                                                const newStores = officialStores.map(s =>
+                                                                    s.official_store_id === store.official_store_id
+                                                                        ? { ...s, customGreeting: e.target.value }
+                                                                        : s
+                                                                );
+                                                                setOfficialStores(newStores);
+                                                            }}
+                                                            error={(store.customGreeting || '').length > 500}
+                                                            helperText={
+                                                                (store.customGreeting || '').length > 500
+                                                                    ? `Caracteres: ${store.customGreeting.length}. Máximo 500 caracteres`
+                                                                    : 'Deja vacío para usar el saludo general'
+                                                            }
+                                                            fullWidth
+                                                            placeholder="Saludo específico para esta tienda oficial..."
+                                                            disabled={updatingStore === store.official_store_id}
+                                                        />
+
+                                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                                                            <Button
+                                                                variant="contained"
+                                                                size="small"
+                                                                onClick={() => updateStoreGreeting(
+                                                                    store.official_store_id,
+                                                                    store.customGreeting || ''
+                                                                )}
+                                                                disabled={
+                                                                    updatingStore === store.official_store_id ||
+                                                                    (store.customGreeting || '').length > 500
+                                                                }
+                                                            >
+                                                                {updatingStore === store.official_store_id ? 'Guardando...' : 'Guardar'}
+                                                            </Button>
+                                                        </Box>
+                                                    </Paper>
+                                                </Grid>
+                                            ))}
+                                        </Grid>
+                                    </>
+                                ) : (
+                                    <Box sx={{ textAlign: 'center', p: 3 }}>
+                                        <Typography variant="body1" color="text.secondary" gutterBottom>
+                                            No se encontraron tiendas oficiales asociadas a tu cuenta.
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary" gutterBottom>
+                                            Si crees que esto es un error, puedes intentar actualizar la información.
+                                        </Typography>
+                                        <Button
+                                            variant="outlined"
+                                            onClick={() => loadOfficialStores(true)}
+                                            disabled={loadingOfficialStores}
+                                            sx={{ mt: 1 }}
+                                        >
+                                            {loadingOfficialStores ? 'Consultando...' : 'Consultar nuevamente'}
+                                        </Button>
+                                    </Box>
+                                )}
+                            </Paper>
+                        </Grid>
                     )}
 
                     {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
