@@ -888,8 +888,8 @@ const MostrarConfiguracion = () => {
         setLoadingOfficialStores(true);
         try {
             const endpoint = forceUpdate
-                ? `/api/official-stores/update/${usuario._id}`
-                : `/api/official-stores/${usuario._id}`;
+                ? `/official-stores/update/${usuario._id}`
+                : `/official-stores/${usuario._id}`;
 
             const { data } = await clienteAxios.get(endpoint);
 
@@ -927,7 +927,7 @@ const MostrarConfiguracion = () => {
     const updateStoreGreeting = async (officialStoreId, customGreeting) => {
         setUpdatingStore(officialStoreId);
         try {
-            const { data } = await clienteAxios.put(`/api/official-stores/greeting/${usuario._id}`, {
+            const { data } = await clienteAxios.put(`/official-stores/greeting/${usuario._id}`, {
                 official_store_id: officialStoreId,
                 customGreeting: customGreeting
             });
