@@ -381,9 +381,17 @@ const MostrarProductsDocsV2 = () => {
                 setLoading(true);
                 const token = localStorage.getItem('token');
 
-                // Obtener productos
+                console.log('🔄 Cargando productos y documentos...');
+
+                // Obtener productos - AHORA TRAERÁ TODOS LOS PRODUCTOS ACTIVOS
                 const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                console.log(`📦 Productos recibidos: ${productsData.products?.length || 0}`, {
+                    total: productsData.total,
+                    totalAll: productsData.totalAll,
+                    fromCache: productsData.fromCache
                 });
 
                 // Obtener documentos del vendedor - USANDO RUTA V2
@@ -392,10 +400,12 @@ const MostrarProductsDocsV2 = () => {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
+                console.log(`📄 Documentos recibidos: ${documentsData?.length || 0}`);
+
                 // Asociar documentos a productos
-                const productsWithDocs = productsData.products.map(product => {
+                const productsWithDocs = (productsData.products || []).map(product => {
                     // Filtrar solo documentos de nivel producto para este item_id
-                    const productDocs = documentsData.filter(doc =>
+                    const productDocs = (documentsData || []).filter(doc =>
                         doc.item_id === product.id && (doc.level === 'product' || !doc.level)
                     );
                     return {
@@ -405,17 +415,17 @@ const MostrarProductsDocsV2 = () => {
                     };
                 });
 
+                console.log(`✅ Productos procesados con documentos: ${productsWithDocs.length}`);
+
                 setProducts(productsWithDocs);
                 setFilteredProducts(productsWithDocs);
             } catch (error) {
-                console.error('Error al obtener datos:', error);
+                console.error('❌ Error al obtener datos:', error);
                 alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
             } finally {
                 setLoading(false);
             }
         };
-
-
 
         if (usuario?.mercadolibre?.user?.user_id) {
             fetchProductsAndDocuments();
@@ -439,9 +449,12 @@ const MostrarProductsDocsV2 = () => {
             return;
         }
 
+        const searchLower = searchTerm.toLowerCase();
         const filtered = products.filter(product =>
-            product.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            product.title.toLowerCase().includes(searchTerm.toLowerCase())
+            product.id.toLowerCase().includes(searchLower) ||
+            product.title.toLowerCase().includes(searchLower) ||
+            product.category_id?.toLowerCase().includes(searchLower) ||
+            (product.category_name && product.category_name.toLowerCase().includes(searchLower))
         );
         setFilteredProducts(filtered);
     }, [searchTerm, products]);
@@ -1538,21 +1551,30 @@ const MostrarProductsDocsV2 = () => {
                                     variant="contained"
                                     color="primary"
                                     onClick={handleRefreshProducts}
-                                    startIcon={refreshing ? <CircularProgress size={20} color="inherit" /> : null}
+                                    startIcon={refreshing ? <CircularProgress size={20} color="inherit" /> : <RefreshIcon />}
                                     disabled={refreshing}
                                 >
                                     {refreshing ? 'Actualizando...' : 'Actualizar productos'}
                                 </Button>
-                                <Typography variant="body2" color="textSecondary">
-                                    {products.length} productos cargados
-                                </Typography>
+
+                                {/* ✅ NUEVO: Estadísticas mejoradas */}
+                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                                    <Typography variant="body2" color="primary" fontWeight="bold">
+                                        {products.length} productos activos cargados
+                                    </Typography>
+                                    <Typography variant="caption" color="textSecondary">
+                                        {products.filter(p => p.document_count > 0).length} con documentos •
+                                        {products.filter(p => p.document_count === 0).length} sin documentos
+                                    </Typography>
+                                </Box>
                             </Box>
+
                             <Box sx={{ display: 'flex', width: '350px' }}>
                                 <TextField
                                     fullWidth
                                     size="small"
                                     variant="outlined"
-                                    label="Buscar por ID o título"
+                                    label="Buscar por ID, título o categoría"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     InputProps={{
@@ -1579,8 +1601,20 @@ const MostrarProductsDocsV2 = () => {
                         </Box>
 
                         {loading ? (
-                            <Box display="flex" justifyContent="center" alignItems="center" minHeight="300px">
-                                <CircularProgress />
+                            <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" minHeight="400px" gap={2}>
+                                <CircularProgress size={60} />
+                                <Typography variant="h6" color="textSecondary">
+                                    Cargando productos y documentos...
+                                </Typography>
+                                <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '400px' }}>
+                                    {products.length > 0
+                                        ? `Procesando ${products.length} productos encontrados...`
+                                        : 'Obteniendo lista de productos desde MercadoLibre...'
+                                    }
+                                </Typography>
+                                <Typography variant="caption" color="textSecondary">
+                                    Este proceso puede tomar unos momentos para cuentas con muchos productos
+                                </Typography>
                             </Box>
                         ) : (
                             <MaterialReactTable
