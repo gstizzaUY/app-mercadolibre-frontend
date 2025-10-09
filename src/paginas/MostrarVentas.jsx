@@ -34,6 +34,59 @@ const MostrarVentas = () => {
     const [customEndDate, setCustomEndDate] = useState('');
     const [originalSales, setOriginalSales] = useState([]); // Para mantener los datos originales
 
+    // Función para sanitizar y validar datos de ventas (igual que el backend)
+    const sanitizeSaleData = (sale) => {
+        return {
+            ...sale,
+            buyer: {
+                id: sale.buyer?.id || null,
+                nickname: sale.buyer?.nickname || 'No disponible',
+                email: sale.buyer?.email || null,
+                first_name: sale.buyer?.first_name || '',
+                last_name: sale.buyer?.last_name || '',
+                phone: sale.buyer?.phone || null,
+                address: {
+                    city: sale.buyer?.address?.city || '',
+                    state: sale.buyer?.address?.state || '',
+                    address_line: sale.buyer?.address?.address_line || '',
+                    zip_code: sale.buyer?.address?.zip_code || ''
+                },
+                permalink: sale.buyer?.permalink || null
+            },
+            item: {
+                id: sale.item?.id || '',
+                title: sale.item?.title || 'Producto no disponible',
+                category_id: sale.item?.category_id || '',
+                price: sale.item?.price || 0,
+                currency_id: sale.item?.currency_id || '',
+                quantity: sale.item?.quantity || 1,
+                condition: sale.item?.condition || '',
+                permalink: sale.item?.permalink || '#',
+                secure_thumbnail: sale.item?.secure_thumbnail || '/placeholder-image.png'
+            },
+            payment: {
+                id: sale.payment?.id || '',
+                status: sale.payment?.status || 'No disponible',
+                date_created: sale.payment?.date_created || null,
+                total_paid_amount: sale.payment?.total_paid_amount || 0,
+                currency_id: sale.payment?.currency_id || '',
+                payment_type: sale.payment?.payment_type || '',
+                payment_method_id: sale.payment?.payment_method_id || 'No disponible'
+            },
+            shipping: {
+                id: sale.shipping?.id || '',
+                shipping_mode: sale.shipping?.shipping_mode || 'No disponible',
+                shipping_option: sale.shipping?.shipping_option || {},
+                status: sale.shipping?.status || 'No disponible',
+                date_created: sale.shipping?.date_created || null,
+                date_delivered: sale.shipping?.date_delivered || null,
+                tracking_number: sale.shipping?.tracking_number || null,
+                tracking_method: sale.shipping?.tracking_method || null
+            },
+            related_questions: sale.related_questions || []
+        };
+    };
+
     // Función para abrir modal de preguntas
     const handleOpenQuestionsModal = (sale) => {
         setSelectedSale(sale);
@@ -261,17 +314,45 @@ const MostrarVentas = () => {
     
         socket.on('sales', (updatedSales) => {
             console.log("📊 Nuevas ventas recibidas via socket:", updatedSales);
+            
+            // Verificar que las ventas incluyan seller_id
+            const firstSale = updatedSales[0];
+            if (firstSale && !firstSale.seller_id) {
+                console.warn("⚠️ Las ventas de WebSocket no incluyen seller_id, utilizando todas las ventas recibidas");
+                // Si no hay seller_id, asumimos que el backend ya filtró correctamente
+                const sanitizedSales = updatedSales.map(sanitizeSaleData);
+                setOriginalSales(sanitizedSales);
+                const filteredByDate = applyDateFilter(sanitizedSales, dateFilter);
+                setSales(filteredByDate);
+                console.log(`📊 Socket update (sin filtro usuario) - Total: ${sanitizedSales.length}, Filtradas por fecha: ${filteredByDate.length}`);
+                return;
+            }
+            
             // El backend ya debería filtrar por usuario, pero aplicamos doble filtro por seguridad
             const seller = usuario.mercadolibre.user.user_id;
-            const ventasFiltradas = updatedSales.filter(sale => sale.seller_id === seller); // Usar === en lugar de ==
+            console.log(`🔍 Filtrando ventas para seller_id: ${seller} (tipo: ${typeof seller})`);
+            
+            // Usar comparación flexible para manejar string vs number
+            const ventasFiltradas = updatedSales.filter(sale => {
+                const match = sale.seller_id == seller; // Usar == para comparación flexible
+                if (!match && updatedSales.length < 5) { // Solo log detallado para pocas ventas
+                    console.log(`🚫 Venta no coincide: sale.seller_id=${sale.seller_id} (${typeof sale.seller_id}) vs seller=${seller} (${typeof seller})`);
+                }
+                return match;
+            });
+            
             console.log("✅ Ventas filtradas por usuario:", ventasFiltradas);
             
+            // Sanitizar datos antes de aplicar filtros
+            const sanitizedSales = ventasFiltradas.map(sanitizeSaleData);
+            console.log(`🧹 Ventas sanitizadas: ${sanitizedSales.length}`);
+            
             // Actualizar datos originales y aplicar filtro de fecha
-            setOriginalSales(ventasFiltradas);
-            const filteredByDate = applyDateFilter(ventasFiltradas, dateFilter);
+            setOriginalSales(sanitizedSales);
+            const filteredByDate = applyDateFilter(sanitizedSales, dateFilter);
             setSales(filteredByDate);
             
-            console.log(`📊 Socket update - Total: ${ventasFiltradas.length}, Filtradas por fecha: ${filteredByDate.length}`);
+            console.log(`📊 Socket update - Total: ${sanitizedSales.length}, Filtradas por fecha: ${filteredByDate.length}`);
         });
     
         socket.on('connect_error', (err) => {
