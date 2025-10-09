@@ -439,23 +439,26 @@ const MostrarVentas = () => {
                                         <Box sx={{ display: 'flex', mb: 2 }}>
                                             <Box sx={{ width: '100px', mr: 2 }}>
                                                 <img
-                                                    src={row.original.item.secure_thumbnail}
-                                                    alt={row.original.item.title}
+                                                    src={row.original.item?.secure_thumbnail || '/placeholder-image.png'}
+                                                    alt={row.original.item?.title || 'Producto'}
                                                     style={{ width: '100%', height: 'auto' }}
+                                                    onError={(e) => {
+                                                        e.target.src = '/placeholder-image.png';
+                                                    }}
                                                 />
                                             </Box>
                                             <Box>
-                                                <Link href={row.original.item.permalink} target="_blank" rel="noopener noreferrer">
-                                                    <Typography variant="body2">{row.original.item.title}</Typography>
+                                                <Link href={row.original.item?.permalink || '#'} target="_blank" rel="noopener noreferrer">
+                                                    <Typography variant="body2">{row.original.item?.title || 'No disponible'}</Typography>
                                                 </Link>
                                                 <Typography variant="caption" display="block">
-                                                    ID: {row.original.item.id}
+                                                    ID: {row.original.item?.id || 'No disponible'}
                                                 </Typography>
                                                 <Typography variant="caption" display="block">
-                                                    Precio: {row.original.item.currency_id} {row.original.item.price}
+                                                    Precio: {row.original.item?.currency_id || ''} {row.original.item?.price || 'No disponible'}
                                                 </Typography>
                                                 <Typography variant="caption" display="block">
-                                                    Cantidad: {row.original.item.quantity}
+                                                    Cantidad: {row.original.item?.quantity || '1'}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -467,22 +470,22 @@ const MostrarVentas = () => {
                                             Comprador
                                         </Typography>
                                         <Typography variant="body2">
-                                            {row.original.buyer.first_name} {row.original.buyer.last_name}
+                                            {row.original.buyer?.first_name || ''} {row.original.buyer?.last_name || ''}
                                         </Typography>
                                         <Typography variant="body2">
-                                            Usuario: {row.original.buyer.nickname}
+                                            Usuario: {row.original.buyer?.nickname || 'No disponible'}
                                         </Typography>
                                         <Typography variant="body2">
-                                            Email: {row.original.buyer.email || 'No disponible'}
+                                            Email: {row.original.buyer?.email || 'No disponible'}
                                         </Typography>
                                         <Typography variant="body2">
-                                            Teléfono: {row.original.buyer.phone || 'No disponible'}
+                                            Teléfono: {row.original.buyer?.phone || 'No disponible'}
                                         </Typography>
                                         <Typography variant="body2">
-                                            {row.original.buyer.address.address_line || ''} {row.original.buyer.address.zip_code || ''}
+                                            {row.original.buyer?.address?.address_line || ''} {row.original.buyer?.address?.zip_code || ''}
                                         </Typography>
                                         <Typography variant="body2">
-                                            {row.original.buyer.address.city || ''}, {row.original.buyer.address.state || ''}
+                                            {row.original.buyer?.address?.city || ''}, {row.original.buyer?.address?.state || ''}
                                         </Typography>
                                     </Grid>
 
@@ -494,25 +497,25 @@ const MostrarVentas = () => {
                                         <Box sx={{ mb: 2 }}>
                                             <Typography variant="body2" display="flex" alignItems="center">
                                                 <PaymentIcon fontSize="small" sx={{ mr: 1 }} />
-                                                Pago {row.original.payment.status} - {row.original.payment.payment_method_id || 'No disponible'}
+                                                Pago {row.original.payment?.status || 'No disponible'} - {row.original.payment?.payment_method_id || 'No disponible'}
                                             </Typography>
                                             <Typography variant="caption" display="block">
-                                                ID Pago: {row.original.payment.id || 'No disponible'}
+                                                ID Pago: {row.original.payment?.id || 'No disponible'}
                                             </Typography>
                                             <Typography variant="caption" display="block">
-                                                Total: {row.original.payment.currency_id || ''} {row.original.payment.total_paid_amount || 'No disponible'}
+                                                Total: {row.original.payment?.currency_id || ''} {row.original.payment?.total_paid_amount || 'No disponible'}
                                             </Typography>
                                         </Box>
 
                                         <Box>
                                             <Typography variant="body2" display="flex" alignItems="center">
                                                 <LocalShippingIcon fontSize="small" sx={{ mr: 1 }} />
-                                                Envío {row.original.shipping.status || 'No disponible'}
+                                                Envío {row.original.shipping?.status || 'No disponible'}
                                             </Typography>
                                             <Typography variant="caption" display="block">
-                                                Método: {row.original.shipping.shipping_mode || 'No disponible'}
+                                                Método: {row.original.shipping?.shipping_mode || 'No disponible'}
                                             </Typography>
-                                            {row.original.shipping.tracking_number && (
+                                            {row.original.shipping?.tracking_number && (
                                                 <Typography variant="caption" display="block">
                                                     Tracking: {row.original.shipping.tracking_number} ({row.original.shipping.tracking_method || ''})
                                                 </Typography>
