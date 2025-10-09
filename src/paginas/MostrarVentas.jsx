@@ -2,13 +2,15 @@ import { useState, useEffect } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { Box, Grid, Typography, Link, Chip, useTheme, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
+import { Box, Grid, Typography, Link, Chip, useTheme, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, FormControl, InputLabel, Select, MenuItem, Stack, Divider } from '@mui/material';
 import { ThemeProvider } from '@mui/material';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import PaymentIcon from '@mui/icons-material/Payment';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import DateRangeIcon from '@mui/icons-material/DateRange';
 import clienteAxios from '../config/axios';
 import io from 'socket.io-client';
 
@@ -26,6 +28,12 @@ const MostrarVentas = () => {
     const [questionsModalOpen, setQuestionsModalOpen] = useState(false);
     const [selectedSale, setSelectedSale] = useState(null);
 
+    // Estados para filtros de fecha
+    const [dateFilter, setDateFilter] = useState('last30days'); // Preset por defecto
+    const [customStartDate, setCustomStartDate] = useState('');
+    const [customEndDate, setCustomEndDate] = useState('');
+    const [originalSales, setOriginalSales] = useState([]); // Para mantener los datos originales
+
     // Función para abrir modal de preguntas
     const handleOpenQuestionsModal = (sale) => {
         setSelectedSale(sale);
@@ -36,6 +44,118 @@ const MostrarVentas = () => {
     const handleCloseQuestionsModal = () => {
         setQuestionsModalOpen(false);
         setSelectedSale(null);
+    };
+
+    // Funciones helper para manejo de fechas
+    const getDateRange = (preset) => {
+        const now = new Date();
+        let startDate, endDate;
+
+        switch (preset) {
+            case 'today':
+                startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                break;
+            case 'yesterday':
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                startDate = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
+                endDate = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+                break;
+            case 'last7days':
+                startDate = new Date(now);
+                startDate.setDate(startDate.getDate() - 7);
+                endDate = now;
+                break;
+            case 'last30days':
+                startDate = new Date(now);
+                startDate.setDate(startDate.getDate() - 30);
+                endDate = now;
+                break;
+            case 'thisMonth':
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+                break;
+            case 'lastMonth':
+                startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+                break;
+            case 'last3months':
+                startDate = new Date(now);
+                startDate.setMonth(startDate.getMonth() - 3);
+                endDate = now;
+                break;
+            case 'thisYear':
+                startDate = new Date(now.getFullYear(), 0, 1);
+                endDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+                break;
+            case 'custom':
+                if (customStartDate && customEndDate) {
+                    startDate = new Date(customStartDate);
+                    endDate = new Date(customEndDate);
+                    endDate.setHours(23, 59, 59, 999); // Incluir todo el día final
+                } else {
+                    return null;
+                }
+                break;
+            default:
+                // Por defecto últimos 30 días
+                startDate = new Date(now);
+                startDate.setDate(startDate.getDate() - 30);
+                endDate = now;
+        }
+
+        return { startDate, endDate };
+    };
+
+    // Función para aplicar filtros de fecha (optimizada)
+    const applyDateFilter = (salesData, preset) => {
+        if (!salesData || salesData.length === 0) return salesData;
+        
+        const dateRange = getDateRange(preset);
+        if (!dateRange) return salesData;
+
+        const { startDate, endDate } = dateRange;
+        const startTime = startDate.getTime();
+        const endTime = endDate.getTime();
+        
+        console.log(`🔍 Aplicando filtro ${preset}: ${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`);
+        
+        const filtered = salesData.filter(sale => {
+            const saleTime = new Date(sale.date_created).getTime();
+            return saleTime >= startTime && saleTime <= endTime;
+        });
+        
+        console.log(`📊 Filtro aplicado: ${filtered.length} de ${salesData.length} ventas`);
+        return filtered;
+    };
+
+    // Función para manejar cambio de filtro de fecha
+    const handleDateFilterChange = (newFilter) => {
+        setDateFilter(newFilter);
+        
+        if (newFilter !== 'custom') {
+            // Para presets, aplicar filtro inmediatamente
+            const filteredSales = applyDateFilter(originalSales, newFilter);
+            setSales(filteredSales);
+        }
+        // Para custom, esperar a que se seleccionen las fechas
+    };
+
+    // Función para aplicar filtro personalizado
+    const applyCustomDateFilter = () => {
+        if (customStartDate && customEndDate) {
+            const filteredSales = applyDateFilter(originalSales, 'custom');
+            setSales(filteredSales);
+        }
+    };
+
+    // Función para limpiar filtros
+    const clearFilters = () => {
+        setDateFilter('last30days');
+        setCustomStartDate('');
+        setCustomEndDate('');
+        setSales(originalSales);
     };
 
     // Función para cargar ventas desde el servidor
@@ -72,7 +192,16 @@ const MostrarVentas = () => {
                 const requestTime = Date.now() - startTime;
                 console.log(`✅ Ventas recibidas del servidor en ${requestTime}ms:`, data);
                 console.log('⏱️ Fin de petición:', new Date().toLocaleTimeString());
-                setSales(data || []);
+                
+                // Guardar datos originales
+                const salesData = data || [];
+                setOriginalSales(salesData);
+                
+                // Aplicar filtro de fecha inicial
+                const filteredSales = applyDateFilter(salesData, dateFilter);
+                setSales(filteredSales);
+                
+                console.log(`📊 Total ventas: ${salesData.length}, Filtradas: ${filteredSales.length}`);
             } catch (error) {
                 const requestTime = Date.now() - (error.config?.startTime || 0);
                 console.error(`❌ Error al cargar ventas después de ${requestTime}ms:`, error);
@@ -136,7 +265,13 @@ const MostrarVentas = () => {
             const seller = usuario.mercadolibre.user.user_id;
             const ventasFiltradas = updatedSales.filter(sale => sale.seller_id === seller); // Usar === en lugar de ==
             console.log("✅ Ventas filtradas por usuario:", ventasFiltradas);
-            setSales(ventasFiltradas);
+            
+            // Actualizar datos originales y aplicar filtro de fecha
+            setOriginalSales(ventasFiltradas);
+            const filteredByDate = applyDateFilter(ventasFiltradas, dateFilter);
+            setSales(filteredByDate);
+            
+            console.log(`📊 Socket update - Total: ${ventasFiltradas.length}, Filtradas por fecha: ${filteredByDate.length}`);
         });
     
         socket.on('connect_error', (err) => {
@@ -152,6 +287,15 @@ const MostrarVentas = () => {
             socket.disconnect();
         };
     }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
+
+    // Efecto para re-aplicar filtros cuando cambien los datos originales
+    useEffect(() => {
+        if (originalSales.length > 0) {
+            const filteredSales = applyDateFilter(originalSales, dateFilter);
+            setSales(filteredSales);
+            console.log(`🔄 Filtro re-aplicado: ${filteredSales.length} de ${originalSales.length} ventas`);
+        }
+    }, [originalSales, dateFilter]);
 
     // Definición de las columnas
     const columns = [
@@ -296,8 +440,123 @@ const MostrarVentas = () => {
                         fontWeight={700}
                         color="primary"
                         gutterBottom>
-                        Ventas (BETA) - {sales.length} ventas encontradas
+                        Ventas (BETA) - {sales.length} de {originalSales.length} ventas
                     </Typography>
+                    
+                    {/* Filtros de fecha */}
+                    <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                        <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <FilterListIcon />
+                            Filtrar por fecha
+                        </Typography>
+                        
+                        <Grid container spacing={2} alignItems="center">
+                            <Grid item xs={12} sm={6} md={3}>
+                                <FormControl fullWidth size="small">
+                                    <InputLabel>Período</InputLabel>
+                                    <Select
+                                        value={dateFilter}
+                                        label="Período"
+                                        onChange={(e) => handleDateFilterChange(e.target.value)}
+                                    >
+                                        <MenuItem value="today">Hoy</MenuItem>
+                                        <MenuItem value="yesterday">Ayer</MenuItem>
+                                        <MenuItem value="last7days">Últimos 7 días</MenuItem>
+                                        <MenuItem value="last30days">Últimos 30 días</MenuItem>
+                                        <MenuItem value="thisMonth">Este mes</MenuItem>
+                                        <MenuItem value="lastMonth">Mes pasado</MenuItem>
+                                        <MenuItem value="last3months">Últimos 3 meses</MenuItem>
+                                        <MenuItem value="thisYear">Este año</MenuItem>
+                                        <Divider />
+                                        <MenuItem value="custom">Personalizado</MenuItem>
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            
+                            {dateFilter !== 'custom' && (
+                                <Grid item xs={12} sm={6} md={2}>
+                                    <Button
+                                        variant="outlined"
+                                        size="small"
+                                        onClick={() => setSales(originalSales)}
+                                        disabled={originalSales.length === 0}
+                                        fullWidth
+                                    >
+                                        Ver todas
+                                    </Button>
+                                </Grid>
+                            )}
+                            
+                            {dateFilter === 'custom' && (
+                                <>
+                                    <Grid item xs={12} sm={6} md={3}>
+                                        <TextField
+                                            label="Fecha inicial"
+                                            type="date"
+                                            size="small"
+                                            fullWidth
+                                            value={customStartDate}
+                                            onChange={(e) => setCustomStartDate(e.target.value)}
+                                            InputLabelProps={{ shrink: true }}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} md={3}>
+                                        <TextField
+                                            label="Fecha final"
+                                            type="date"
+                                            size="small"
+                                            fullWidth
+                                            value={customEndDate}
+                                            onChange={(e) => setCustomEndDate(e.target.value)}
+                                            InputLabelProps={{ shrink: true }}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} md={2}>
+                                        <Button
+                                            variant="contained"
+                                            size="small"
+                                            startIcon={<DateRangeIcon />}
+                                            onClick={applyCustomDateFilter}
+                                            disabled={!customStartDate || !customEndDate}
+                                            fullWidth
+                                        >
+                                            Aplicar
+                                        </Button>
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} md={1}>
+                                        <Button
+                                            variant="outlined"
+                                            size="small"
+                                            onClick={clearFilters}
+                                            fullWidth
+                                        >
+                                            Limpiar
+                                        </Button>
+                                    </Grid>
+                                </>
+                            )}
+                        </Grid>
+                        
+                        {/* Mostrar rango de fechas actual */}
+                        {dateFilter !== 'custom' && (
+                            <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                                {(() => {
+                                    const range = getDateRange(dateFilter);
+                                    if (range) {
+                                        const { startDate, endDate } = range;
+                                        return `📅 Mostrando ventas desde ${startDate.toLocaleDateString()} hasta ${endDate.toLocaleDateString()}`;
+                                    }
+                                    return '';
+                                })()}
+                            </Typography>
+                        )}
+                        
+                        {dateFilter === 'custom' && customStartDate && customEndDate && (
+                            <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                                📅 Mostrando ventas desde {new Date(customStartDate).toLocaleDateString()} hasta {new Date(customEndDate).toLocaleDateString()}
+                            </Typography>
+                        )}
+                    </Box>
                     
                     {/* Debug info cuando está en desarrollo */}
                     {import.meta.env.DEV && (
