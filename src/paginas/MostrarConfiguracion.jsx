@@ -1004,7 +1004,8 @@ const MostrarConfiguracion = () => {
 
     const handleChangeSaludoGeneral = (event) => { setSaludoGeneral(event.target.value); };
 
-
+    // Filtrar solo las tiendas oficiales activas
+    const activeOfficialStores = officialStores.filter(store => store.status === 'active');
 
 
     return (
@@ -1616,11 +1617,11 @@ const MostrarConfiguracion = () => {
                                     <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
                                         <Typography>Cargando tiendas oficiales...</Typography>
                                     </Box>
-                                ) : officialStores.length > 0 ? (
+                                ) : activeOfficialStores.length > 0 ? (
                                     <>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                                             <Typography variant="subtitle1">
-                                                {officialStores.length} tienda{officialStores.length !== 1 ? 's' : ''} oficial{officialStores.length !== 1 ? 'es' : ''} encontrada{officialStores.length !== 1 ? 's' : ''}
+                                                {activeOfficialStores.length} tienda{activeOfficialStores.length !== 1 ? 's' : ''} oficial{activeOfficialStores.length !== 1 ? 'es' : ''} activa{activeOfficialStores.length !== 1 ? 's' : ''} encontrada{activeOfficialStores.length !== 1 ? 's' : ''}
                                             </Typography>
                                             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                                                 {lastUpdatedStores && (
@@ -1682,7 +1683,7 @@ const MostrarConfiguracion = () => {
 
                                         {/* Lista de Tiendas Oficiales */}
                                         <Grid container spacing={2}>
-                                            {officialStores.map((store) => (
+                                            {activeOfficialStores.map((store) => (
                                                 <Grid item xs={12} md={6} key={store.official_store_id}>
                                                     <Paper
                                                         elevation={2}
@@ -1770,10 +1771,13 @@ const MostrarConfiguracion = () => {
                                 ) : (
                                     <Box sx={{ textAlign: 'center', p: 3 }}>
                                         <Typography variant="body1" color="text.secondary" gutterBottom>
-                                            No se encontraron tiendas oficiales asociadas a tu cuenta.
+                                            No se encontraron tiendas oficiales activas asociadas a tu cuenta.
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary" gutterBottom>
-                                            Si crees que esto es un error, puedes intentar actualizar la información.
+                                            {officialStores.length > 0 
+                                                ? 'Tienes tiendas oficiales pero no están activas en este momento.'
+                                                : 'Si crees que esto es un error, puedes intentar actualizar la información.'
+                                            }
                                         </Typography>
                                         <Button
                                             variant="outlined"
