@@ -43,6 +43,7 @@ import { io } from 'socket.io-client';
 import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
+import clienteAxios from '../../config/axios';
 import AppUsers from '../../components/AppUsers';
 import PreguntasDetalladas from '../../components/Informes/PreguntasDetalladas';
 import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto';
@@ -294,6 +295,31 @@ function DashboardContent() {
   useEffect(() => {
     setUserTheme(usuario.config.theme);
   }, [usuario.config.theme]);
+
+  // 🔧 CARGAR DATOS INICIALES AL MONTAR EL DASHBOARD
+  useEffect(() => {
+    const cargarDatosIniciales = async () => {
+      if (usuario && usuario._id) {
+        console.log('📊 Cargando datos iniciales del Dashboard...');
+        try {
+          // Cargar preguntas por responder
+          const preguntasPorResponderRes = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
+          setPreguntasPorResponder(preguntasPorResponderRes.data);
+          setNumNot(preguntasPorResponderRes.data.length);
+          console.log(`✅ Preguntas por responder cargadas: ${preguntasPorResponderRes.data.length}`);
+
+          // Cargar preguntas respondidas
+          const preguntasRespondidasRes = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
+          setPreguntasRespondidas(preguntasRespondidasRes.data);
+          console.log(`✅ Preguntas respondidas cargadas: ${preguntasRespondidasRes.data.length}`);
+        } catch (error) {
+          console.error('❌ Error cargando datos iniciales:', error);
+        }
+      }
+    };
+
+    cargarDatosIniciales();
+  }, [usuario._id]); // Se ejecuta cuando el usuario está disponible
 
   const socketRef = useRef(null);
 

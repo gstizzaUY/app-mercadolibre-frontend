@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
@@ -6,6 +6,7 @@ import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@m
 import { ThemeProvider } from '@mui/material';
 import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
+import clienteAxios from '../config/axios';
 
 const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
@@ -14,6 +15,23 @@ const RespuestasChatGPT = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
+    // 🔧 CARGAR DATOS INICIALES AL MONTAR EL COMPONENTE
+    useEffect(() => {
+        const cargarDatosIniciales = async () => {
+            if (usuario && usuario._id && preguntasRespondidas.length === 0) {
+                console.log('📊 Cargando preguntas respondidas iniciales...');
+                try {
+                    const { data } = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
+                    setPreguntasRespondidas(data);
+                    console.log(`✅ Preguntas respondidas cargadas: ${data.length}`);
+                } catch (error) {
+                    console.error('❌ Error cargando preguntas respondidas:', error);
+                }
+            }
+        };
+
+        cargarDatosIniciales();
+    }, [usuario._id, preguntasRespondidas.length]); // Solo cargar si no hay datos
 
     const columns = [
         {

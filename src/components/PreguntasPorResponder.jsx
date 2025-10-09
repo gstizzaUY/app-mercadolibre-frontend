@@ -25,6 +25,24 @@ const TablaPreguntasPorResponder = () => {
     console.log('Sonido habilitado:', soundEnabled);
     // console.log('Socket:', socketRef.current);
     
+    // 🔧 CARGAR DATOS INICIALES AL MONTAR EL COMPONENTE
+    useEffect(() => {
+        const cargarDatosIniciales = async () => {
+            if (usuario && usuario._id && preguntasPorResponder.length === 0) {
+                console.log('📊 Cargando preguntas por responder iniciales...');
+                try {
+                    const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
+                    setPreguntasPorResponder(data);
+                    setNumNot(data.length);
+                    console.log(`✅ Preguntas por responder cargadas: ${data.length}`);
+                } catch (error) {
+                    console.error('❌ Error cargando preguntas por responder:', error);
+                }
+            }
+        };
+
+        cargarDatosIniciales();
+    }, [usuario._id, preguntasPorResponder.length]); // Solo cargar si no hay datos
 
     // useEffect(() => {
     //     // Configurar socket
