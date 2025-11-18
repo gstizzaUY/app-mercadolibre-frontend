@@ -581,7 +581,7 @@ const MostrarConfiguracion = () => {
     const handleActualizarPromptEnvio = async () => {
         setEditarPromptEnvio(false);
         try {
-            const { data } = await clienteAxios.put(`/configuracion/prompts/envio/${usuario._id}`, {
+            const requestData = {
                 config: {
                     prompts: {
                         envios: textoEnvio,
@@ -593,7 +593,21 @@ const MostrarConfiguracion = () => {
                         enviosCustom: textoEnvioCustom,
                     }
                 }
+            };
+            
+            console.log('[Frontend] 📤 Enviando datos de envíos:', requestData);
+            
+            const { data } = await clienteAxios.put(`/configuracion/prompts/envio/${usuario._id}`, requestData);
+            
+            console.log('[Frontend] 📥 Respuesta del servidor:', {
+                envios: data?.config?.prompts?.envios?.substring(0, 50) + '...',
+                enviosMe1: data?.config?.prompts?.enviosMe1 ? '✓' : '✗',
+                enviosMe2: data?.config?.prompts?.enviosMe2 ? '✓' : '✗',
+                enviosFull: data?.config?.prompts?.enviosFull ? '✓' : '✗',
+                enviosRetiroLocal: data?.config?.prompts?.enviosRetiroLocal ? '✓' : '✗',
+                enviosCustom: data?.config?.prompts?.enviosCustom ? '✓' : '✗'
             });
+            
             setUsuario((prevState) => ({
                 ...prevState,
                 config: {
@@ -610,8 +624,10 @@ const MostrarConfiguracion = () => {
                     },
                 },
             }));
+            
+            console.log('[Frontend] ✅ Estado actualizado correctamente');
         } catch (error) {
-            console.log(error);
+            console.error('[Frontend] ❌ Error al actualizar prompts de envíos:', error);
         }
     };
 

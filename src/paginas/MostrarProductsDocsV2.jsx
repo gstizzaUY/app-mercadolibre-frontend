@@ -58,6 +58,7 @@ import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import ClearIcon from '@mui/icons-material/Clear';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 
 import BulkImportDialog from '../helpers/BulkImportDialog.jsx';
 import { Upload } from '@mui/icons-material';
@@ -1191,6 +1192,96 @@ const MostrarProductsDocsV2 = () => {
                     {row.original.title}
                 </Link>
             ),
+        },
+        {
+            accessorKey: 'price',
+            header: 'Precio',
+            size: 90,
+            Cell: ({ row }) => (
+                <Typography 
+                    variant="caption" 
+                    sx={{ 
+                        fontSize: '0.8rem',
+                        fontWeight: 500
+                    }}
+                >
+                    {row.original.currency_id} ${row.original.price?.toLocaleString('es-AR')}
+                </Typography>
+            ),
+        },
+        {
+            accessorKey: 'available_quantity',
+            header: 'Stock',
+            size: 60,
+            Cell: ({ cell }) => {
+                const stock = cell.getValue();
+                return (
+                    <Typography 
+                        variant="caption" 
+                        sx={{ 
+                            fontSize: '0.8rem',
+                            fontWeight: 500,
+                            color: stock === 0 ? 'error.main' : stock < 10 ? 'warning.main' : 'text.primary'
+                        }}
+                    >
+                        {stock}
+                    </Typography>
+                );
+            },
+        },
+        {
+            accessorKey: 'sold_quantity',
+            header: 'Vendidos',
+            size: 70,
+            Cell: ({ cell }) => (
+                <Typography 
+                    variant="caption" 
+                    sx={{ 
+                        fontSize: '0.8rem',
+                        color: 'success.main',
+                        fontWeight: 500
+                    }}
+                >
+                    {cell.getValue() || 0}
+                </Typography>
+            ),
+        },
+        {
+            accessorKey: 'shipping',
+            header: 'Envío',
+            size: 100,
+            Cell: ({ row }) => {
+                const shipping = row.original.shipping;
+                const isFree = shipping?.free_shipping;
+                const mode = shipping?.mode;
+                
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+                        {isFree && (
+                            <Chip 
+                                label="GRATIS" 
+                                size="small" 
+                                color="success"
+                                sx={{ 
+                                    fontSize: '0.65rem', 
+                                    height: '20px',
+                                    fontWeight: 600
+                                }}
+                            />
+                        )}
+                        {mode === 'me2' && (
+                            <Tooltip title="Mercado Envíos">
+                                <LocalShippingIcon fontSize="small" color="primary" />
+                            </Tooltip>
+                        )}
+                        {!isFree && mode === 'not_specified' && (
+                            <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+                                No especificado
+                            </Typography>
+                        )}
+                    </Box>
+                );
+            },
         },
         {
             accessorKey: 'catalog_listing',
