@@ -394,7 +394,6 @@ function DashboardContent() {
 
       socketRef.current.on('disconnect', () => {
         console.log("🔌 Desconectado del servidor");
-        socketRef.current.connect();
       });
 
       // socketRef.current.on('sales', (sales) => {
@@ -411,7 +410,7 @@ function DashboardContent() {
         socketRef.current = null;
       }
     };
-  }, [usuario]);
+  }, [usuario._id]);
 
   const enableSound = () => {
     setSoundEnabled(true);
