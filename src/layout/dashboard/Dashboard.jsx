@@ -290,6 +290,7 @@ function DashboardContent() {
   const [playSound] = useSound(notificacion);
   // const [soundEnabled, setSoundEnabled] = useState(false);
   const { soundEnabled, setSoundEnabled } = useUsuario();
+  const soundEnabledRef = useRef(false);
   const [suscripcion] = useState(usuario.paypal.suscription.status);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
@@ -304,6 +305,10 @@ function DashboardContent() {
   useEffect(() => {
     setUserTheme(usuario.config.theme);
   }, [usuario.config.theme]);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   // 🔧 CARGAR DATOS INICIALES AL MONTAR EL DASHBOARD
   useEffect(() => {
@@ -362,7 +367,7 @@ function DashboardContent() {
         setNumNot(preguntasFiltradas.length);
         console.log("Preguntas filtradas:", preguntasFiltradas);
         setPreguntasPorResponder(preguntasFiltradas);
-        if (soundEnabled) {
+        if (soundEnabledRef.current) {
           playSound(); // Reproduce el sonido cuando llega una nueva notificación
         }
       });
