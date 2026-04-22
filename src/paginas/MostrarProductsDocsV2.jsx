@@ -213,6 +213,7 @@ const MostrarProductsDocsV2 = () => {
     const [statusFilter, setStatusFilter] = useState('active'); // Filtro de estado (por defecto: solo activos)
     const [loadingFromCache, setLoadingFromCache] = useState(false); // ✅ Indica si está cargando desde caché (rápido)
     const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
+    const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
 
     // Cargar categorías 
     const loadCategories = async () => {
@@ -415,11 +416,21 @@ const MostrarProductsDocsV2 = () => {
                     if (productsData.lastUpdated) {
                         setLastUpdated(new Date(productsData.lastUpdated));
                     }
+                    // ✅ Guardar información del caché
+                    if (productsData.cached || productsData.cacheCompleteness) {
+                        setCacheInfo({
+                            cached: productsData.cached || 0,
+                            total: productsData.totalScanned || 0,
+                            completeness: productsData.cacheCompleteness || 0,
+                            ageMinutes: productsData.cacheAgeMinutes || 0
+                        });
+                    }
                 } else {
                     console.log('🌐 Productos cargados desde MercadoLibre API');
                     setLoadingFromCache(false);
                     // Actualizar fecha cuando se carga desde la API
                     setLastUpdated(new Date());
+                    setCacheInfo(null); // Limpiar info de caché
                 }
 
                 // Guardar estadísticas para mostrar en la UI
@@ -2014,7 +2025,23 @@ const MostrarProductsDocsV2 = () => {
                                         hour: '2-digit',
                                         minute: '2-digit'
                                     })}
-                                    {loadingFromCache && ' (cargado desde caché)'}
+                                    {loadingFromCache && cacheInfo && (
+                                        <span> • Caché: {cacheInfo.cached} de {cacheInfo.total} productos ({cacheInfo.completeness}%)</span>
+                                    )}
+                                </Typography>
+                            </Alert>
+                        )}
+
+                        {/* ✅ Alerta si el caché está incompleto */}
+                        {!loading && cacheInfo && cacheInfo.completeness < 100 && !isLoadingBackground && (
+                            <Alert severity="warning" sx={{ mb: 2 }}>
+                                <Typography variant="body2" fontWeight="bold">
+                                    ⚠️ Caché incompleto
+                                </Typography>
+                                <Typography variant="caption">
+                                    Solo {cacheInfo.cached} de {cacheInfo.total} productos están en caché ({cacheInfo.completeness}%). 
+                                    Los productos restantes se están cargando automáticamente en segundo plano.
+                                    {cacheInfo.cached < 1000 && ' Este proceso puede tomar varios minutos.'}
                                 </Typography>
                             </Alert>
                         )}
