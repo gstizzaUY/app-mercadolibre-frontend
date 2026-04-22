@@ -215,6 +215,7 @@ const MostrarProductsDocsV2 = () => {
     const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
     const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
     const [initialLoadComplete, setInitialLoadComplete] = useState(false); // ✅ Evita que loadMoreInBackground se ejecute antes de la carga inicial
+    const [fetchingMissing, setFetchingMissing] = useState(false); // ✅ Indica si se están obteniendo productos faltantes en background
 
     // Cargar categorías 
     const loadCategories = async (productsToUse = null) => {
@@ -430,8 +431,15 @@ const MostrarProductsDocsV2 = () => {
                             cached: productsData.cached || 0,
                             total: productsData.totalScanned || 0,
                             completeness: productsData.cacheCompleteness || 0,
-                            ageMinutes: productsData.cacheAgeMinutes || 0
+                            ageMinutes: productsData.cacheAgeMinutes || 0,
+                            missing: productsData.missingProducts || 0
                         });
+                        
+                        // Detectar si se están obteniendo productos faltantes
+                        if (productsData.fetchingMissing) {
+                            console.log(`🔄 Obteniendo ${productsData.missingProducts} productos faltantes en background...`);
+                            setFetchingMissing(true);
+                        }
                     }
                 } else {
                     console.log('🌐 Productos cargados desde MercadoLibre API');
@@ -1154,48 +1162,72 @@ const MostrarProductsDocsV2 = () => {
         try {
             setRefreshing(true);
             setInitialLoadComplete(false); // ✅ Resetear bandera antes de refresh
+            setProducts([]);
+            setFilteredProducts([]);
+            
             const token = localStorage.getItem('token');
-            await clienteAxios.post(`/products/refresh/${usuario._id}`, {}, {
+            
+            console.log('🔄 Iniciando actualización completa de productos...');
+            
+            // ✅ POST a refresh ahora devuelve TODOS los productos actualizados
+            const { data: refreshData } = await clienteAxios.post(`/products/refresh/${usuario._id}`, {}, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            // Recargar solo primeros 100 productos
-            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}?limit=100&offset=0`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+            console.log(`✅ Productos actualizados: ${refreshData.products?.length || 0}`, {
+                total: refreshData.total,
+                totalScanned: refreshData.totalScanned,
+                stats: refreshData.stats
             });
 
             // Guardar estadísticas
-            if (productsData.stats) {
-                setProductStats(productsData.stats);
-                console.log('📊 Estadísticas actualizadas:', productsData.stats);
+            if (refreshData.stats) {
+                setProductStats(refreshData.stats);
+                console.log('📊 Estadísticas actualizadas:', refreshData.stats);
             }
             
             // ✅ Actualizar info de paginación
-            setHasMoreProducts(productsData.hasMore || false);
-            setTotalScanned(productsData.totalScanned || productsData.total);
-            setProductsLoaded(productsData.products?.length || 0);
+            setHasMoreProducts(false); // Refresh trae TODO
+            setTotalScanned(refreshData.totalScanned || refreshData.total);
+            setProductsLoaded(refreshData.products?.length || 0);
             
             // ✅ Actualizar fecha de última actualización (desde API)
             setLastUpdated(new Date());
             setLoadingFromCache(false); // Forzó actualización desde API
+            setCacheInfo(null); // Limpiar info de caché anterior
 
-            // Obtener documentos
+            // ✅ OPTIMIZACIÓN: Solo obtener documentos para productos (no en refresh masivo)
+            console.log('📄 Cargando documentos...');
             const sellerId = usuario.mercadolibre?.user?.user_id;
-            const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+            
+            // Si hay muchos productos, mapear documentos eficientemente
+            let documentsData = [];
+            if (refreshData.products?.length < 1000) {
+                const { data } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                documentsData = data || [];
+            } else {
+                console.log('⚡ Actualización masiva - documentos se cargarán bajo demanda');
+            }
+
+            // Crear mapa de documentos por producto
+            const docsByProduct = {};
+            documentsData.forEach(doc => {
+                if (doc.item_id && (doc.level === 'product' || !doc.level)) {
+                    if (!docsByProduct[doc.item_id]) {
+                        docsByProduct[doc.item_id] = [];
+                    }
+                    docsByProduct[doc.item_id].push(doc);
+                }
             });
 
             // Asociar documentos a productos
-            const productsWithDocs = productsData.products.map(product => {
-                const productDocs = documentsData.filter(doc =>
-                    doc.item_id === product.id && (doc.level === 'product' || !doc.level)
-                );
-                return {
-                    ...product,
-                    documents: productDocs,
-                    document_count: productDocs.length
-                };
-            });
+            const productsWithDocs = (refreshData.products || []).map(product => ({
+                ...product,
+                documents: docsByProduct[product.id] || [],
+                document_count: (docsByProduct[product.id] || []).length
+            }));
 
             // ✅ Ordenar productos por prioridad de status (activos primero)
             const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
@@ -1208,7 +1240,11 @@ const MostrarProductsDocsV2 = () => {
             setProducts(sortedProducts);
             setFilteredProducts(sortedProducts);
             setInitialLoadComplete(true); // ✅ Marcar carga completa después de refresh
-            alert('Productos actualizados correctamente. Se cargarán más automáticamente.');
+            
+            // ✅ Cargar categorías
+            loadCategories(sortedProducts);
+            
+            alert(`✅ Actualización completa: ${sortedProducts.length} productos cargados de ${refreshData.totalScanned || sortedProducts.length} totales`);
         } catch (error) {
             console.error('Error al actualizar productos:', error);
             alert('Error al actualizar productos: ' + (error.response?.data?.message || error.message));
@@ -2077,7 +2113,11 @@ const MostrarProductsDocsV2 = () => {
                                         minute: '2-digit'
                                     })}
                                     {loadingFromCache && cacheInfo && (
-                                        <span> • Caché: {cacheInfo.cached} de {cacheInfo.total} productos ({cacheInfo.completeness}%)</span>
+                                        <span> • Caché: {cacheInfo.cached} de {cacheInfo.total} productos ({cacheInfo.completeness}%)
+                        {fetchingMissing && cacheInfo.missing > 0 && (
+                            <span style={{ color: '#ff9800' }}> • 🔄 Obteniendo {cacheInfo.missing} faltantes en background...</span>
+                        )}
+                        </span>
                                     )}
                                 </Typography>
                             </Alert>
@@ -2085,14 +2125,25 @@ const MostrarProductsDocsV2 = () => {
 
                         {/* ✅ Alerta si el caché está incompleto */}
                         {!loading && cacheInfo && cacheInfo.completeness < 100 && !isLoadingBackground && (
-                            <Alert severity="warning" sx={{ mb: 2 }}>
+                            <Alert severity={fetchingMissing ? "info" : "warning"} sx={{ mb: 2 }}>
                                 <Typography variant="body2" fontWeight="bold">
-                                    ⚠️ Caché incompleto
+                                    {fetchingMissing ? '🔄 Actualizando caché' : '⚠️ Caché incompleto'}
                                 </Typography>
                                 <Typography variant="caption">
-                                    Solo {cacheInfo.cached} de {cacheInfo.total} productos están en caché ({cacheInfo.completeness}%). 
-                                    Los productos restantes se están cargando automáticamente en segundo plano.
-                                    {cacheInfo.cached < 1000 && ' Este proceso puede tomar varios minutos.'}
+                                    {fetchingMissing ? (
+                                        <>
+                                            Se están obteniendo {cacheInfo.missing || (cacheInfo.total - cacheInfo.cached)} productos faltantes en segundo plano. 
+                                            Ya tienes {cacheInfo.cached} de {cacheInfo.total} productos disponibles ({cacheInfo.completeness}%).
+                                            <br />
+                                            <strong>Puedes trabajar normalmente mientras se completa la actualización.</strong>
+                                        </>
+                                    ) : (
+                                        <>
+                                            Solo {cacheInfo.cached} de {cacheInfo.total} productos están en caché ({cacheInfo.completeness}%). 
+                                            Los productos restantes se cargarán automáticamente en segundo plano.
+                                            {cacheInfo.cached < 1000 && ' Este proceso puede tomar varios minutos.'}
+                                        </>
+                                    )}
                                 </Typography>
                             </Alert>
                         )}
