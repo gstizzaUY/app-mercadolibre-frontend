@@ -217,7 +217,7 @@ const MostrarProductsDocsV2 = () => {
     const [initialLoadComplete, setInitialLoadComplete] = useState(false); // ✅ Evita que loadMoreInBackground se ejecute antes de la carga inicial
 
     // Cargar categorías 
-    const loadCategories = async () => {
+    const loadCategories = async (productsToUse = null) => {
         try {
             setLoadingCategories(true);
             setCategoryError(null);
@@ -231,25 +231,28 @@ const MostrarProductsDocsV2 = () => {
 
             console.log('Cargando categorías para el vendedor:', sellerId);
 
-            // PASO 1: Obtener todas las categorías de los productos
-            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            // ✅ OPTIMIZACIÓN: Usar productos del estado en lugar de hacer petición duplicada
+            const productsArray = productsToUse || products;
+            
+            if (!productsArray || productsArray.length === 0) {
+                console.log('⚠️ No hay productos cargados aún para extraer categorías');
+                setCategoryError('Cargando productos primero...');
+                setLoadingCategories(false);
+                return;
+            }
 
             // Extraer categorías únicas de los productos
             const categoryMap = {};
             const uniqueCategoryIds = new Set();
             let hasCategories = false;
 
-            if (productsData && productsData.products && productsData.products.length > 0) {
-                productsData.products.forEach(product => {
-                    if (product.category_id) {
-                        categoryMap[product.category_id] = product.category_name || product.category_id;
-                        uniqueCategoryIds.add(product.category_id);
-                        hasCategories = true;
-                    }
-                });
-            }
+            productsArray.forEach(product => {
+                if (product.category_id) {
+                    categoryMap[product.category_id] = product.category_name || product.category_id;
+                    uniqueCategoryIds.add(product.category_id);
+                    hasCategories = true;
+                }
+            });
 
             // PASO 2: Obtener categorías con documentos
             try {
@@ -483,6 +486,9 @@ const MostrarProductsDocsV2 = () => {
                 setProducts(sortedProducts);
                 setFilteredProducts(sortedProducts);
                 setInitialLoadComplete(true); // ✅ Marcar carga inicial como completa
+                
+                // ✅ Cargar categorías DESPUÉS de tener productos (evita petición duplicada)
+                loadCategories(sortedProducts);
             } catch (error) {
                 console.error('❌ Error al obtener datos:', error);
                 alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
@@ -493,7 +499,6 @@ const MostrarProductsDocsV2 = () => {
 
         if (usuario?.mercadolibre?.user?.user_id) {
             fetchProductsAndDocuments();
-            loadCategories();
         }
     }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
 
@@ -1258,12 +1263,20 @@ const MostrarProductsDocsV2 = () => {
         const fetchProductsAndDocuments = async () => {
             try {
                 setLoading(true);
+                setInitialLoadComplete(false); // ✅ Resetear bandera
+                setProducts([]); // ✅ Limpiar productos antes de recargar
+                setFilteredProducts([]);
                 const token = localStorage.getItem('token');
 
-                // Obtener productos actualizados
-                const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+                // ✅ Obtener solo primeros 100 productos (evita timeout)
+                const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}?limit=100&offset=0`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
+                
+                // ✅ Actualizar info de paginación
+                setHasMoreProducts(productsData.hasMore || false);
+                setTotalScanned(productsData.totalScanned || productsData.total);
+                setProductsLoaded(productsData.products?.length || 0);
 
                 // Obtener documentos del vendedor - USANDO RUTA V2
                 const sellerId = usuario.mercadolibre?.user?.user_id;
@@ -1272,8 +1285,8 @@ const MostrarProductsDocsV2 = () => {
                 });
 
                 // Asociar documentos a productos
-                const productsWithDocs = productsData.products.map(product => {
-                    const productDocs = documentsData.filter(doc =>
+                const productsWithDocs = (productsData.products || []).map(product => {
+                    const productDocs = (documentsData || []).filter(doc =>
                         doc.item_id === product.id && (doc.level === 'product' || !doc.level)
                     );
                     return {
@@ -1282,9 +1295,21 @@ const MostrarProductsDocsV2 = () => {
                         document_count: productDocs.length
                     };
                 });
+                
+                // ✅ Ordenar productos por prioridad de status
+                const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
+                const sortedProducts = productsWithDocs.sort((a, b) => {
+                    const priorityA = statusPriority[a.status] || 999;
+                    const priorityB = statusPriority[b.status] || 999;
+                    return priorityA - priorityB;
+                });
 
-                setProducts(productsWithDocs);
-                setFilteredProducts(productsWithDocs);
+                setProducts(sortedProducts);
+                setFilteredProducts(sortedProducts);
+                setInitialLoadComplete(true); // ✅ Marcar carga completa
+                
+                // ✅ Cargar categorías después
+                loadCategories(sortedProducts);
             } catch (error) {
                 console.error('Error al refrescar productos:', error);
             } finally {
