@@ -59,6 +59,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import ClearIcon from '@mui/icons-material/Clear';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import AddIcon from '@mui/icons-material/Add';
 
 import BulkImportDialog from '../helpers/BulkImportDialog.jsx';
 import { Upload } from '@mui/icons-material';
@@ -203,6 +204,11 @@ const MostrarProductsDocsV2 = () => {
     const [categoryError, setCategoryError] = useState(null);
 
     const [bulkImportOpen, setBulkImportOpen] = useState(false);
+    const [productStats, setProductStats] = useState(null); // Estadísticas de carga de productos
+    const [loadingMore, setLoadingMore] = useState(false); // Estado para cargar más productos
+    const [hasMoreProducts, setHasMoreProducts] = useState(false); // Hay más productos?
+    const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
+    const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
 
     // Cargar categorías 
     const loadCategories = async () => {
@@ -382,18 +388,31 @@ const MostrarProductsDocsV2 = () => {
                 setLoading(true);
                 const token = localStorage.getItem('token');
 
-                console.log('🔄 Cargando productos y documentos...');
+                console.log('🔄 Cargando productos y documentos (primeros 100)...');
 
-                // Obtener productos - AHORA TRAERÁ TODOS LOS PRODUCTOS ACTIVOS
-                const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+                // ✅ NUEVO: Obtener solo primeros 100 productos
+                const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}?limit=100&offset=0`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
                 console.log(`📦 Productos recibidos: ${productsData.products?.length || 0}`, {
                     total: productsData.total,
-                    totalAll: productsData.totalAll,
-                    fromCache: productsData.fromCache
+                    totalScanned: productsData.totalScanned,
+                    hasMore: productsData.hasMore,
+                    fromCache: productsData.fromCache,
+                    stats: productsData.stats
                 });
+
+                // Guardar estadísticas para mostrar en la UI
+                if (productsData.stats) {
+                    setProductStats(productsData.stats);
+                    console.log('📊 Estadísticas detalladas:', productsData.stats);
+                }
+                
+                // ✅ NUEVO: Guardar info de paginación
+                setHasMoreProducts(productsData.hasMore || false);
+                setTotalScanned(productsData.totalScanned || productsData.total);
+                setProductsLoaded(productsData.products?.length || 0);
 
                 // Obtener documentos del vendedor - USANDO RUTA V2
                 const sellerId = usuario.mercadolibre?.user?.user_id;
@@ -433,6 +452,61 @@ const MostrarProductsDocsV2 = () => {
             loadCategories();
         }
     }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
+
+    // ✅ NUEVA FUNCIÓN: Cargar más productos
+    const handleLoadMore = async () => {
+        try {
+            setLoadingMore(true);
+            const token = localStorage.getItem('token');
+            
+            // Calcular offset basado en productos ya cargados
+            const currentOffset = products.length;
+            
+            console.log(`📦 Cargando más productos desde offset ${currentOffset}...`);
+
+            // Cargar siguientes 100 productos
+            const { data: moreProductsData } = await clienteAxios.get(
+                `/products/${usuario._id}?limit=100&offset=${currentOffset}`,
+                { headers: { 'Authorization': `Bearer ${token}` } }
+            );
+
+            console.log(`📦 Productos adicionales recibidos: ${moreProductsData.products?.length || 0}`);
+
+            // Obtener documentos para los nuevos productos
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            // Asociar documentos a nuevos productos
+            const newProductsWithDocs = (moreProductsData.products || []).map(product => {
+                const productDocs = (documentsData || []).filter(doc =>
+                    doc.item_id === product.id && (doc.level === 'product' || !doc.level)
+                );
+                return {
+                    ...product,
+                    documents: productDocs,
+                    document_count: productDocs.length
+                };
+            });
+
+            // Agregar a la lista existente
+            const updatedProducts = [...products, ...newProductsWithDocs];
+            setProducts(updatedProducts);
+            setFilteredProducts(updatedProducts);
+            
+            // Actualizar estado de paginación
+            setHasMoreProducts(moreProductsData.hasMore || false);
+            setProductsLoaded(updatedProducts.length);
+            
+            console.log(`✅ Total productos cargados: ${updatedProducts.length}/${totalScanned}`);
+        } catch (error) {
+            console.error('❌ Error al cargar más productos:', error);
+            alert(`Error al cargar más productos: ${error.response?.data?.message || error.message}`);
+        } finally {
+            setLoadingMore(false);
+        }
+    };
 
     useEffect(() => {
         if (activeTab === 1) {
@@ -912,6 +986,17 @@ const MostrarProductsDocsV2 = () => {
             const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
+
+            // Guardar estadísticas
+            if (productsData.stats) {
+                setProductStats(productsData.stats);
+                console.log('📊 Estadísticas actualizadas:', productsData.stats);
+            }
+            
+            // ✅ Actualizar info de paginación
+            setHasMoreProducts(productsData.hasMore || false);
+            setTotalScanned(productsData.totalScanned || productsData.total);
+            setProductsLoaded(productsData.products?.length || 0);
 
             // Obtener documentos
             const sellerId = usuario.mercadolibre?.user?.user_id;
@@ -1651,13 +1736,31 @@ const MostrarProductsDocsV2 = () => {
                                 {/* ✅ NUEVO: Estadísticas mejoradas */}
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                                     <Typography variant="body2" color="primary" fontWeight="bold">
-                                        {products.length} productos activos cargados
+                                        {products.length} productos cargados {totalScanned > products.length && `de ${totalScanned}`}
                                     </Typography>
                                     <Typography variant="caption" color="textSecondary">
                                         {products.filter(p => p.document_count > 0).length} con documentos •
                                         {products.filter(p => p.document_count === 0).length} sin documentos
                                     </Typography>
+                                    {productStats && (
+                                        <Typography variant="caption" color={parseFloat(productStats.successRate) < 90 ? "error" : "success.main"}>
+                                            📊 Tasa: {productStats.successRate} | ✅ Obtenidos: {productStats.detailsFetched}
+                                        </Typography>
+                                    )}
                                 </Box>
+
+                                {/* ✅ NUEVO: Botón Cargar Más */}
+                                {hasMoreProducts && (
+                                    <Button
+                                        variant="outlined"
+                                        color="secondary"
+                                        onClick={handleLoadMore}
+                                        disabled={loadingMore}
+                                        startIcon={loadingMore ? <CircularProgress size={20} /> : <AddIcon />}
+                                    >
+                                        {loadingMore ? `Cargando...` : `Cargar más (${totalScanned - products.length} restantes)`}
+                                    </Button>
+                                )}
                             </Box>
 
                             <Box sx={{ display: 'flex', width: '350px' }}>
@@ -1691,20 +1794,46 @@ const MostrarProductsDocsV2 = () => {
                             </Box>
                         </Box>
 
+                        {/* Alerta si hay problemas de carga */}
+                        {productStats && parseFloat(productStats.successRate) < 95 && (
+                            <Alert severity={parseFloat(productStats.successRate) < 85 ? "error" : "warning"} sx={{ mb: 2 }}>
+                                <Typography variant="body2" fontWeight="bold">
+                                    ⚠️ Posible problema en la carga de productos
+                                </Typography>
+                                <Typography variant="caption">
+                                    Se escanearon {productStats.idsScanned} IDs pero solo se obtuvieron detalles de {productStats.detailsFetched} productos 
+                                    (Tasa de éxito: {productStats.successRate}).
+                                    {productStats.lost > 0 && ` Se perdieron ${productStats.lost} productos durante la obtención de detalles.`}
+                                    {' '}Esto puede deberse a problemas de conectividad con la API de MercadoLibre. 
+                                    Intenta presionar "Actualizar productos" nuevamente.
+                                </Typography>
+                            </Alert>
+                        )}
+
+                        {/* Alerta informativa cuando hay más productos por cargar */}
+                        {hasMoreProducts && !loading && (
+                            <Alert severity="info" sx={{ mb: 2 }}>
+                                <Typography variant="body2">
+                                    📦 <strong>Carga rápida activada:</strong> Se cargaron los primeros {products.length} productos de {totalScanned} totales. 
+                                    {' '}Usa el botón "Cargar más" arriba para ver los restantes ({totalScanned - products.length} productos).
+                                </Typography>
+                            </Alert>
+                        )}
+
                         {loading ? (
                             <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" minHeight="400px" gap={2}>
                                 <CircularProgress size={60} />
                                 <Typography variant="h6" color="textSecondary">
-                                    Cargando productos y documentos...
+                                    Cargando primeros 100 productos...
                                 </Typography>
                                 <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '400px' }}>
                                     {products.length > 0
                                         ? `Procesando ${products.length} productos encontrados...`
-                                        : 'Obteniendo lista de productos desde MercadoLibre...'
+                                        : '⚡ Carga rápida - Solo ~30 segundos'
                                     }
                                 </Typography>
                                 <Typography variant="caption" color="textSecondary">
-                                    Este proceso puede tomar unos momentos para cuentas con muchos productos
+                                    Podrás cargar más productos después usando el botón "Cargar más"
                                 </Typography>
                             </Box>
                         ) : (
