@@ -210,7 +210,7 @@ const MostrarProductsDocsV2 = () => {
     const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
     const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
     const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
-    const [statusFilter, setStatusFilter] = useState('active'); // Filtro de estado (por defecto: solo activos)
+    const [statusFilter, setStatusFilter] = useState('all'); // Filtro de estado (por defecto: todos)
     const [loadingFromCache, setLoadingFromCache] = useState(false); // ✅ Indica si está cargando desde caché (rápido)
     const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
     const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
