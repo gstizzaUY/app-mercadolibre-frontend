@@ -460,27 +460,23 @@ const MostrarProductsDocsV2 = () => {
                 setTotalScanned(productsData.totalScanned || productsData.total);
                 setProductsLoaded(productsData.products?.length || 0);
 
-                // ✅ OPTIMIZACIÓN: Obtener documentos en paralelo solo para productos que los necesitan
+                // ✅ OPTIMIZACIÓN: Obtener documentos en paralelo
                 console.time('⏱️ Carga de documentos');
                 const sellerId = usuario.mercadolibre?.user?.user_id;
                 
-                // Solo obtener documentos si no es un caché grande (evitar timeout con 6700 productos)
-                let documentsData = [];
-                if (productsData.products?.length < 1000 || !productsData.fromCache) {
-                    const { data } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-                    documentsData = data || [];
-                    console.log(`📄 Documentos recibidos: ${documentsData.length}`);
-                } else {
-                    console.log(`⚡ Caché grande detectado - documentos se cargarán bajo demanda`);
-                }
+                console.log(`📄 Obteniendo documentos de productos para ${productsData.products?.length || 0} productos...`);
+                // ✅ Solo obtener documentos de nivel 'product' - no necesitamos globales/categoría en esta vista
+                const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}?level=product`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                console.log(`📄 Documentos recibidos: ${documentsData?.length || 0}`);
                 console.timeEnd('⏱️ Carga de documentos');
 
                 // ✅ OPTIMIZACIÓN: Crear mapa de documentos por producto (más rápido que filter)
                 console.time('⏱️ Mapeo de documentos');
                 const docsByProduct = {};
-                documentsData.forEach(doc => {
+                (documentsData || []).forEach(doc => {
                     if (doc.item_id && (doc.level === 'product' || !doc.level)) {
                         if (!docsByProduct[doc.item_id]) {
                             docsByProduct[doc.item_id] = [];
@@ -489,6 +485,7 @@ const MostrarProductsDocsV2 = () => {
                     }
                 });
                 console.timeEnd('⏱️ Mapeo de documentos');
+                console.log(`📊 Productos con documentos: ${Object.keys(docsByProduct).length}`);
 
                 // ✅ OPTIMIZACIÓN: Asociar documentos más eficientemente
                 console.time('⏱️ Procesamiento de productos');
@@ -1196,24 +1193,22 @@ const MostrarProductsDocsV2 = () => {
             setLoadingFromCache(false); // Forzó actualización desde API
             setCacheInfo(null); // Limpiar info de caché anterior
 
-            // ✅ OPTIMIZACIÓN: Solo obtener documentos para productos (no en refresh masivo)
-            console.log('📄 Cargando documentos...');
+            // ✅ Cargar documentos para todos los productos
+            console.log('📄 Cargando documentos de productos...');
             const sellerId = usuario.mercadolibre?.user?.user_id;
             
-            // Si hay muchos productos, mapear documentos eficientemente
-            let documentsData = [];
-            if (refreshData.products?.length < 1000) {
-                const { data } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                documentsData = data || [];
-            } else {
-                console.log('⚡ Actualización masiva - documentos se cargarán bajo demanda');
-            }
+            console.time('⏱️ Carga de documentos');
+            // ✅ Solo obtener documentos de nivel 'product' para mejor performance
+            const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}?level=product`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            console.timeEnd('⏱️ Carga de documentos');
+            console.log(`📄 ${documentsData?.length || 0} documentos obtenidos`);
 
             // Crear mapa de documentos por producto
+            console.time('⏱️ Mapeo de documentos');
             const docsByProduct = {};
-            documentsData.forEach(doc => {
+            (documentsData || []).forEach(doc => {
                 if (doc.item_id && (doc.level === 'product' || !doc.level)) {
                     if (!docsByProduct[doc.item_id]) {
                         docsByProduct[doc.item_id] = [];
@@ -1221,6 +1216,8 @@ const MostrarProductsDocsV2 = () => {
                     docsByProduct[doc.item_id].push(doc);
                 }
             });
+            console.timeEnd('⏱️ Mapeo de documentos');
+            console.log(`📊 ${Object.keys(docsByProduct).length} productos tienen documentos asociados`);
 
             // Asociar documentos a productos
             const productsWithDocs = (refreshData.products || []).map(product => ({
