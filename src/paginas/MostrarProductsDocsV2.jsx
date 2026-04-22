@@ -210,12 +210,6 @@ const MostrarProductsDocsV2 = () => {
     const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
     const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
     const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
-    const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
-    const [productStats, setProductStats] = useState(null); // Estadísticas de carga de productos
-    const [loadingMore, setLoadingMore] = useState(false); // Estado para cargar más productos
-    const [hasMoreProducts, setHasMoreProducts] = useState(false); // Hay más productos?
-    const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
-    const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
 
     // Cargar categorías 
     const loadCategories = async () => {
