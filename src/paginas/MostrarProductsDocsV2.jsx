@@ -214,6 +214,7 @@ const MostrarProductsDocsV2 = () => {
     const [loadingFromCache, setLoadingFromCache] = useState(false); // ✅ Indica si está cargando desde caché (rápido)
     const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
     const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
+    const [initialLoadComplete, setInitialLoadComplete] = useState(false); // ✅ Evita que loadMoreInBackground se ejecute antes de la carga inicial
 
     // Cargar categorías 
     const loadCategories = async () => {
@@ -390,6 +391,10 @@ const MostrarProductsDocsV2 = () => {
     useEffect(() => {
         const fetchProductsAndDocuments = async () => {
             try {
+                // ✅ IMPORTANTE: Limpiar estados ANTES de cargar para evitar race conditions
+                setProducts([]);
+                setFilteredProducts([]);
+                setInitialLoadComplete(false);
                 setLoading(true);
                 const token = localStorage.getItem('token');
 
@@ -477,6 +482,7 @@ const MostrarProductsDocsV2 = () => {
 
                 setProducts(sortedProducts);
                 setFilteredProducts(sortedProducts);
+                setInitialLoadComplete(true); // ✅ Marcar carga inicial como completa
             } catch (error) {
                 console.error('❌ Error al obtener datos:', error);
                 alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
@@ -493,8 +499,8 @@ const MostrarProductsDocsV2 = () => {
 
     // ✅ NUEVA FUNCIÓN: Cargar más productos en background automáticamente
     const loadMoreInBackground = async () => {
-        if (loadingMore || isLoadingBackground || !hasMoreProducts || loading) {
-            return;
+        if (loadingMore || isLoadingBackground || !hasMoreProducts || loading || !initialLoadComplete) {
+            return; // ✅ No cargar si la carga inicial no ha terminado
         }
 
         try {
@@ -575,7 +581,7 @@ const MostrarProductsDocsV2 = () => {
 
     // ✅ Auto-cargar productos en background cuando haya más disponibles
     useEffect(() => {
-        if (hasMoreProducts && !loading && !loadingMore && !isLoadingBackground) {
+        if (hasMoreProducts && !loading && !loadingMore && !isLoadingBackground && initialLoadComplete) {
             // Esperar 2 segundos antes de cargar el siguiente lote
             const timer = setTimeout(() => {
                 loadMoreInBackground();
@@ -583,7 +589,7 @@ const MostrarProductsDocsV2 = () => {
 
             return () => clearTimeout(timer);
         }
-    }, [hasMoreProducts, loading, loadingMore, isLoadingBackground, products.length]);
+    }, [hasMoreProducts, loading, loadingMore, isLoadingBackground, products.length, initialLoadComplete]);
 
     // ✅ NUEVA FUNCIÓN: Cargar más productos
     const handleLoadMore = async () => {
@@ -1124,6 +1130,7 @@ const MostrarProductsDocsV2 = () => {
     const handleRefreshProducts = async () => {
         try {
             setRefreshing(true);
+            setInitialLoadComplete(false); // ✅ Resetear bandera antes de refresh
             const token = localStorage.getItem('token');
             await clienteAxios.post(`/products/refresh/${usuario._id}`, {}, {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -1177,6 +1184,7 @@ const MostrarProductsDocsV2 = () => {
 
             setProducts(sortedProducts);
             setFilteredProducts(sortedProducts);
+            setInitialLoadComplete(true); // ✅ Marcar carga completa después de refresh
             alert('Productos actualizados correctamente. Se cargarán más automáticamente.');
         } catch (error) {
             console.error('Error al actualizar productos:', error);
