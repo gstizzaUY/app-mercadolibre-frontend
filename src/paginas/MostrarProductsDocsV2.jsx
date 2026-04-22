@@ -210,6 +210,7 @@ const MostrarProductsDocsV2 = () => {
     const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
     const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
     const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
+    const [statusFilter, setStatusFilter] = useState('active'); // Filtro de estado (por defecto: solo activos)
 
     // Cargar categorías 
     const loadCategories = async () => {
@@ -595,22 +596,28 @@ const MostrarProductsDocsV2 = () => {
         }
     }, [activeTab]);
 
-    // Efecto para filtrar productos
+    // Efecto para filtrar productos por estado y búsqueda
     useEffect(() => {
-        if (!searchTerm.trim()) {
-            setFilteredProducts(products);
-            return;
+        let filtered = products;
+
+        // Filtrar por estado
+        if (statusFilter && statusFilter !== 'all') {
+            filtered = filtered.filter(product => product.status === statusFilter);
         }
 
-        const searchLower = searchTerm.toLowerCase();
-        const filtered = products.filter(product =>
-            product.id.toLowerCase().includes(searchLower) ||
-            product.title.toLowerCase().includes(searchLower) ||
-            product.category_id?.toLowerCase().includes(searchLower) ||
-            (product.category_name && product.category_name.toLowerCase().includes(searchLower))
-        );
+        // Filtrar por búsqueda
+        if (searchTerm.trim()) {
+            const searchLower = searchTerm.toLowerCase();
+            filtered = filtered.filter(product =>
+                product.id.toLowerCase().includes(searchLower) ||
+                product.title.toLowerCase().includes(searchLower) ||
+                product.category_id?.toLowerCase().includes(searchLower) ||
+                (product.category_name && product.category_name.toLowerCase().includes(searchLower))
+            );
+        }
+
         setFilteredProducts(filtered);
-    }, [searchTerm, products]);
+    }, [searchTerm, products, statusFilter]);
 
     // Cargar documentos globales cuando se selecciona esa pestaña
     useEffect(() => {
@@ -1815,26 +1822,45 @@ const MostrarProductsDocsV2 = () => {
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                         <Typography variant="body2" color="primary" fontWeight="bold">
-                                            {products.length} productos cargados {totalScanned > products.length && `de ${totalScanned}`}
+                                            {filteredProducts.length} productos visibles de {products.length} cargados
+                                            {totalScanned > products.length && ` (total: ${totalScanned})`}
                                         </Typography>
                                         {isLoadingBackground && (
                                             <Chip 
-                                                label="Cargando más..." 
+                                                label="Cargando productos..." 
                                                 size="small" 
                                                 color="info"
                                                 icon={<CircularProgress size={12} sx={{ color: 'white' }} />}
                                             />
                                         )}
                                     </Box>
+                                    
+                                    {/* Estadísticas por estado - de productos cargados */}
+                                    <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                                        <Typography variant="caption" color="textSecondary">
+                                            🟢 Activos: {products.filter(p => p.status === 'active').length}
+                                        </Typography>
+                                        <Typography variant="caption" color="textSecondary">
+                                            🟡 Pausados: {products.filter(p => p.status === 'paused').length}
+                                        </Typography>
+                                        <Typography variant="caption" color="textSecondary">
+                                            🔴 Cerrados: {products.filter(p => p.status === 'closed').length}
+                                        </Typography>
+                                        <Typography variant="caption" color="textSecondary">
+                                            ⚠️ En revisión: {products.filter(p => p.status === 'under_review').length}
+                                        </Typography>
+                                    </Box>
+
+                                    {/* Info de documentos */}
                                     <Typography variant="caption" color="textSecondary">
-                                        {products.filter(p => p.document_count > 0).length} con documentos •
+                                        📄 {products.filter(p => p.document_count > 0).length} con documentos •
                                         {products.filter(p => p.document_count === 0).length} sin documentos
                                     </Typography>
-                                    {productStats && productStats.byStatus && (
-                                        <Typography variant="caption" color="textSecondary">
-                                            🟢 Activos: {productStats.byStatus.active || 0} • 
-                                            🟡 Pausados: {productStats.byStatus.paused || 0} • 
-                                            🔴 Otros: {Object.values(productStats.byStatus).reduce((a,b) => a+b, 0) - (productStats.byStatus.active || 0) - (productStats.byStatus.paused || 0)}
+
+                                    {/* Restantes por cargar */}
+                                    {hasMoreProducts && (
+                                        <Typography variant="caption" color="warning.main" fontWeight="medium">
+                                            ⏳ Quedan aproximadamente {totalScanned - products.length} productos por cargar
                                         </Typography>
                                     )}
                                 </Box>
@@ -1853,34 +1879,53 @@ const MostrarProductsDocsV2 = () => {
                                 )}
                             </Box>
 
-                            <Box sx={{ display: 'flex', width: '350px' }}>
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    variant="outlined"
-                                    label="Buscar por ID, título o categoría"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    InputProps={{
-                                        endAdornment: searchTerm && (
-                                            <InputAdornment position="end">
-                                                <IconButton size="small" onClick={() => setSearchTerm('')}>
-                                                    <ClearIcon fontSize="small" />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        )
-                                    }}
-                                />
-                                <Button
-                                    variant="contained"
-                                    color="secondary"
-                                    size="small"
-                                    disabled={!searchTerm.trim() || loading}
-                                    onClick={handleSearchSpecificProduct}
-                                    sx={{ ml: 1, whiteSpace: 'nowrap' }}
-                                >
-                                    Buscar en ML
-                                </Button>
+                            <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+                                {/* Selector de estado */}
+                                <FormControl size="small" sx={{ minWidth: 160 }}>
+                                    <InputLabel>Estado</InputLabel>
+                                    <Select
+                                        value={statusFilter}
+                                        onChange={(e) => setStatusFilter(e.target.value)}
+                                        label="Estado"
+                                    >
+                                        <MenuItem value="all">Todos</MenuItem>
+                                        <MenuItem value="active">🟢 Activos</MenuItem>
+                                        <MenuItem value="paused">🟡 Pausados</MenuItem>
+                                        <MenuItem value="closed">🔴 Cerrados</MenuItem>
+                                        <MenuItem value="under_review">⚠️ En revisión</MenuItem>
+                                    </Select>
+                                </FormControl>
+
+                                {/* Campo de búsqueda */}
+                                <Box sx={{ display: 'flex', flex: 1, maxWidth: '400px' }}>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        variant="outlined"
+                                        label="Buscar por ID, título o categoría"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        InputProps={{
+                                            endAdornment: searchTerm && (
+                                                <InputAdornment position="end">
+                                                    <IconButton size="small" onClick={() => setSearchTerm('')}>
+                                                        <ClearIcon fontSize="small" />
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            )
+                                        }}
+                                    />
+                                    <Button
+                                        variant="contained"
+                                        color="secondary"
+                                        size="small"
+                                        disabled={!searchTerm.trim() || loading}
+                                        onClick={handleSearchSpecificProduct}
+                                        sx={{ ml: 1, whiteSpace: 'nowrap' }}
+                                    >
+                                        Buscar en ML
+                                    </Button>
+                                </Box>
                             </Box>
                         </Box>
 
@@ -1924,13 +1969,14 @@ const MostrarProductsDocsV2 = () => {
                             <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" minHeight="400px" gap={2}>
                                 <CircularProgress size={60} />
                                 <Typography variant="h6" color="textSecondary">
-                                    Cargando primeros 100 productos...
+                                    Cargando productos...
                                 </Typography>
-                                <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '400px' }}>
-                                    ⚡ Tabla visible en ~30 segundos
+                                <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '500px' }}>
+                                    ⚡ Primeros 100 productos listos en ~30 segundos
                                 </Typography>
-                                <Typography variant="caption" color="textSecondary">
-                                    Los demás productos se cargarán automáticamente en segundo plano
+                                <Typography variant="caption" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '500px' }}>
+                                    Los demás productos se cargarán automáticamente de forma progresiva en segundo plano.
+                                    La tabla mostrará solo productos activos por defecto (puedes cambiar el filtro).
                                 </Typography>
                             </Box>
                         ) : (
