@@ -208,6 +208,13 @@ const MostrarProductsDocsV2 = () => {
     const [loadingMore, setLoadingMore] = useState(false); // Estado para cargar más productos
     const [hasMoreProducts, setHasMoreProducts] = useState(false); // Hay más productos?
     const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
+    const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
+    const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
+    const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
+    const [productStats, setProductStats] = useState(null); // Estadísticas de carga de productos
+    const [loadingMore, setLoadingMore] = useState(false); // Estado para cargar más productos
+    const [hasMoreProducts, setHasMoreProducts] = useState(false); // Hay más productos?
+    const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
     const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
 
     // Cargar categorías 
@@ -452,6 +459,83 @@ const MostrarProductsDocsV2 = () => {
             loadCategories();
         }
     }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
+
+    // ✅ NUEVA FUNCIÓN: Cargar más productos en background automáticamente
+    const loadMoreInBackground = async () => {
+        if (loadingMore || isLoadingBackground || !hasMoreProducts || loading) {
+            return;
+        }
+
+        try {
+            setIsLoadingBackground(true);
+            const token = localStorage.getItem('token');
+            const currentOffset = products.length;
+            
+            console.log(`🔄 Auto-cargando más productos desde offset ${currentOffset}...`);
+
+            const { data: moreProductsData } = await clienteAxios.get(
+                `/products/${usuario._id}?limit=100&offset=${currentOffset}`,
+                { headers: { 'Authorization': `Bearer ${token}` } }
+            );
+
+            console.log(`✅ Productos adicionales recibidos: ${moreProductsData.products?.length || 0}`);
+
+            if (moreProductsData.products?.length > 0) {
+                // Obtener documentos para los nuevos productos
+                const sellerId = usuario.mercadolibre?.user?.user_id;
+                const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                // Asociar documentos a nuevos productos
+                const newProductsWithDocs = moreProductsData.products.map(product => {
+                    const productDocs = (documentsData || []).filter(doc =>
+                        doc.item_id === product.id && (doc.level === 'product' || !doc.level)
+                    );
+                    return {
+                        ...product,
+                        documents: productDocs,
+                        document_count: productDocs.length
+                    };
+                });
+
+                // Agregar a la lista existente
+                const updatedProducts = [...products, ...newProductsWithDocs];
+                setProducts(updatedProducts);
+                
+                // Solo actualizar filteredProducts si no hay búsqueda activa
+                if (!searchTerm) {
+                    setFilteredProducts(updatedProducts);
+                }
+                
+                // Actualizar estado de paginación
+                setHasMoreProducts(moreProductsData.hasMore || false);
+                setProductsLoaded(updatedProducts.length);
+                
+                console.log(`✅ Total productos: ${updatedProducts.length}/${totalScanned}`);
+            } else {
+                setHasMoreProducts(false);
+            }
+        } catch (error) {
+            console.error('❌ Error al auto-cargar productos:', error);
+            // No mostrar alert para no molestar, solo detener
+            setHasMoreProducts(false);
+        } finally {
+            setIsLoadingBackground(false);
+        }
+    };
+
+    // ✅ Auto-cargar productos en background cuando haya más disponibles
+    useEffect(() => {
+        if (hasMoreProducts && !loading && !loadingMore && !isLoadingBackground) {
+            // Esperar 2 segundos antes de cargar el siguiente lote
+            const timer = setTimeout(() => {
+                loadMoreInBackground();
+            }, 2000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [hasMoreProducts, loading, loadingMore, isLoadingBackground, products.length]);
 
     // ✅ NUEVA FUNCIÓN: Cargar más productos
     const handleLoadMore = async () => {
@@ -982,8 +1066,8 @@ const MostrarProductsDocsV2 = () => {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            // Recargar productos después de actualizar
-            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}`, {
+            // Recargar solo primeros 100 productos
+            const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}?limit=100&offset=0`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
@@ -1018,7 +1102,7 @@ const MostrarProductsDocsV2 = () => {
 
             setProducts(productsWithDocs);
             setFilteredProducts(productsWithDocs);
-            alert('Productos actualizados correctamente');
+            alert('Productos actualizados correctamente. Se cargarán más automáticamente.');
         } catch (error) {
             console.error('Error al actualizar productos:', error);
             alert('Error al actualizar productos: ' + (error.response?.data?.message || error.message));
@@ -1735,22 +1819,34 @@ const MostrarProductsDocsV2 = () => {
 
                                 {/* ✅ NUEVO: Estadísticas mejoradas */}
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                                    <Typography variant="body2" color="primary" fontWeight="bold">
-                                        {products.length} productos cargados {totalScanned > products.length && `de ${totalScanned}`}
-                                    </Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Typography variant="body2" color="primary" fontWeight="bold">
+                                            {products.length} productos cargados {totalScanned > products.length && `de ${totalScanned}`}
+                                        </Typography>
+                                        {isLoadingBackground && (
+                                            <Chip 
+                                                label="Cargando más..." 
+                                                size="small" 
+                                                color="info"
+                                                icon={<CircularProgress size={12} sx={{ color: 'white' }} />}
+                                            />
+                                        )}
+                                    </Box>
                                     <Typography variant="caption" color="textSecondary">
                                         {products.filter(p => p.document_count > 0).length} con documentos •
                                         {products.filter(p => p.document_count === 0).length} sin documentos
                                     </Typography>
-                                    {productStats && (
-                                        <Typography variant="caption" color={parseFloat(productStats.successRate) < 90 ? "error" : "success.main"}>
-                                            📊 Tasa: {productStats.successRate} | ✅ Obtenidos: {productStats.detailsFetched}
+                                    {productStats && productStats.byStatus && (
+                                        <Typography variant="caption" color="textSecondary">
+                                            🟢 Activos: {productStats.byStatus.active || 0} • 
+                                            🟡 Pausados: {productStats.byStatus.paused || 0} • 
+                                            🔴 Otros: {Object.values(productStats.byStatus).reduce((a,b) => a+b, 0) - (productStats.byStatus.active || 0) - (productStats.byStatus.paused || 0)}
                                         </Typography>
                                     )}
                                 </Box>
 
-                                {/* ✅ NUEVO: Botón Cargar Más */}
-                                {hasMoreProducts && (
+                                {/* ✅ Botón Cargar Más - Solo si no está cargando automáticamente */}
+                                {hasMoreProducts && !isLoadingBackground && (
                                     <Button
                                         variant="outlined"
                                         color="secondary"
@@ -1758,7 +1854,7 @@ const MostrarProductsDocsV2 = () => {
                                         disabled={loadingMore}
                                         startIcon={loadingMore ? <CircularProgress size={20} /> : <AddIcon />}
                                     >
-                                        {loadingMore ? `Cargando...` : `Cargar más (${totalScanned - products.length} restantes)`}
+                                        Acelerar carga
                                     </Button>
                                 )}
                             </Box>
@@ -1810,12 +1906,22 @@ const MostrarProductsDocsV2 = () => {
                             </Alert>
                         )}
 
-                        {/* Alerta informativa cuando hay más productos por cargar */}
-                        {hasMoreProducts && !loading && (
+                        {/* Alerta informativa cuando está cargando en background */}
+                        {isLoadingBackground && (
                             <Alert severity="info" sx={{ mb: 2 }}>
                                 <Typography variant="body2">
-                                    📦 <strong>Carga rápida activada:</strong> Se cargaron los primeros {products.length} productos de {totalScanned} totales. 
-                                    {' '}Usa el botón "Cargar más" arriba para ver los restantes ({totalScanned - products.length} productos).
+                                    ⌛ <strong>Carga en progreso:</strong> Se están cargando más productos en segundo plano. 
+                                    Puedes trabajar con la tabla mientras se completa la carga ({products.length}/{totalScanned}).
+                                </Typography>
+                            </Alert>
+                        )}
+
+                        {/* Alerta informativa cuando hay más productos por cargar */}
+                        {hasMoreProducts && !loading && !isLoadingBackground && (
+                            <Alert severity="info" sx={{ mb: 2 }}>
+                                <Typography variant="body2">
+                                    📦 <strong>Carga automática:</strong> Se cargaron los primeros {products.length} productos de {totalScanned} totales. 
+                                    {' '}Los demás se están cargando automáticamente en segundo plano. Puedes usar la tabla mientras tanto.
                                 </Typography>
                             </Alert>
                         )}
@@ -1827,13 +1933,10 @@ const MostrarProductsDocsV2 = () => {
                                     Cargando primeros 100 productos...
                                 </Typography>
                                 <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '400px' }}>
-                                    {products.length > 0
-                                        ? `Procesando ${products.length} productos encontrados...`
-                                        : '⚡ Carga rápida - Solo ~30 segundos'
-                                    }
+                                    ⚡ Tabla visible en ~30 segundos
                                 </Typography>
                                 <Typography variant="caption" color="textSecondary">
-                                    Podrás cargar más productos después usando el botón "Cargar más"
+                                    Los demás productos se cargarán automáticamente en segundo plano
                                 </Typography>
                             </Box>
                         ) : (
