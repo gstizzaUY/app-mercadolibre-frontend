@@ -452,28 +452,43 @@ const MostrarProductsDocsV2 = () => {
                 setTotalScanned(productsData.totalScanned || productsData.total);
                 setProductsLoaded(productsData.products?.length || 0);
 
-                // Obtener documentos del vendedor - USANDO RUTA V2
+                // ✅ OPTIMIZACIÓN: Obtener documentos en paralelo solo para productos que los necesitan
+                console.time('⏱️ Carga de documentos');
                 const sellerId = usuario.mercadolibre?.user?.user_id;
-                const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                
+                // Solo obtener documentos si no es un caché grande (evitar timeout con 6700 productos)
+                let documentsData = [];
+                if (productsData.products?.length < 1000 || !productsData.fromCache) {
+                    const { data } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    documentsData = data || [];
+                    console.log(`📄 Documentos recibidos: ${documentsData.length}`);
+                } else {
+                    console.log(`⚡ Caché grande detectado - documentos se cargarán bajo demanda`);
+                }
+                console.timeEnd('⏱️ Carga de documentos');
+
+                // ✅ OPTIMIZACIÓN: Crear mapa de documentos por producto (más rápido que filter)
+                console.time('⏱️ Mapeo de documentos');
+                const docsByProduct = {};
+                documentsData.forEach(doc => {
+                    if (doc.item_id && (doc.level === 'product' || !doc.level)) {
+                        if (!docsByProduct[doc.item_id]) {
+                            docsByProduct[doc.item_id] = [];
+                        }
+                        docsByProduct[doc.item_id].push(doc);
+                    }
                 });
+                console.timeEnd('⏱️ Mapeo de documentos');
 
-                console.log(`📄 Documentos recibidos: ${documentsData?.length || 0}`);
-
-                // Asociar documentos a productos
-                const productsWithDocs = (productsData.products || []).map(product => {
-                    // Filtrar solo documentos de nivel producto para este item_id
-                    const productDocs = (documentsData || []).filter(doc =>
-                        doc.item_id === product.id && (doc.level === 'product' || !doc.level)
-                    );
-                    return {
-                        ...product,
-                        documents: productDocs,
-                        document_count: productDocs.length
-                    };
-                });
-
-                console.log(`✅ Productos procesados con documentos: ${productsWithDocs.length}`);
+                // ✅ OPTIMIZACIÓN: Asociar documentos más eficientemente
+                console.time('⏱️ Procesamiento de productos');
+                const productsWithDocs = (productsData.products || []).map(product => ({
+                    ...product,
+                    documents: docsByProduct[product.id] || [],
+                    document_count: (docsByProduct[product.id] || []).length
+                }));
 
                 // ✅ Ordenar productos por prioridad de status (activos primero)
                 const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
@@ -482,6 +497,9 @@ const MostrarProductsDocsV2 = () => {
                     const priorityB = statusPriority[b.status] || 999;
                     return priorityA - priorityB;
                 });
+                console.timeEnd('⏱️ Procesamiento de productos');
+
+                console.log(`✅ ${sortedProducts.length} productos listos para mostrar`);
 
                 setProducts(sortedProducts);
                 setFilteredProducts(sortedProducts);
