@@ -211,6 +211,8 @@ const MostrarProductsDocsV2 = () => {
     const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
     const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
     const [statusFilter, setStatusFilter] = useState('active'); // Filtro de estado (por defecto: solo activos)
+    const [loadingFromCache, setLoadingFromCache] = useState(false); // ✅ Indica si está cargando desde caché (rápido)
+    const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
 
     // Cargar categorías 
     const loadCategories = async () => {
@@ -405,6 +407,21 @@ const MostrarProductsDocsV2 = () => {
                     stats: productsData.stats
                 });
 
+                // ✅ Mostrar mensaje si viene del caché (más rápido)
+                if (productsData.fromCache) {
+                    console.log('⚡ Productos cargados desde CACHÉ (rápido)');
+                    setLoadingFromCache(true);
+                    // Guardar fecha de última actualización si viene del backend
+                    if (productsData.lastUpdated) {
+                        setLastUpdated(new Date(productsData.lastUpdated));
+                    }
+                } else {
+                    console.log('🌐 Productos cargados desde MercadoLibre API');
+                    setLoadingFromCache(false);
+                    // Actualizar fecha cuando se carga desde la API
+                    setLastUpdated(new Date());
+                }
+
                 // Guardar estadísticas para mostrar en la UI
                 if (productsData.stats) {
                     setProductStats(productsData.stats);
@@ -439,8 +456,16 @@ const MostrarProductsDocsV2 = () => {
 
                 console.log(`✅ Productos procesados con documentos: ${productsWithDocs.length}`);
 
-                setProducts(productsWithDocs);
-                setFilteredProducts(productsWithDocs);
+                // ✅ Ordenar productos por prioridad de status (activos primero)
+                const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
+                const sortedProducts = productsWithDocs.sort((a, b) => {
+                    const priorityA = statusPriority[a.status] || 999;
+                    const priorityB = statusPriority[b.status] || 999;
+                    return priorityA - priorityB;
+                });
+
+                setProducts(sortedProducts);
+                setFilteredProducts(sortedProducts);
             } catch (error) {
                 console.error('❌ Error al obtener datos:', error);
                 alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
@@ -473,7 +498,8 @@ const MostrarProductsDocsV2 = () => {
                 { headers: { 'Authorization': `Bearer ${token}` } }
             );
 
-            console.log(`✅ Productos adicionales recibidos: ${moreProductsData.products?.length || 0}`);
+            console.log(`✅ Productos adicionales recibidos: ${moreProductsData.products?.length || 0}`, 
+                moreProductsData.fromCache ? '⚡ (desde CACHÉ - rápido)' : '🌐 (desde API MercadoLibre)');
 
             if (moreProductsData.products?.length > 0) {
                 // Obtener documentos para los nuevos productos
@@ -496,7 +522,23 @@ const MostrarProductsDocsV2 = () => {
 
                 // Agregar a la lista existente
                 const updatedProducts = [...products, ...newProductsWithDocs];
-                setProducts(updatedProducts);
+                
+                // ✅ Ordenar todos los productos por prioridad de status (activos primero)
+                const statusPriority = {
+                    'active': 1,
+                    'paused': 2,
+                    'under_review': 3,
+                    'closed': 4,
+                    'inactive': 5
+                };
+                
+                const sortedProducts = updatedProducts.sort((a, b) => {
+                    const priorityA = statusPriority[a.status] || 999;
+                    const priorityB = statusPriority[b.status] || 999;
+                    return priorityA - priorityB;
+                });
+                
+                setProducts(sortedProducts);
                 
                 // Solo actualizar filteredProducts si no hay búsqueda activa
                 if (!searchTerm) {
@@ -569,10 +611,19 @@ const MostrarProductsDocsV2 = () => {
                 };
             });
 
-            // Agregar a la lista existente
+            // Agregar a la lista existente y ordenar por status
             const updatedProducts = [...products, ...newProductsWithDocs];
-            setProducts(updatedProducts);
-            setFilteredProducts(updatedProducts);
+            
+            // ✅ Ordenar todos los productos por prioridad de status (activos primero)
+            const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
+            const sortedProducts = updatedProducts.sort((a, b) => {
+                const priorityA = statusPriority[a.status] || 999;
+                const priorityB = statusPriority[b.status] || 999;
+                return priorityA - priorityB;
+            });
+            
+            setProducts(sortedProducts);
+            setFilteredProducts(sortedProducts);
             
             // Actualizar estado de paginación
             setHasMoreProducts(moreProductsData.hasMore || false);
@@ -1082,6 +1133,10 @@ const MostrarProductsDocsV2 = () => {
             setHasMoreProducts(productsData.hasMore || false);
             setTotalScanned(productsData.totalScanned || productsData.total);
             setProductsLoaded(productsData.products?.length || 0);
+            
+            // ✅ Actualizar fecha de última actualización (desde API)
+            setLastUpdated(new Date());
+            setLoadingFromCache(false); // Forzó actualización desde API
 
             // Obtener documentos
             const sellerId = usuario.mercadolibre?.user?.user_id;
@@ -1101,8 +1156,16 @@ const MostrarProductsDocsV2 = () => {
                 };
             });
 
-            setProducts(productsWithDocs);
-            setFilteredProducts(productsWithDocs);
+            // ✅ Ordenar productos por prioridad de status (activos primero)
+            const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
+            const sortedProducts = productsWithDocs.sort((a, b) => {
+                const priorityA = statusPriority[a.status] || 999;
+                const priorityB = statusPriority[b.status] || 999;
+                return priorityA - priorityB;
+            });
+
+            setProducts(sortedProducts);
+            setFilteredProducts(sortedProducts);
             alert('Productos actualizados correctamente. Se cargarán más automáticamente.');
         } catch (error) {
             console.error('Error al actualizar productos:', error);
@@ -1134,15 +1197,25 @@ const MostrarProductsDocsV2 = () => {
 
                     const productDocs = (docData.documents || []).filter(d => d.level === 'product' || !d.level);
 
-                    // Añadir producto a la lista
+                    // Añadir producto a la lista y ordenar
                     const newProduct = {
                         ...data.product,
                         documents: productDocs,
                         document_count: productDocs.length
                     };
 
-                    setProducts(prev => [newProduct, ...prev]);
-                    setFilteredProducts(prev => [newProduct, ...prev]);
+                    const updatedProducts = [newProduct, ...products];
+                    
+                    // ✅ Ordenar todos los productos por prioridad de status
+                    const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
+                    const sortedProducts = updatedProducts.sort((a, b) => {
+                        const priorityA = statusPriority[a.status] || 999;
+                        const priorityB = statusPriority[b.status] || 999;
+                        return priorityA - priorityB;
+                    });
+                    
+                    setProducts(sortedProducts);
+                    setFilteredProducts(sortedProducts);
                     alert('Producto encontrado y añadido a la lista');
                 } else {
                     alert('Este producto ya está en la lista');
@@ -1929,6 +2002,23 @@ const MostrarProductsDocsV2 = () => {
                             </Box>
                         </Box>
 
+                        {/* ✅ Información de última actualización */}
+                        {!loading && lastUpdated && products.length > 0 && (
+                            <Alert severity="info" sx={{ mb: 2 }}>
+                                <Typography variant="body2">
+                                    🕐 <strong>Última actualización:</strong> {' '}
+                                    {new Date(lastUpdated).toLocaleString('es-ES', {
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}
+                                    {loadingFromCache && ' (cargado desde caché)'}
+                                </Typography>
+                            </Alert>
+                        )}
+
                         {/* Alerta si hay problemas de carga */}
                         {productStats && parseFloat(productStats.successRate) < 95 && (
                             <Alert severity={parseFloat(productStats.successRate) < 85 ? "error" : "warning"} sx={{ mb: 2 }}>
@@ -1949,8 +2039,8 @@ const MostrarProductsDocsV2 = () => {
                         {isLoadingBackground && (
                             <Alert severity="info" sx={{ mb: 2 }}>
                                 <Typography variant="body2">
-                                    ⌛ <strong>Carga en progreso:</strong> Se están cargando más productos en segundo plano. 
-                                    Puedes trabajar con la tabla mientras se completa la carga ({products.length}/{totalScanned}).
+                                    ⌛ <strong>Carga en progreso:</strong> Se están cargando más productos automáticamente (priorizando activos). 
+                                    Puedes trabajar con la tabla mientras se completa ({products.length}/{totalScanned}).
                                 </Typography>
                             </Alert>
                         )}
@@ -1971,13 +2061,15 @@ const MostrarProductsDocsV2 = () => {
                                 <Typography variant="h6" color="textSecondary">
                                     Cargando productos...
                                 </Typography>
-                                <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '500px' }}>
-                                    ⚡ Primeros 100 productos listos en ~30 segundos
-                                </Typography>
-                                <Typography variant="caption" color="textSecondary" sx={{ textAlign: 'center', maxWidth: '500px' }}>
-                                    Los demás productos se cargarán automáticamente de forma progresiva en segundo plano.
-                                    La tabla mostrará solo productos activos por defecto (puedes cambiar el filtro).
-                                </Typography>
+                                {!loadingFromCache ? (
+                                    <Typography variant="body2" color="warning.main" sx={{ textAlign: 'center', maxWidth: '500px', fontWeight: 'bold' }}>
+                                        🌐 Obteniendo productos desde MercadoLibre API
+                                    </Typography>
+                                ) : (
+                                    <Typography variant="body2" color="success.main" sx={{ textAlign: 'center', maxWidth: '500px', fontWeight: 'bold' }}>
+                                        ⚡ Cargando desde caché local
+                                    </Typography>
+                                )}
                             </Box>
                         ) : (
                             <MaterialReactTable
