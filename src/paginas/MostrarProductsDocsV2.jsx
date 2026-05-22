@@ -36,8 +36,6 @@ import {
     Divider
 } from '@mui/material';
 
-import { ThemeProvider } from '@mui/material';
-import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
@@ -53,7 +51,7 @@ import GridOnIcon from '@mui/icons-material/GridOn';
 import CategoryIcon from '@mui/icons-material/Category';
 import PublicIcon from '@mui/icons-material/Public';
 import InventoryIcon from '@mui/icons-material/Inventory';
-import { styled } from '@mui/material/styles';
+import { styled, alpha } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import ClearIcon from '@mui/icons-material/Clear';
@@ -113,15 +111,15 @@ const DropZone = ({ onFilesDrop, validateFiles }) => {
 
     return (
         <Box
-            sx={{
-                border: `2px dashed ${isDragging ? '#2196f3' : '#ccc'}`,
+            sx={(theme) => ({
+                border: `2px dashed ${isDragging ? theme.palette.primary.main : theme.palette.divider}`,
                 borderRadius: 2,
                 p: 3,
                 textAlign: 'center',
-                backgroundColor: isDragging ? 'rgba(33, 150, 243, 0.1)' : 'transparent',
+                backgroundColor: isDragging ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
                 transition: 'all 0.3s ease',
                 cursor: 'pointer'
-            }}
+            })}
             onDragEnter={handleDragEnter}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -180,7 +178,6 @@ const MostrarProductsDocsV2 = () => {
     const [selectedFiles, setSelectedFiles] = useState([]);
     const [documents, setDocuments] = useState([]);
     const [loadingDocuments, setLoadingDocuments] = useState(false);
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const [uploadSuccess, setUploadSuccess] = useState(false);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -1399,7 +1396,7 @@ const MostrarProductsDocsV2 = () => {
         } else if (doc.document_type?.includes('csv') || doc.document_name?.endsWith('.csv')) {
             return <GridOnIcon sx={{ color: 'info.main' }} />;
         } else if (doc.document_type?.includes('plain') || doc.document_name?.endsWith('.txt')) {
-            return <TextSnippetIcon sx={{ color: 'secondary.main' }} />;
+            return <TextSnippetIcon sx={{ color: 'text.secondary' }} />;
         }
         return <AttachmentIcon sx={{ color: 'info.main' }} />;
     };
@@ -1780,10 +1777,11 @@ const MostrarProductsDocsV2 = () => {
                     {/* Drop zone para subida de archivos */}
                     <Box
                         sx={{
-                            border: '2px dashed #ccc',
+                            border: '2px dashed',
+                            borderColor: 'divider',
                             borderRadius: 2,
                             p: 2,
-                            backgroundColor: 'rgba(0,0,0,0.02)',
+                            backgroundColor: 'action.hover',
                             mb: 2,
                             position: 'relative'
                         }}
@@ -1871,7 +1869,7 @@ const MostrarProductsDocsV2 = () => {
                                     } else if (file.type.includes('csv') || file.name.endsWith('.csv')) {
                                         icon = <GridOnIcon fontSize="small" sx={{ color: 'info.main' }} />;
                                     } else if (file.type.includes('plain') || file.name.endsWith('.txt')) {
-                                        icon = <TextSnippetIcon fontSize="small" sx={{ color: 'secondary.main' }} />;
+                                        icon = <TextSnippetIcon fontSize="small" sx={{ color: 'text.secondary' }} />;
                                     }
 
                                     return (
@@ -1937,17 +1935,8 @@ const MostrarProductsDocsV2 = () => {
     );
 
     return (
-        <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h5'}
-                        fontWeight={700}
-                        color="primary"
-                        gutterBottom>
-                        Gestión de Documentos
-                    </Typography>
-
+        <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 3 }}>
                     <Box sx={{ display: 'flex', gap: 1 }}>
                         <Button
                             variant="outlined"
@@ -2101,11 +2090,11 @@ const MostrarProductsDocsV2 = () => {
                                     />
                                     <Button
                                         variant="contained"
-                                        color="secondary"
+                                        color="primary"
                                         size="small"
                                         disabled={!searchTerm.trim() || loading}
                                         onClick={handleSearchSpecificProduct}
-                                        sx={{ ml: 1, whiteSpace: 'nowrap' }}
+                                        sx={{ ml: 1, whiteSpace: 'nowrap', flexShrink: 0 }}
                                     >
                                         Buscar en ML
                                     </Button>
@@ -2128,7 +2117,7 @@ const MostrarProductsDocsV2 = () => {
                                     {loadingFromCache && cacheInfo && (
                                         <span> • Caché: {cacheInfo.cached} de {cacheInfo.total} productos ({cacheInfo.completeness}%)
                         {fetchingMissing && cacheInfo.missing > 0 && (
-                            <span style={{ color: '#ff9800' }}> • 🔄 Obteniendo {cacheInfo.missing} faltantes en background...</span>
+                            <span style={{ color: theme.palette.warning.main }}> • 🔄 Obteniendo {cacheInfo.missing} faltantes en background...</span>
                         )}
                         </span>
                                     )}
@@ -2223,9 +2212,12 @@ const MostrarProductsDocsV2 = () => {
                                 enableStickyFooter
                                 muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
                                 muiTablePaperProps={{
-                                    elevation: userTheme === 'dark' ? 0 : 1,
+                                    elevation: 0,
                                     sx: {
-                                        borderRadius: '10px',
+                                        borderRadius: 2,
+                                        border: '1px solid',
+                                        borderColor: 'divider',
+                                        overflow: 'hidden',
                                     },
                                 }}
                                 muiTableHeadCellProps={{
@@ -2268,11 +2260,11 @@ const MostrarProductsDocsV2 = () => {
                                             {docCount > 0 && (
                                                 <Tooltip title="Ver documentos asociados">
                                                     <IconButton
-                                                        color="secondary"
+                                                        color="default"
                                                         onClick={() => handleViewDocumentsOpen(row.original)}
                                                         sx={{
                                                             border: '1px solid',
-                                                            borderColor: 'secondary.main'
+                                                            borderColor: 'divider'
                                                         }}
                                                         size="medium"
                                                     >
@@ -2578,8 +2570,7 @@ const MostrarProductsDocsV2 = () => {
                     sellerFolderId={usuario.google_drive?.id}
                     onImportComplete={handleBulkImportComplete}
                 />
-            </Container>
-        </ThemeProvider>
+        </Container>
     );
 };
 

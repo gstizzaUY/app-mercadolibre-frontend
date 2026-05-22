@@ -8,7 +8,7 @@ import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { darkTheme, mdTheme } from './Dashboard';
+import { darkTheme, mdTheme } from '../../theme';
 import useUsuario from '../../hooks/useUsuario';
 
 export default function Chart() {

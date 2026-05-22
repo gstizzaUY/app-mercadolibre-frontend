@@ -28,7 +28,7 @@ import {
     Paper
 } from '@mui/material';
 import { ThemeProvider } from '@mui/material';
-import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
+import { mdTheme, darkTheme } from '../theme';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
@@ -41,7 +41,7 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import TextSnippetIcon from '@mui/icons-material/TextSnippet'; // Nuevo ícono para TXT
 import GridOnIcon from '@mui/icons-material/GridOn'; // Nuevo ícono para CSV
-import { styled } from '@mui/material/styles';
+import { styled, alpha } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import ClearIcon from '@mui/icons-material/Clear';
@@ -94,15 +94,15 @@ const DropZone = ({ onFilesDrop, validateFiles }) => {
 
     return (
         <Box
-            sx={{
-                border: `2px dashed ${isDragging ? '#2196f3' : '#ccc'}`,
+            sx={(theme) => ({
+                border: `2px dashed ${isDragging ? theme.palette.primary.main : theme.palette.divider}`,
                 borderRadius: 2,
                 p: 3,
                 textAlign: 'center',
-                backgroundColor: isDragging ? 'rgba(33, 150, 243, 0.1)' : 'transparent',
+                backgroundColor: isDragging ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
                 transition: 'all 0.3s ease',
                 cursor: 'pointer'
-            }}
+            })}
             onDragEnter={handleDragEnter}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -691,7 +691,7 @@ const MostrarProductsDocs = () => {
                         {docCount > 0 && (
                             <Button
                                 variant="outlined"
-                                color="secondary"
+                                color="primary"
                                 size="small"
                                 startIcon={<AttachmentIcon />}
                                 onClick={() => handleViewDocumentsOpen(row.original)}
@@ -751,11 +751,11 @@ const MostrarProductsDocs = () => {
                             />
                             <Button
                                 variant="contained"
-                                color="secondary"
+                                color="primary"
                                 size="small"
                                 disabled={!searchTerm.trim() || loading}
                                 onClick={handleSearchSpecificProduct}
-                                sx={{ ml: 1, whiteSpace: 'nowrap' }}
+                                sx={{ ml: 1, whiteSpace: 'nowrap', flexShrink: 0 }}
                             >
                                 Buscar en ML
                             </Button>
@@ -811,7 +811,7 @@ const MostrarProductsDocs = () => {
                                                     backgroundColor: 'primary.light',
                                                     '&:hover': {
                                                         backgroundColor: 'primary.main',
-                                                        color: 'white'
+                                                        color: '#fff'
                                                     }
                                                 }}
                                                 size="medium"
@@ -823,11 +823,11 @@ const MostrarProductsDocs = () => {
                                         {docCount > 0 && (
                                             <Tooltip title="Ver documentos asociados">
                                                 <IconButton
-                                                    color="secondary"
+                                                    color="default"
                                                     onClick={() => handleViewDocumentsOpen(row.original)}
                                                     sx={{
                                                         border: '1px solid',
-                                                        borderColor: 'secondary.main'
+                                                        borderColor: 'divider'
                                                     }}
                                                     size="medium"
                                                 >
@@ -883,10 +883,11 @@ const MostrarProductsDocs = () => {
                                 {/* Información de formato + drop zone integrados */}
                                 <Box
                                     sx={{
-                                        border: '2px dashed #ccc',
+                                        border: '2px dashed',
+                                        borderColor: 'divider',
                                         borderRadius: 2,
                                         p: 2,
-                                        backgroundColor: 'rgba(0,0,0,0.02)',
+                                        backgroundColor: 'action.hover',
                                         mb: 2,
                                         position: 'relative'
                                     }}

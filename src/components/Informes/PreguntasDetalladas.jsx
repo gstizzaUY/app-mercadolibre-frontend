@@ -11,7 +11,6 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 const PreguntasDetalladas = () => {
     const { usuario } = useUsuario();
     const [preguntas, setPreguntas] = useState([]);
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -44,7 +43,7 @@ const PreguntasDetalladas = () => {
             size: 100,
             Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                    {dayjs(renderedCellValue).format('DD-MM-YYYY')}
+                    {dayjs(renderedCellValue).format('DD-MM-YYYY HH:mm:ss')}
                 </Typography>
             )
         },
@@ -151,10 +150,10 @@ const PreguntasDetalladas = () => {
         {
             accessorKey: 'answer.date_created',
             header: 'Fecha Respuesta',
-            size: 50,
+            size: 100,
             Cell: ({ renderedCellValue }) => (
                 <Typography variant={isMobile ? 'caption' : 'body1'}>
-                {renderedCellValue ? dayjs(renderedCellValue).format('DD-MM-YYYY') : ''}
+                {renderedCellValue ? dayjs(renderedCellValue).format('DD-MM-YYYY HH:mm:ss') : ''}
             </Typography>
             )
         },
@@ -184,8 +183,8 @@ const PreguntasDetalladas = () => {
                     value = value ? value[key] : '';
                 });
                 // Formatear las fechas
-                if (accessorKey.includes('createdAt') || accessorKey.includes('answer.created_at')) {
-                    value = dayjs(value).format('DD-MM-YYYY');
+                if (accessorKey.includes('createdAt') || accessorKey.includes('answer.date_created')) {
+                    value = value ? dayjs(value).format('DD-MM-YYYY HH:mm:ss') : '';
                 }
                 flattenedItem[headers[index]] = value;
             });
@@ -220,15 +219,16 @@ const PreguntasDetalladas = () => {
 
     return (
         <Container maxWidth="xl" sx={{ mt: 4 }}>
-            <Typography
-                variant={isMobile ? 'h5' : 'h5'}
-                fontWeight={700}
-                color="primary"
-                gutterBottom
-            >
-                Preguntas Detalladas
-            </Typography>
             <MaterialReactTable
+                muiTablePaperProps={{
+                    elevation: 0,
+                    sx: {
+                        borderRadius: 2,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        overflow: 'hidden',
+                    }
+                }}
                 columns={columns}
                 data={preguntas}
                 localization={MRT_Localization_ES}

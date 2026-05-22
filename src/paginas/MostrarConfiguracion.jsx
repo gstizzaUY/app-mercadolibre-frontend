@@ -8,14 +8,13 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
-import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
-import { ThemeProvider } from '@mui/material/styles';
 import {
     Typography, Container, useTheme, useMediaQuery, Grid,
     Select, MenuItem, FormControl, InputLabel, IconButton, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
     Accordion, AccordionSummary, AccordionDetails, Alert, Chip
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -72,7 +71,6 @@ const MostrarConfiguracion = () => {
 
     // Estados para configuración general
     const [checked, setChecked] = useState(usuario.config.chatGPTEnabled);
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -429,10 +427,9 @@ const MostrarConfiguracion = () => {
      * @async
      * @param {Event} event - Evento del switch
      */
-    const handleUserTheme = async (event) => {
-        setUserTheme(event.target.checked ? 'dark' : 'light');
+    const handleUserTheme = async () => {
         try {
-            await actualizarTheme(usuario._id, { theme: userTheme === 'dark' ? 'light' : 'dark' });
+            await actualizarTheme(usuario._id, { theme: theme.palette.mode === 'dark' ? 'light' : 'dark' });
         } catch (error) { console.log(error); }
     };
 
@@ -1032,20 +1029,11 @@ const MostrarConfiguracion = () => {
 
     return (
         <>
-            <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h5'}
-                        fontWeight={700}
-                        color="primary"
-                        gutterBottom>
-                        Configuración
-                    </Typography>
+            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
 
 
-                    <Grid container spacing={3} sx={{ width: '100%' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         {/* Primera y segunda sección en contenedor flexible */}
-                        <Grid item xs={12} sx={{ mb: 2 }}>
                             <Box sx={{
                                 display: 'flex',
                                 flexDirection: { xs: 'column', md: 'row' },
@@ -1053,12 +1041,15 @@ const MostrarConfiguracion = () => {
                             }}>
                                 {/* Primera sección: Respuestas Automáticas */}
                                 <Paper
-                                    elevation={1}
+                                    elevation={0}
                                     sx={{
                                         p: 3,
                                         flex: { xs: '1', md: '1' },
                                         width: { xs: '100%', md: 'calc(50% - 12px)' },
-                                        minHeight: 280
+                                        minHeight: 280,
+                                        borderRadius: 2,
+                                        border: '1px solid',
+                                        borderColor: 'divider',
                                     }}
                                 >
                                     <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
@@ -1071,6 +1062,7 @@ const MostrarConfiguracion = () => {
                                         <FormControlLabel
                                             control={
                                                 <Switch
+                                                    color="primary"
                                                     checked={checked}
                                                     onChange={handleChatGPTEnabled}
                                                     inputProps={{ 'aria-label': 'controlled' }}
@@ -1085,7 +1077,7 @@ const MostrarConfiguracion = () => {
                                                         sx={{
                                                             fontWeight: 'medium',
                                                             color: checked ? 'success.main' : 'text.secondary',
-                                                            bgcolor: checked ? 'success.lighter' : 'action.hover',
+                                                            bgcolor: checked ? alpha(theme.palette.success.main, 0.15) : 'action.hover',
                                                             px: 1,
                                                             py: 0.25,
                                                             borderRadius: 1
@@ -1109,6 +1101,7 @@ const MostrarConfiguracion = () => {
                                                     <FormControlLabel
                                                         control={
                                                             <Switch
+                                                                color="primary"
                                                                 checked={responseDelayEnabled}
                                                                 onChange={(e) => setResponseDelayEnabled(e.target.checked)}
                                                             />
@@ -1155,12 +1148,15 @@ const MostrarConfiguracion = () => {
 
                                 {/* Segunda sección: Tema de la Interfaz */}
                                 <Paper
-                                    elevation={1}
+                                    elevation={0}
                                     sx={{
                                         p: 3,
                                         flex: { xs: '1', md: '1' },
                                         width: { xs: '100%', md: 'calc(50% - 12px)' },
-                                        minHeight: 280
+                                        minHeight: 280,
+                                        borderRadius: 2,
+                                        border: '1px solid',
+                                        borderColor: 'divider',
                                     }}
                                 >
                                     <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
@@ -1173,7 +1169,8 @@ const MostrarConfiguracion = () => {
                                         <FormControlLabel
                                             control={
                                                 <Switch
-                                                    checked={userTheme === 'dark'}
+                                                    color="primary"
+                                                    checked={theme.palette.mode === 'dark'}
                                                     onChange={handleUserTheme}
                                                     inputProps={{ 'aria-label': 'controlled' }}
                                                 />
@@ -1183,14 +1180,13 @@ const MostrarConfiguracion = () => {
                                     </FormGroup>
                                 </Paper>
                             </Box>
-                        </Grid>
 
                         {/* Tercera sección: Programación Horaria del Bot */}
                         {tieneAccesoProgramacionHoraria() && (
-                            <Grid item xs={12} sx={{ width: '100%' }}>
+                            <Box>
                                 <Paper
-                                    elevation={1}
-                                    sx={{ p: 3 }}
+                                    elevation={0}
+                                    sx={{ p: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
                                 >
                                     <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                         Programación Horaria del Bot
@@ -1216,7 +1212,7 @@ const MostrarConfiguracion = () => {
                                             id="panel-info-header"
                                             sx={{
                                                 backgroundColor: 'transparent',
-                                                '&:hover': { backgroundColor: 'info.lighter' }
+                                                '&:hover': { backgroundColor: 'action.hover' }
                                             }}
                                         >
                                             <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
@@ -1227,8 +1223,8 @@ const MostrarConfiguracion = () => {
                                                     position: 'absolute',
                                                     top: 0,
                                                     right: 58, // Ajustado para dar espacio al icono de expansión
-                                                    backgroundColor: 'red',
-                                                    color: 'white',
+                                                    backgroundColor: 'error.main',
+                                                    color: '#fff',
                                                     px: 1,
                                                     py: 0.5,
                                                     fontSize: '0.8rem',
@@ -1284,7 +1280,7 @@ const MostrarConfiguracion = () => {
                                                 mt: 3,
                                                 p: 2,
                                                 borderRadius: 1,
-                                                backgroundColor: 'warning.lighter',
+                                                backgroundColor: alpha(theme.palette.warning.main, 0.12),
                                                 border: '1px solid',
                                                 borderColor: 'warning.main'
                                             }}>
@@ -1315,6 +1311,7 @@ const MostrarConfiguracion = () => {
                                             <FormControlLabel
                                                 control={
                                                     <Switch
+                                                        color="primary"
                                                         checked={scheduledModeEnabled}
                                                         onChange={handleScheduledModeToggle}
                                                         inputProps={{ 'aria-label': 'controlled' }}
@@ -1328,7 +1325,7 @@ const MostrarConfiguracion = () => {
                                                             sx={{
                                                                 fontWeight: 'medium',
                                                                 color: scheduledModeEnabled ? 'success.main' : 'text.secondary',
-                                                                bgcolor: scheduledModeEnabled ? 'success.lighter' : 'action.hover',
+                                                                bgcolor: scheduledModeEnabled ? alpha(theme.palette.success.main, 0.15) : 'action.hover',
                                                                 px: 1,
                                                                 py: 0.25,
                                                                 borderRadius: 1
@@ -1380,6 +1377,7 @@ const MostrarConfiguracion = () => {
                                                                         onFocus={(e) => e.stopPropagation()}
                                                                         control={
                                                                             <Switch
+                                                                                color="primary"
                                                                                 checked={day.active}
                                                                                 onChange={() => toggleDayActive(dayIndex)}
                                                                             />
@@ -1392,7 +1390,7 @@ const MostrarConfiguracion = () => {
                                                                                     sx={{
                                                                                         fontWeight: 'medium',
                                                                                         color: day.active ? 'success.main' : 'text.secondary',
-                                                                                        bgcolor: day.active ? 'success.lighter' : 'action.hover',
+                                                                                        bgcolor: day.active ? alpha(theme.palette.success.main, 0.15) : 'action.hover',
                                                                                         px: 1,
                                                                                         py: 0.25,
                                                                                         borderRadius: 1
@@ -1462,6 +1460,7 @@ const MostrarConfiguracion = () => {
                                                                                                     <TableCell align="center">
                                                                                                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                                                                                             <Switch
+                                                                                                                color="primary"
                                                                                                                 checked={slot.botEnabled}
                                                                                                                 onChange={() => updateTimeSlot(
                                                                                                                     dayIndex,
@@ -1476,7 +1475,7 @@ const MostrarConfiguracion = () => {
                                                                                                                     mt: 0.5,
                                                                                                                     fontWeight: 'medium',
                                                                                                                     color: slot.botEnabled ? 'success.main' : 'text.secondary',
-                                                                                                                    bgcolor: slot.botEnabled ? 'success.lighter' : 'action.hover',
+                                                                                                                    bgcolor: slot.botEnabled ? alpha(theme.palette.success.main, 0.15) : 'action.hover',
                                                                                                                     px: 1,
                                                                                                                     py: 0.25,
                                                                                                                     borderRadius: 1
@@ -1549,6 +1548,7 @@ const MostrarConfiguracion = () => {
                                                         <FormControlLabel
                                                             control={
                                                                 <Switch
+                                                                    color="primary"
                                                                     checked={holidayEnabled}
                                                                     onChange={() => setHolidayEnabled(!holidayEnabled)}
                                                                 />
@@ -1619,14 +1619,12 @@ const MostrarConfiguracion = () => {
                                         Configuración de horarios guardada correctamente.
                                     </Alert>
                                 )}
-                            </Grid>
+                            </Box>
                         )}
-                    </Grid>
 
-                    {/* NUEVA SECCIÓN: Tiendas Oficiales - Solo para usuarios autorizados */}
-                    {tieneAccesoProgramacionHoraria() && (
-                        <Grid item xs={12} sx={{ width: '100%', mb: 2 }}>
-                            <Paper elevation={1} sx={{ p: 3 }}>
+                        {/* NUEVA SECCIÓN: Tiendas Oficiales - Solo para usuarios autorizados */}
+                        {tieneAccesoProgramacionHoraria() && (
+                            <Paper elevation={0} sx={{ p: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Tiendas Oficiales
                                 </Typography>
@@ -1663,7 +1661,7 @@ const MostrarConfiguracion = () => {
                                         </Box>
 
                                         {/* Saludo General */}
-                                        <Box sx={{ mb: 3, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                                        <Box sx={{ mb: 3, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
                                             <Typography variant="h6" gutterBottom>
                                                 Saludo General (por defecto)
                                             </Typography>
@@ -1812,16 +1810,15 @@ const MostrarConfiguracion = () => {
                                     </Box>
                                 )}
                             </Paper>
-                        </Grid>
-                    )}
+                        )}
 
-                    {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
+                        {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
                         <>
-                            <Paper elevation={1} sx={{ mt: 2, mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Instrucciones para preguntas relacionadas con el precio (1000 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para que responda preguntas sobre el precio de un producto. Por ejemplo:
                                     El precio es el indicado en la publicación. Puedes ver el precio en la publicación. No se hacen descuentos por cantidad. No se aceptan permutas. <span style={{ fontWeight: 'bold' }}>Importante: </span>Por ahora el modelo no es bueno al leer el precio por lo que no confie que el modelo responda con el precio preciso.
                                 </Typography>
@@ -1835,7 +1832,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptPrecio}
                                     error={textoPrecio.length > 1000}
                                     helperText={textoPrecio.length > 1000 ? `Caracteres: ${textoPrecio.length}. Ingrese como máximo 1000 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptPrecio ? (
@@ -1856,11 +1853,11 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Instrucciones para preguntas relacionadas con los medios de pago. (1000 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para que responda preguntas sobre los medios de pago de un producto. Por ejemplo: Da instrucciones al modelo sobre cómo responder preguntas sobre los medios de pago de un producto. Por ejemplo: Con VISA se puede pagar hasta en 12 pagos sin interés. O puedes pagar en las siguientes redes de cobranza: .....
                                 </Typography>
                                 <TextField
@@ -1873,7 +1870,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptMediosPago}
                                     error={textoMediosPago.length > 1000}
                                     helperText={textoMediosPago.length > 1000 ? `Caracteres: ${textoMediosPago.length}. Ingrese como máximo 1000 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptMediosPago ? (
@@ -1894,11 +1891,11 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Instrucciones para preguntas relacionadas con la garantía. (1000 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para que responda preguntas sobre la garantía de un producto. Por ejemplo: El producto tiene garantía de 6 meses. La garantía cubre defectos de fabricación. La garantía no cubre daños por mal uso.
                                 </Typography>
                                 <TextField
@@ -1911,7 +1908,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptGarantia}
                                     error={textoGarantia.length > 1000}
                                     helperText={textoGarantia.length > 1000 ? `Caracteres: ${textoGarantia.length}. Ingrese como máximo 1000 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptGarantia ? (
@@ -1932,11 +1929,11 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Instrucciones para preguntas relacionadas con los envíos. (1000 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para que responda preguntas sobre los envíos de un producto. Por ejemplo: El envío es gratis a todo el país. El envío se realiza por MercadoEnvíos.
                                 </Typography>
                                 <TextField
@@ -1949,7 +1946,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptEnvio}
                                     error={textoEnvio.length > 1000}
                                     helperText={textoEnvio.length > 1000 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 1000 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 {/* Nuevos campos específicos por tipo de envío: solo disponibles para usuarios autorizados */}
                                 {tieneAccesoProgramacionHoraria() && (
@@ -2053,11 +2050,11 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Instrucciones para preguntas relacionadas con la condición del producto. (1000 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para que responda preguntas sobre la condición del producto. Por ejemplo: El producto es nuevo. El producto es usado. El producto es reacondicionado.
                                 </Typography>
                                 <TextField
@@ -2070,7 +2067,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptCondicionProducto}
                                     error={textoCondicionProducto.length > 1000}
                                     helperText={textoCondicionProducto.length > 1000 ? `Caracteres: ${textoCondicionProducto.length}. Ingrese como máximo 1000 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptCondicionProducto ? (
@@ -2091,11 +2088,11 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Otras instrucciones importantes. (20000 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
                                 </Typography>
                                 <TextField
@@ -2108,7 +2105,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptOtros}
                                     error={textoOtros.length > 20000}
                                     helperText={textoOtros.length > 20000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 20000 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptOtros ? (
@@ -2130,11 +2127,11 @@ const MostrarConfiguracion = () => {
                             </Paper>
 
                             {/* Mensaje automático post-venta */}
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Mensaje automático post-venta (350 caracteres como máximo)
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Este mensaje se enviará automáticamente al comprador después de una venta exitosa y el método de envío sea a través de Mercado Envíos.
                                     Puedes incluir instrucciones sobre la entrega, información relevante para informar o coordinar con el comprador. (Mercado Libre modera los mensajes, por lo que se debe tener cuidado de no infringir las normas de Mercado Libre).
                                 </Typography>
@@ -2148,7 +2145,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePromptInstruccionesEntrega}
                                     error={textoInstruccionesEntrega.length > 350}
                                     helperText={textoInstruccionesEntrega.length > 350 ? `Caracteres: ${textoInstruccionesEntrega.length}. Ingrese como máximo 350 caracteres` : ''}
-                                    sx={{ padding: '10px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptInstruccionesEntrega ? (
@@ -2169,11 +2166,11 @@ const MostrarConfiguracion = () => {
                                 </Box>
                             </Paper>
 
-                            <Paper elevation={1} sx={{ mb: 2, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom sx={{ marginLeft: '15px', marginTop: '10px', marginBottom: '5px' }}>
+                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Prueba tu configuración
                                 </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ marginLeft: '15px', marginBottom: '20px' }}>
+                                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     De acuerdo a las instrucciones que le diste al modelo, escribe una pregunta y YoBot te responderá.<br />
                                     Usa el ID de producto de Mercadolibre.<br />
                                     Afina tus instrucciones hasta que el modelo responda de la forma que quieres.<br />
@@ -2188,7 +2185,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleUrlPrueba}
                                     error={urlPrueba.length > 400}
                                     helperText={urlPrueba.length > 400 ? `Caracteres: ${urlPrueba.length}. Ingrese como máximo 400 caracteres` : ''}
-                                    sx={{ padding: '5px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <br />
                                 <TextField
@@ -2201,7 +2198,7 @@ const MostrarConfiguracion = () => {
                                     onChange={handleChangePreguntaPrueba}
                                     error={preguntaPrueba.length > 500}
                                     helperText={preguntaPrueba.length > 500 ? `Caracteres: ${preguntaPrueba.length}. Ingrese como máximo 500 caracteres` : ''}
-                                    sx={{ padding: '5px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <br />
                                 <TextField
@@ -2212,7 +2209,7 @@ const MostrarConfiguracion = () => {
                                     minRows={4}
                                     disabled
                                     value={respuestaPrueba}
-                                    sx={{ padding: '5px' }}
+                                    sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {urlPrueba.length < 400 && preguntaPrueba.length < 500 ? (
@@ -2245,8 +2242,8 @@ const MostrarConfiguracion = () => {
                                 </Typography>
                             </Paper>
                         </>) : null}
+                    </Box>
                 </Container>
-            </ThemeProvider >
         </>
     );
 };

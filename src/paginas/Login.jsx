@@ -6,7 +6,6 @@ import Alerta from '../components/Alerta';
 import clienteAxios from '../config/axios';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
-import CssBaseline from '@mui/material/CssBaseline';
 import TextField from '@mui/material/TextField';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
@@ -15,11 +14,8 @@ import Box from '@mui/material/Box';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 
-
-const theme = createTheme();
 
 const UsuarioLogin = () => {
     const [email, setEmail] = useState('');
@@ -66,9 +62,7 @@ const UsuarioLogin = () => {
 
     const { msg } = alerta;
     return (
-        <ThemeProvider theme={theme}>
-            <Container component="main" maxWidth="xs">
-                <CssBaseline />
+        <Container component="main" maxWidth="xs">
                 <Box
                     sx={{
                         marginTop: 8,
@@ -77,7 +71,7 @@ const UsuarioLogin = () => {
                         alignItems: 'center',
                     }}
                 >
-                    <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
+                    <Avatar sx={{ m: 1, bgcolor: 'primary.main' }}>
                         <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo-yobot" border="0" width="50" height="50" />
                     </Avatar>
                     <Typography component="h1" variant="h5">
@@ -111,7 +105,8 @@ const UsuarioLogin = () => {
                             type="submit"
                             fullWidth
                             variant="contained"
-                            sx={{ mt: 3, mb: 2 , bgcolor: '#3e2680', p: 2, color: '#fff' }}
+                            color="primary"
+                            sx={{ mt: 3, mb: 2, p: 2 }}
                         >
                             Iniciar Sesión
                         </Button>
@@ -125,7 +120,6 @@ const UsuarioLogin = () => {
                     </Box>
                 </Box>
             </Container>
-        </ThemeProvider>
     );
 };
 

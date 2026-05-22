@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
-import { styled, createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { styled, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import MuiDrawer from '@mui/material/Drawer';
 import Box from '@mui/material/Box';
@@ -11,19 +12,14 @@ import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Badge from '@mui/material/Badge';
-import Container from '@mui/material/Container';
-import Grid from '@mui/material/Grid';
-import Paper from '@mui/material/Paper';
+import Tooltip from '@mui/material/Tooltip';
+import Avatar from '@mui/material/Avatar';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
-import { CssBaseline } from '@mui/material';
-import MetricsResponseTotal from './MetricsResponseTotal';
-import MetricsResponseWorkingHours from './MetricsResponseWorkingHours';
-import MetricsResponseNworkingHours from './MetricsResponseNworkingHours';
-import MetricsResponseWeekend from './MetricsResponseWeekend';
-import Chart from './Chart';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -35,22 +31,15 @@ import SmartToyIcon from '@mui/icons-material/SmartToy';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import EditNotificationsIcon from '@mui/icons-material/EditNotifications';
 import SettingsIcon from '@mui/icons-material/Settings';
-import MostrarPreguntas from '../../paginas/MostrarPreguntas';
-import MostrarConfiguracion from '../../paginas/MostrarConfiguracion';
-import RespuestasChatGPT from '../../components/RespuestasChatGPT';
-import CuentaUsuario from '../../components/CuentaUsuario';
+import PostAddIcon from '@mui/icons-material/PostAdd';
+import LogoutIcon from '@mui/icons-material/Logout';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import { io } from 'socket.io-client';
 import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
 import clienteAxios from '../../config/axios';
-import AppUsers from '../../components/AppUsers';
-import PreguntasDetalladas from '../../components/Informes/PreguntasDetalladas';
-import PreguntasPorProducto from '../../components/Informes/PreguntasPorProducto';
-import Chat from '../../paginas/Chat/Chat';
-import PostAddIcon from '@mui/icons-material/PostAdd';
-import MostrarProductsDocsV2 from '../../paginas/MostrarProductsDocsV2';
-import MostrarVentas from '../../paginas/MostrarVentas';
 
 // Lista de IDs de usuarios con acceso a subir documentos
 const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
@@ -102,206 +91,97 @@ const USUARIOS_AUTORIZADOS_VENTAS = [
 ];
 
 const drawerWidth = 240;
-const mdTheme = createTheme({
-  palette: {
-    mode: 'light',
-    primary: {
-      main: '#192a56',
-    },
-    secondary: {
-      main: '#192a56',
-    },
-    background: {
-      default: '#F1F5F9 !important',
-      paper: '#ffffff !important',
-    },
-  },
-  typography: {
-    fontFamily: 'Poppins, sans-serif',
-    h1: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 700,
-      fontSize: '3.5rem',
-    },
-    h2: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 600,
-      fontSize: '3.2rem',
-    },
-    h3: {
-      fontFamily: 'Poppins, DM Sans, sans-serif',
-      fontWeight: 400,
-      fontSize: '2.5rem',
-    },
-    h4: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1.5rem',
-    },
-    h5: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1.4rem',
-    },
-    h6: {
-      fontFamily: 'Poppins, sans-serif',
-      color: '#353b48',
-      fontWeight: 400,
-      fontSize: '1.3rem',
-    },
 
-    subtitle1: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1.1rem',
-    },
-    subtitle2: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1rem',
-    },
-    button: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 700,
-    },
-    overline: {
-      fontFamily: 'Poppins, sans-serif',
-    },
-    body1: {
-      fontFamily: 'Poppins, sans-serif',
-      color: '#2f3640',
-      fontWeight: 400,
-      fontSize: '0.85rem',
-      letterSpacing: '-0.25px',
-      //textShadow: '0.2px 0.2px 0.2px rgba(0, 0, 0, 0.25)',
-    },
-    body2: {
-      fontFamily: 'Poppins, sans-serif',
-      color: '#192a56',
-      fontWeight: 600,
-      fontSize: '0.8rem',
-    },
-    caption: {
-      fontFamily: 'Poppins, sans-serif',
-    },
+const AppBar = styled(MuiAppBar, {
+  shouldForwardProp: (prop) => prop !== 'isMobile',
+})(({ theme, open, isMobile }) => ({
+  zIndex: theme.zIndex.drawer + 1,
+  backgroundColor: theme.palette.background.paper,
+  color: theme.palette.text.primary,
+  boxShadow: 'none',
+  borderBottom: '1px solid',
+  borderBottomColor: theme.palette.divider,
+  transition: theme.transitions.create(['width', 'margin'], {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  ...(!isMobile && open && {
+    marginLeft: drawerWidth,
+    width: `calc(100% - ${drawerWidth}px)`,
+    transition: theme.transitions.create(['width', 'margin'], {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.enteringScreen,
+    }),
+  }),
+}));
 
-  },
-  shape: {
-    borderRadius: 0,
-  },
-});
-const darkTheme = createTheme({
-  palette: {
-    mode: 'dark',
-    primary: {
-      main: '#ffffff',
+const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'isMobile' })(
+  ({ theme, open, isMobile }) => ({
+    '& .MuiDrawer-paper': {
+      ...(!isMobile && { position: 'relative' }),
+      whiteSpace: 'nowrap',
+      width: drawerWidth,
+      transition: theme.transitions.create('width', {
+        easing: theme.transitions.easing.sharp,
+        duration: theme.transitions.duration.enteringScreen,
+      }),
+      boxSizing: 'border-box',
+      ...(!isMobile && !open && {
+        overflowX: 'hidden',
+        transition: theme.transitions.create('width', {
+          easing: theme.transitions.easing.sharp,
+          duration: theme.transitions.duration.leavingScreen,
+        }),
+        width: theme.spacing(7),
+        [theme.breakpoints.up('sm')]: {
+          width: theme.spacing(9),
+        },
+      }),
     },
-    secondary: {
-      main: '#17f9ff',
-    },
-    background: {
-      default: '#13121d !important',
-      paper: '#272638 !important',
-    },
-  },
-  typography: {
-    fontFamily: 'Poppins, sans-serif',
-    h1: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 700,
-      fontSize: '3.5rem',
-    },
-    h2: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 600,
-      fontSize: '3.2rem',
-    },
-    h3: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '2.5rem',
-    },
-    h4: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1.2rem',
-    },
-    h5: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1.4rem',
-    },
-    h6: {
-      fontFamily: 'Poppins, sans-serif',
-      color: '#AAB7B8',
-      fontWeight: 400,
-      fontSize: '1.3rem',
-    },
+  }),
+);
 
-    subtitle1: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1.1rem',
-    },
-    subtitle2: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 400,
-      fontSize: '1rem',
-    },
-    button: {
-      fontFamily: 'Poppins, sans-serif',
-      fontWeight: 700,
-    },
-    overline: {
-      fontFamily: 'Poppins, sans-serif',
-    },
-    body1: {
-      fontFamily: 'Poppins, sans-serif',
-      color: '#AAB7B8',
-      fontWeight: 400,
-      fontSize: '0.85rem',
-    },
-    body2: {
-      fontFamily: 'Poppins, sans-serif',
-      color: '#AAB7B8',
-      fontWeight: 600,
-      fontSize: '0.8rem',
-    },
-    caption: {
-      fontFamily: 'Poppins, sans-serif',
-    },
-  },
-  shape: {
-    borderRadius: 0,
-  },
-});
-
+const SECTION_TITLES = {
+  '/app': 'Dashboard',
+  '/app/preguntas': 'Preguntas por Responder',
+  '/app/respuestas': 'Respuesta IA',
+  '/app/documentos': 'Documentos IA',
+  '/app/ventas': 'Ventas',
+  '/app/informes': 'Informes',
+  '/app/configuracion': 'Configuración',
+  '/app/cuenta': 'Mi Cuenta',
+  '/app/usuarios': 'Usuarios',
+  '/app/suscripcion-exitosa': 'Suscripción',
+};
 
 function DashboardContent() {
   const [open, setOpen] = useState(false);
-  const [mostrarPreguntas, setMostrarPreguntas] = useState(false);
-  const [mostrarRespuestas_ChatGPT, setMostrarRespuestas_ChatGPT] = useState(false);
-  const [mostrarConfiguracion, setMostrarConfiguracion] = useState(false);
-  const [mostrarCuenta, setMostrarCuenta] = useState(false);
-  const [mostrarDashboard, setMostrarDashboard] = useState(true);
-  const [mostrarAppUsers, setMostrarAppUsers] = useState(false);
-  const { usuario } = useUsuario();
+  const [anchorEl, setAnchorEl] = useState(null);
+  const { usuario, setUsuario } = useUsuario();
+
+  // Detectar si el usuario actual es un AppUser (token.id2) o usuario ML (token.id)
+  const isAppUser = (() => {
+    try {
+      const jwt = localStorage.getItem('token');
+      const decoded = JSON.parse(atob(jwt.split('.')[1]));
+      return Boolean(decoded.id2);
+    } catch (_) {
+      return false;
+    }
+  })();
   const { preguntasPorResponder, setPreguntasPorResponder } = useUsuario();
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
-  // const [soundEnabled, setSoundEnabled] = useState(false);
   const { soundEnabled, setSoundEnabled } = useUsuario();
   const soundEnabledRef = useRef(false);
-  const [suscripcion] = useState(usuario.paypal.suscription.status);
+  const suscripcion = usuario.paypal?.suscription?.status;
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [mostrarInformePreguntasDetalladas, setMostrarInformePreguntasDetalladas] = useState(false);
-  const [mostrarInformePreguntasPorProducto, setMostrarInformePreguntasPorProducto] = useState(false);
-  const [mostrarChat, setMostrarChat] = useState(false);
-  const [mostrarProductsDocsV2, setMostrarProductsDocsV2] = useState(false);
-  const [mostrarVentas, setMostrarVentas] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pageTitle = SECTION_TITLES[location.pathname] ?? 'Yobot';
 
 
   useEffect(() => {
@@ -420,546 +300,254 @@ function DashboardContent() {
     // stop(); // Detiene el sonido inmediatamente
   };
 
-  const AppBar = styled(MuiAppBar, {
-    shouldForwardProp: (prop) => prop !== 'open',
-  })(({ theme, open }) => ({
-    zIndex: theme.zIndex.drawer + 1,
-    transition: theme.transitions.create(['width', 'margin'], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-    ...(open && {
-      marginLeft: drawerWidth,
-      width: `calc(100% - ${drawerWidth}px)`,
-      transition: theme.transitions.create(['width', 'margin'], {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.enteringScreen,
-      }),
-    }),
-  }));
-
-
-  const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
-    ({ theme, open }) => ({
-      '& .MuiDrawer-paper': {
-        position: 'relative',
-        whiteSpace: 'nowrap',
-        width: drawerWidth,
-        transition: theme.transitions.create('width', {
-          easing: theme.transitions.easing.sharp,
-          duration: theme.transitions.duration.enteringScreen,
-        }),
-        boxSizing: 'border-box',
-        ...(!open && {
-          overflowX: 'hidden',
-          transition: theme.transitions.create('width', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-          }),
-          width: theme.spacing(7),
-          [theme.breakpoints.up('sm')]: {
-            width: theme.spacing(9),
-          },
-        }),
-      },
-    }),
-  );
   const toggleDrawer = () => {
     setOpen(!open);
   };
 
-  const handleMostrarPreguntas = () => {
-    setMostrarAppUsers(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarDashboard(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarPreguntas(true);
-    }
-    else {
-      setMostrarPreguntas(false);
-      alert("Para acceder a las preguntas por responder, debe tener una suscripción activa");
+  const menuOpen = Boolean(anchorEl);
+  const handleOpenMenu = (e) => setAnchorEl(e.currentTarget);
+  const handleCloseMenu = () => setAnchorEl(null);
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setUsuario({});
+    navigate('/app/login');
+  };
+
+  const handleNav = (path) => {
+    navigate(path);
+    if (isMobile) setOpen(false);
+  };
+
+  const handleNavSub = (path) => {
+    if (suscripcion === 'ACTIVE' || suscripcion === 'TRIAL') {
+      navigate(path);
+      if (isMobile) setOpen(false);
+    } else {
+      alert('Para acceder a esta sección, debe tener una suscripción activa');
     }
   };
 
-  const handleMostrarConfiguracion = () => {
-    setMostrarAppUsers(false);
-    setMostrarPreguntas(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarDashboard(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarConfiguracion(true);
-    }
-    else {
-      setMostrarConfiguracion(false);
-      alert("Para acceder a la configuración de la cuenta, debe tener una suscripción activa");
+  const toggleTheme = async () => {
+    const newTheme = userTheme === 'dark' ? 'light' : 'dark';
+    setUserTheme(newTheme);
+    try {
+      const { data } = await clienteAxios.put(`/configuracion/theme/${usuario._id}`, { theme: newTheme });
+      setUsuario((prev) => ({ ...prev, config: { ...prev.config, theme: data.config.theme } }));
+    } catch (error) {
+      console.error('Error al cambiar el tema:', error);
     }
   };
 
-  const handleMostrarRespuestasChatGPT = () => {
-    setMostrarAppUsers(false);
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarCuenta(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarDashboard(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarRespuestas_ChatGPT(true);
-    }
-    else {
-      setMostrarRespuestas_ChatGPT(false);
-      alert("Para acceder a las respuestas de ChatGPT, debe tener una suscripción activa");
-    }
-  };
-
-  const handleMostrarCuenta = () => {
-    setMostrarAppUsers(false);
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarDashboard(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    setMostrarCuenta(true);
-  };
-
-  const handleMostrarDashboard = () => {
-    setMostrarAppUsers(false);
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarDashboard(true);
-    }
-    else {
-      setMostrarDashboard(false);
-      alert("Para acceder al dashboard, debe tener una suscripción activa");
-    }
-  };
-
-  const handleMostrarUsuarios = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarVentas(false);
-    setMostrarAppUsers(true);
-  };
-
-  const handleMostrarInformePreguntasDetalladas = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarAppUsers(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarProductsDocsV2(false);
-    setMostrarChat(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarInformePreguntasDetalladas(true);
-    }
-    else {
-      setMostrarInformePreguntasDetalladas(false);
-      alert("Para acceder al informe de preguntas detalladas, debe tener una suscripción activa");
-    }
-  };
-
-  // const handleMostrarInformePreguntasPorProducto = () => {
-  //   setMostrarPreguntas(false);
-  //   setMostrarConfiguracion(false);
-  //   setMostrarRespuestas_ChatGPT(false);
-  //   setMostrarCuenta(false);
-  //   setMostrarDashboard(false);
-  //   setMostrarAppUsers(false);
-  //   setMostrarInformePreguntasDetalladas(false);
-  //   setMostrarChat(false);
-  //   setMostrarProductsDocsV2(false);
-  //   setMostrarVentas(false);
-  //   if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-  //     setMostrarInformePreguntasPorProducto(true);
-  //   }
-  //   else {
-  //     setMostrarInformePreguntasPorProducto(false);
-  //     alert("Para acceder al informe de preguntas por producto, debe tener una suscripción activa");
-  //   }
-  // };
-
-  // const handleMostrarChat = () => {
-  //   setMostrarPreguntas(false);
-  //   setMostrarConfiguracion(false);
-  //   setMostrarRespuestas_ChatGPT(false);
-  //   setMostrarCuenta(false);
-  //   setMostrarDashboard(false);
-  //   setMostrarAppUsers(false);
-  //   setMostrarInformePreguntasDetalladas(false);
-  //   setMostrarInformePreguntasPorProducto(false);
-  //   setMostrarProductsDocsV2(false);
-  //   setMostrarVentas(false);
-  //   if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-  //     setMostrarChat(true);
-  //   } else {
-  //     setMostrarChat(false);
-  //     alert("Para acceder al chat, debe tener una suscripción activa");
-  //   }
-  // };
-
-
-  const handleMostrarVentas = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarAppUsers(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarProductsDocsV2(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarVentas(true);
-    }
-    else {
-      setMostrarVentas(false);
-      alert("Para acceder a las ventas, debe tener una suscripción activa");
-    }
-  }
-
-  const handleMostrarProductsDocsV2 = () => {
-    setMostrarPreguntas(false);
-    setMostrarConfiguracion(false);
-    setMostrarRespuestas_ChatGPT(false);
-    setMostrarCuenta(false);
-    setMostrarDashboard(false);
-    setMostrarAppUsers(false);
-    setMostrarInformePreguntasDetalladas(false);
-    setMostrarInformePreguntasPorProducto(false);
-    setMostrarChat(false);
-    setMostrarVentas(false);
-    if (suscripcion == 'ACTIVE' || suscripcion == 'TRIAL') {
-      setMostrarProductsDocsV2(true);
-    }
-    else {
-      setMostrarProductsDocsV2(false);
-      alert("Para acceder a los documentos de productos, debe tener una suscripción activa");
-    }
-  }
-
+  const isActive = (path) => location.pathname === path;
 
   return (
-    <ThemeProvider theme={userTheme == 'light' ? mdTheme : darkTheme}>
-      <Box sx={{ display: 'flex' }}>
-        <CssBaseline />
-        {/* Barra Principal */}
-        <AppBar position="absolute" open={open} >
-          <Toolbar sx={{ pr: '24px' }}>
-            <IconButton
-              edge="start"
-              aria-label="open drawer"
-              onClick={toggleDrawer}
-              sx={{
-                color: userTheme == 'light' ? 'primary' : '#ffffff',
-                marginRight: '36px',
-                ...(open && { display: 'none' }),
-              }}
-            >
-              <MenuIcon />
+    <Box sx={{ display: 'flex' }}>
+      {/* Barra Principal */}
+      <AppBar position="absolute" open={open} isMobile={isMobile}>
+        <Toolbar sx={{ pr: '24px' }}>
+          <IconButton
+            edge="start"
+            aria-label="open drawer"
+            onClick={toggleDrawer}
+            sx={{ color: 'inherit', marginRight: '36px', ...(open && !isMobile && { display: 'none' }) }}
+          >
+            <MenuIcon />
+          </IconButton>
+
+          <Typography component="h1" variant="h6" noWrap sx={{ flexGrow: 1, fontWeight: 600 }}>
+            {pageTitle}
+          </Typography>
+
+          <IconButton onClick={() => handleNavSub('/app/preguntas')} sx={{ color: 'inherit' }}>
+            <Badge badgeContent={numNot} color={numNot > 0 ? 'error' : 'default'}>
+              <NotificationsIcon />
+            </Badge>
+          </IconButton>
+
+          <Tooltip title={userTheme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>
+            <IconButton onClick={toggleTheme} sx={{ color: 'inherit', ml: 1 }}>
+              {userTheme === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
             </IconButton>
-            <img src="https://img.auctiva.com/imgdata/1/5/5/1/4/3/4/webimg/1135276689_o.png" alt="logo" border="0" width="50" height="50" />
-            <Typography component="h1" variant="h4" noWrap sx={{ flexGrow: 1, fontWeight: 600, letterSpacing: '0,35px', paddingLeft: 1 }}>
-              {isMobile ? null : ''}
-            </Typography>
-            <IconButton onClick={handleMostrarPreguntas} sx={{ color: userTheme == 'light' ? 'primary' : '#ffffff' }}>
-              <Typography
-                variant="body2"
-                color={userTheme == 'light' ? 'primary' : '#ffffff'}
-                noWrap
-                sx={{ flexGrow: 1 }}
-              >
-                Preguntas para Responder
+          </Tooltip>
+
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', ml: 1.5, gap: 1, cursor: 'pointer' }}
+            onClick={handleOpenMenu}
+            aria-label="menu de usuario"
+          >
+            <Avatar sx={{ bgcolor: 'primary.dark', width: 32, height: 32, fontSize: '0.85rem' }}>
+              {usuario.nombre?.charAt(0)?.toUpperCase() ?? 'U'}
+            </Avatar>
+            {!isMobile && (
+              <Typography variant="body2" noWrap sx={{ maxWidth: 140 }}>
+                {usuario.nombre}
               </Typography>
-              <Badge badgeContent={numNot} color={numNot > 0 ? 'error' : 'primary'}>
-                <NotificationsIcon />
-              </Badge>
-            </IconButton>
-          </Toolbar>
-        </AppBar>
+            )}
+          </Box>
 
-        {/* Barra Lateral */}
-        <Drawer variant="permanent" open={open}>
-          <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1] }}>
-            {/* Botón Toggle */}
-            <IconButton
-              onClick={toggleDrawer}
-              sx={{
-                color: userTheme == 'light' ? '#192a56' : '#ffffff',
-              }}>
-              <ChevronLeftIcon />
-            </IconButton>
-          </Toolbar>
-
-          <Divider />
-          <List component="nav">
-
-            <ListItemButton onClick={handleMostrarDashboard}>
-              <ListItemIcon>
-                <DashboardIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Dashboard" />
-            </ListItemButton>
-
-            <ListItemButton onClick={handleMostrarPreguntas}>
-              <ListItemIcon>
-                <EditNotificationsIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Preguntas" />
-            </ListItemButton>
-
-            <ListItemButton onClick={handleMostrarRespuestasChatGPT}>
-              <ListItemIcon>
-                <SmartToyIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Respuesta IA" />
-            </ListItemButton>
-
-            {/* <ListItemButton onClick={handleMostrarChat}>
-              <ListItemIcon>
-                <QuestionAnswerIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Mensajes" />
-            </ListItemButton> */}
-
-            {/* Mostrar el menú de documentos a los usuarios autorizados */}
-            {USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS.includes(usuario.mercadolibre.user.user_id) ? (
+          <Menu
+            anchorEl={anchorEl}
+            open={menuOpen}
+            onClose={handleCloseMenu}
+            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            PaperProps={{ sx: { mt: 1, minWidth: 200 } }}
+          >
+            <Box sx={{ px: 2, py: 1.5 }}>
+              <Typography variant="subtitle2" fontWeight={600} noWrap>
+                {usuario.nombre || usuario.mercadolibre?.user?.nickname || 'Usuario'}
+              </Typography>
+              {usuario.email && (
+                <Typography variant="caption" color="text.secondary" noWrap display="block">
+                  {usuario.email}
+                </Typography>
+              )}
+            </Box>
+            <Divider />
+            <MenuItem onClick={() => { handleNav('/app/cuenta'); handleCloseMenu(); }}>
+              <ListItemIcon><AccountBoxIcon fontSize="small" /></ListItemIcon>
+              <ListItemText>Mi Cuenta</ListItemText>
+            </MenuItem>
+            {isAppUser && (
               <>
                 <Divider />
-                <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
-                  Documentos IA
-                </ListSubheader>
-                {/* <ListItemButton onClick={handleMostrarProductsDocs}>
-                  <ListItemIcon>
-                    <DescriptionIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-                  </ListItemIcon>
-                  <ListItemText primary="Documentos" />
-                </ListItemButton> */}
-
-                <ListItemButton onClick={handleMostrarProductsDocsV2}>
-                  <ListItemIcon>
-                    <PostAddIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-                  </ListItemIcon>
-                  <ListItemText primary="Documentos V2" />
-                </ListItemButton>
+                <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                  <ListItemIcon><LogoutIcon fontSize="small" sx={{ color: 'error.main' }} /></ListItemIcon>
+                  <ListItemText>Cerrar Sesión</ListItemText>
+                </MenuItem>
               </>
-            ) : null}
+            )}
+          </Menu>
+        </Toolbar>
+      </AppBar>
 
-            {/* Mostrar el menú de Ventas a los usuarios autorizados */}
-            {USUARIOS_AUTORIZADOS_VENTAS.includes(usuario.mercadolibre.user.user_id) ? (
-              <>
-                <Divider />
-                <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
-                  Ventas
-                </ListSubheader>
-                <ListItemButton onClick={handleMostrarVentas}>
-                  <ListItemIcon>
-                    <ShoppingCartIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-                  </ListItemIcon>
-                  <ListItemText primary="Ventas" />
-                </ListItemButton>
-              </>
-            ) : null}
+      {/* Barra Lateral */}
+      <Drawer
+        isMobile={isMobile}
+        variant={isMobile ? 'temporary' : 'permanent'}
+        open={open}
+        onClose={() => setOpen(false)}
+        ModalProps={{ keepMounted: true }}
+      >
+        <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1] }}>
+          <IconButton onClick={toggleDrawer} sx={{ color: 'inherit' }}>
+            <ChevronLeftIcon />
+          </IconButton>
+        </Toolbar>
 
-            <Divider />
+        <Divider />
+        <List component="nav" sx={{ px: 0.5 }}>
 
-            <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
-              Informes
-            </ListSubheader>
-            <ListItemButton onClick={handleMostrarInformePreguntasDetalladas} >
-              <ListItemIcon>
-                <AssessmentIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Preguntas Detalladas" />
-            </ListItemButton>
+          <ListItemButton selected={isActive('/app')} onClick={() => handleNavSub('/app')}>
+            <ListItemIcon>
+              <DashboardIcon color={isActive('/app') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Dashboard" />
+          </ListItemButton>
 
-            {/* <ListItemButton onClick={handleMostrarInformePreguntasPorProducto} >
-              <ListItemIcon>
-                <InsertDriveFileIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Preguntas por Producto" />
-            </ListItemButton> */}
+          <ListItemButton selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')}>
+            <ListItemIcon>
+              <EditNotificationsIcon color={isActive('/app/preguntas') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Preguntas" />
+          </ListItemButton>
 
+          <ListItemButton selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')}>
+            <ListItemIcon>
+              <SmartToyIcon color={isActive('/app/respuestas') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Respuesta IA" />
+          </ListItemButton>
 
-            <Divider />
-            <ListSubheader component="div" inset sx={{ color: "primary.main" }}>
-              Configuración
-            </ListSubheader>
-
-            <ListItemButton onClick={handleMostrarConfiguracion}  >
-              <ListItemIcon>
-                <SettingsIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon >
-              <ListItemText primary="Ajustes" />
-            </ListItemButton>
-
-            <ListItemButton onClick={handleMostrarCuenta}  >
-              <ListItemIcon>
-                <AccountBoxIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
-              </ListItemIcon>
-              <ListItemText primary="Mi Cuenta" />
-            </ListItemButton>
-
-            {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == "Admin" ?
-              <ListItemButton onClick={handleMostrarUsuarios}  >
+          {/* Mostrar el menú de documentos a los usuarios autorizados */}
+          {USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS.includes(usuario.mercadolibre.user.user_id) ? (
+            <>
+              <Divider sx={{ my: 0.5 }} />
+              <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
+                Documentos IA
+              </ListSubheader>
+              <ListItemButton selected={isActive('/app/documentos')} onClick={() => handleNavSub('/app/documentos')}>
                 <ListItemIcon>
-                  <GroupAddIcon sx={{ color: userTheme == 'light' ? '#192a56' : '#FFFFFF' }} />
+                  <PostAddIcon color={isActive('/app/documentos') ? 'primary' : 'inherit'} />
                 </ListItemIcon>
-                <ListItemText primary="Usuarios" />
+                <ListItemText primary="Documentos V2" />
               </ListItemButton>
-              : null
-            }
+            </>
+          ) : null}
 
-          </List>
-        </Drawer>
+          {/* Mostrar el menú de Ventas a los usuarios autorizados */}
+          {USUARIOS_AUTORIZADOS_VENTAS.includes(usuario.mercadolibre.user.user_id) ? (
+            <>
+              <Divider sx={{ my: 0.5 }} />
+              <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
+                Ventas
+              </ListSubheader>
+              <ListItemButton selected={isActive('/app/ventas')} onClick={() => handleNavSub('/app/ventas')}>
+                <ListItemIcon>
+                  <ShoppingCartIcon color={isActive('/app/ventas') ? 'primary' : 'inherit'} />
+                </ListItemIcon>
+                <ListItemText primary="Ventas" />
+              </ListItemButton>
+            </>
+          ) : null}
 
-        <Box
-          component="main"
-          sx={{
-            flexGrow: 1,
-            height: '100vh',
-            overflow: 'auto',
-          }}
-        >
-          <Toolbar />
-          {!soundEnabled && (
-            <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
-              <Button variant="contained" color="primary" onClick={enableSound}>
-                Habilitar Sonido de Notificaciones
-              </Button>
-            </Container>
-          )}
-          {mostrarPreguntas ? <MostrarPreguntas /> :
-            mostrarConfiguracion ? <MostrarConfiguracion /> :
-              mostrarRespuestas_ChatGPT ? <RespuestasChatGPT /> :
-                mostrarCuenta ? <CuentaUsuario /> :
-                  mostrarAppUsers ? <AppUsers /> :
-                    mostrarInformePreguntasDetalladas ? <PreguntasDetalladas /> :
-                      mostrarInformePreguntasPorProducto ? <PreguntasPorProducto /> :
-                        mostrarChat ? <Chat /> :
-                            mostrarProductsDocsV2 ? <MostrarProductsDocsV2 /> :
-                            mostrarVentas ? <MostrarVentas /> :
-                              mostrarDashboard ?
-                                <Container maxWidth="xl" sx={{ mt: 2, mb: 1 }}>
-                                  <Grid container spacing={2}>
-                                    {/* Chart */}
-                                    <Grid item xs={12}>
-                                      <Chart />
-                                    </Grid>
+          <Divider sx={{ my: 0.5 }} />
+          <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
+            Informes
+          </ListSubheader>
+          <ListItemButton selected={isActive('/app/informes')} onClick={() => handleNavSub('/app/informes')}>
+            <ListItemIcon>
+              <AssessmentIcon color={isActive('/app/informes') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Preguntas Detalladas" />
+          </ListItemButton>
 
-                                    {/* Título */}
-                                    <Grid item xs={12}>
-                                      <Typography
-                                        variant={isMobile ? 'body1' : 'h6'}
-                                        color="primary"
-                                        fontWeight={700}
-                                        gutterBottom mt={2}>
-                                        Tiempos de Respuesta Promedios:
-                                      </Typography>
-                                    </Grid>
+          <Divider sx={{ my: 0.5 }} />
+          <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
+            Configuración
+          </ListSubheader>
 
+          <ListItemButton selected={isActive('/app/configuracion')} onClick={() => handleNavSub('/app/configuracion')}>
+            <ListItemIcon>
+              <SettingsIcon color={isActive('/app/configuracion') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Ajustes" />
+          </ListItemButton>
 
+          <ListItemButton selected={isActive('/app/cuenta')} onClick={() => handleNav('/app/cuenta')}>
+            <ListItemIcon>
+              <AccountBoxIcon color={isActive('/app/cuenta') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Mi Cuenta" />
+          </ListItemButton>
 
-                                    <Grid item xs={6} md={4} lg={3}>
-                                      <Paper
-                                        sx={{
-                                          p: 1,
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          height: 200,
-                                        }}
-                                      >
-                                        <MetricsResponseTotal />
-                                      </Paper>
-                                    </Grid>
+          {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
+            <ListItemButton selected={isActive('/app/usuarios')} onClick={() => handleNav('/app/usuarios')}>
+              <ListItemIcon>
+                <GroupAddIcon color={isActive('/app/usuarios') ? 'primary' : 'inherit'} />
+              </ListItemIcon>
+              <ListItemText primary="Usuarios" />
+            </ListItemButton>
+          ) : null}
 
-                                    <Grid item xs={6} md={4} lg={3}>
-                                      <Paper
-                                        sx={{
-                                          p: 1,
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          height: 200,
-                                        }}
-                                      >
-                                        <MetricsResponseWorkingHours />
-                                      </Paper>
-                                    </Grid>
+        </List>
+      </Drawer>
 
-                                    <Grid item xs={6} md={4} lg={3}>
-                                      <Paper
-                                        sx={{
-                                          p: 1,
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          height: 200,
-                                        }}
-                                      >
-                                        <MetricsResponseNworkingHours />
-                                      </Paper>
-                                    </Grid>
-
-                                    <Grid item xs={6} md={4} lg={3}>
-                                      <Paper
-                                        sx={{
-                                          p: 1,
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          height: 200,
-                                        }}
-                                      >
-                                        <MetricsResponseWeekend />
-                                      </Paper>
-                                    </Grid>
-
-                                  </Grid>
-                                </Container>
-                                : null}
-        </Box>
+      <Box component="main" sx={{ flexGrow: 1, height: '100vh', overflow: 'auto' }}>
+        <Toolbar />
+        {!soundEnabled && (
+          <Box sx={{ p: 2 }}>
+            <Button variant="contained" color="primary" onClick={enableSound} size="small">
+              Habilitar Sonido de Notificaciones
+            </Button>
+          </Box>
+        )}
+        <Outlet />
       </Box>
-    </ThemeProvider>
+    </Box>
   );
 }
-
-export { darkTheme, mdTheme };
 
 export default function Dashboard() {
   return <DashboardContent />;

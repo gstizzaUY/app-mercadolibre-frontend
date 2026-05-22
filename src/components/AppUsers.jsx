@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { MaterialReactTable } from 'material-react-table';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, Container, useMediaQuery, useTheme, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, useMediaQuery, useTheme, Typography } from '@mui/material';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Delete, Edit } from '@mui/icons-material';
 import clienteAxios from '../config/axios';
 import useUsuario from '../hooks/useUsuario';
-import { ThemeProvider } from '@mui/material';
-import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
+import PageLayout from '../layout/PageLayout';
 
 const rol = ['Admin', 'Usuario'];
 
@@ -15,7 +14,6 @@ const Example = () => {
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [tableData, setTableData] = useState([]);
     const [validationErrors, setValidationErrors] = useState({});
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -212,8 +210,7 @@ const Example = () => {
     );
 
     return (
-        <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+        <PageLayout>
                 <MaterialReactTable
                     displayColumnDefOptions={{
                         'mrt-row-actions': {
@@ -226,6 +223,15 @@ const Example = () => {
                     columns={columns}
                     data={tableData}
                     localization={MRT_Localization_ES}
+                    muiTablePaperProps={{
+                        elevation: 0,
+                        sx: {
+                            borderRadius: 2,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            overflow: 'hidden',
+                        },
+                    }}
                     initialState={{ density: 'comfortable', columnVisibility: { 'password': false, '_id': false } }}
                     positionActionsColumn="last"
                     editingMode="modal"
@@ -263,8 +269,7 @@ const Example = () => {
                     onClose={() => setCreateModalOpen(false)}
                     onSubmit={handleCreateNewRow}
                 />
-            </Container>
-        </ThemeProvider>
+        </PageLayout>
     );
 };
 
@@ -317,7 +322,7 @@ const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
             </DialogContent>
             <DialogActions sx={{ p: '1.25rem' }}>
                 <Button onClick={onClose}>Cancelar</Button>
-                <Button color="secondary" onClick={handleSubmit} variant="contained">
+                <Button color="primary" onClick={handleSubmit} variant="contained">
                     Crear Nuevo Usuario
                 </Button>
             </DialogActions>

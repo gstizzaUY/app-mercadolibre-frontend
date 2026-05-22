@@ -12,7 +12,6 @@ const PreguntasPorProducto = () => {
     const { usuario } = useUsuario();
     const [preguntas, setPreguntas] = useState([]);
     const [preguntasPorProducto, setPreguntasPorProducto] = useState([]);
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 

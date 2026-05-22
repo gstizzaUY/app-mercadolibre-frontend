@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Typography, useMediaQuery } from '@mui/material';
-import { ThemeProvider, useTheme } from '@mui/material/styles';
-import { darkTheme, mdTheme } from './Dashboard';
+import { useTheme } from '@mui/material/styles';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
 
 
 export default function MetricsResponseTotal() {
   const { usuario, setUsuario } = useUsuario();
-  const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -32,7 +30,7 @@ export default function MetricsResponseTotal() {
 
   return (
 
-    <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
+    <>
       <Typography
         variant={isMobile ? "body1" : "h4"}
         color="primary"
@@ -55,7 +53,7 @@ export default function MetricsResponseTotal() {
       <Typography component="p" variant="body2" textAlign={'center'}>
         Lun a Vie de 18 a 24hs
       </Typography>
-    </ThemeProvider>
+    </>
   );
 
 }

@@ -9,9 +9,6 @@ import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-
-const theme = createTheme();
 
 const ConfirmarCuentaAppUser = () => {
     const [cuentaConfirmada, setCuentaConfirmada] = useState(false);
@@ -42,8 +39,7 @@ const ConfirmarCuentaAppUser = () => {
 
 
     return (
-        <ThemeProvider theme={theme}>
-            <Container component="main" maxWidth="xs">
+        <Container component="main" maxWidth="xs">
                 <CssBaseline />
                 <Box
                     sx={{
@@ -78,7 +74,6 @@ const ConfirmarCuentaAppUser = () => {
                     </Box>
                 </Box>
             </Container>
-        </ThemeProvider>
     );
 
 }

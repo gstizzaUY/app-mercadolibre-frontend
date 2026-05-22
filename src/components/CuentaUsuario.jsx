@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from "../config/axios";
-import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
-import { Button, CircularProgress, Container, Typography, Grid, Link, Paper, ThemeProvider, colors, useTheme, useMediaQuery } from '@mui/material';
+import { Button, CircularProgress, Typography, Grid, Link, Paper, colors, useTheme, useMediaQuery } from '@mui/material';
+import PageLayout from '../layout/PageLayout';
 
 const CuentaUsuario = ({ userData }) => {
     const { usuario, setUsuario } = useUsuario();
     const [loading, setLoading] = useState(false);
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -23,17 +22,8 @@ const CuentaUsuario = ({ userData }) => {
     };
 
     return (
-        <>
-            <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                <Container maxWidth="xl" style={{ marginTop: "30px" }}>
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h5'}
-                        fontWeight={700}
-                        color="primary"
-                        gutterBottom>
-                        Cuenta
-                    </Typography>
-                    <Paper elevation={1} style={{ padding: "20px" }}>
+        <PageLayout>
+                    <Paper elevation={0} sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                             Cuenta Vinculada
                         </Typography>
@@ -50,10 +40,7 @@ const CuentaUsuario = ({ userData }) => {
                             </Grid>
                         </Grid>
                     </Paper>
-
-                </Container>
-                <Container maxWidth="xl" style={{ marginTop: "30px" }}>
-                    <Paper elevation={1} style={{ padding: "20px" }}>
+                    <Paper elevation={0} sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                         <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                             Suscripción
                         </Typography>
@@ -68,11 +55,9 @@ const CuentaUsuario = ({ userData }) => {
                             </Grid>
                         </Grid>
                     </Paper>
-                </Container>
 
                 {usuario.appUsers.length !== 0 ?
-                    <Container maxWidth="xl" style={{ marginTop: "30px" }}>
-                        <Paper elevation={0} style={{ padding: "20px" }}>
+                    <Paper elevation={0} sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                             <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                 Usuario
                             </Typography>
@@ -98,10 +83,8 @@ const CuentaUsuario = ({ userData }) => {
                                 </Grid>
                             </Grid>
                         </Paper>
-                    </Container>
-                    : null}
-            </ThemeProvider >
-        </>
+                : null}
+        </PageLayout>
     );
 };
 

@@ -3,8 +3,6 @@ import useUsuario from '../hooks/useUsuario';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Box, Grid, Typography, Link, Chip, useTheme, useMediaQuery, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, FormControl, InputLabel, Select, MenuItem, Stack, Divider } from '@mui/material';
-import { ThemeProvider } from '@mui/material';
-import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import PaymentIcon from '@mui/icons-material/Payment';
@@ -20,7 +18,6 @@ const MostrarVentas = () => {
     const [sales, setSales] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
@@ -514,15 +511,7 @@ const MostrarVentas = () => {
     ];
 
     return (
-        <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h5'}
-                        fontWeight={700}
-                        color="primary"
-                        gutterBottom>
-                        Ventas (BETA) - {sales.length} de {originalSales.length} ventas
-                    </Typography>
+        <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     
                     {/* Filtros de fecha */}
                     <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
@@ -716,8 +705,8 @@ const MostrarVentas = () => {
                     
                     {/* Mostrar indicador de carga mejorado */}
                     {loading && (
-                        <Box sx={{ mb: 2, p: 2, bgcolor: 'info.light', borderRadius: 1 }}>
-                            <Typography color="info.dark">
+                        <Box sx={{ mb: 2, p: 2, bgcolor: 'action.selected', borderRadius: 1 }}>
+                            <Typography>
                                 🔄 Cargando ventas...
                             </Typography>
                             <Typography variant="caption" display="block" sx={{ mt: 1 }}>
@@ -739,16 +728,19 @@ const MostrarVentas = () => {
                         enableStickyFooter
                         muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
                         muiTablePaperProps={{
-                            elevation: userTheme === 'dark' ? 0 : 1,
+                            elevation: 0,
                             sx: {
-                                borderRadius: '10px'
+                                borderRadius: 2,
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                overflow: 'hidden',
                             },
                         }}
                         // Agregar configuración para manejar datos vacíos
                         muiTableBodyProps={{
                             sx: {
                                 '& .MuiTableRow-root:hover': {
-                                    backgroundColor: userTheme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
+                                    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
                                 }
                             }
                         }}
@@ -917,8 +909,7 @@ const MostrarVentas = () => {
                             </Button>
                         </DialogActions>
                     </Dialog>
-                </Container>
-        </ThemeProvider>
+        </Container>
     );
 };
 

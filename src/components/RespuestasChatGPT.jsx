@@ -3,15 +3,12 @@ import useUsuario from '../hooks/useUsuario';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@mui/material';
-import { ThemeProvider } from '@mui/material';
-import { mdTheme, darkTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import clienteAxios from '../config/axios';
 
 const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
     const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
-    const [userTheme, setUserTheme] = useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -108,15 +105,7 @@ const RespuestasChatGPT = () => {
 
     return (
         <>
-            <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h5'}
-                        fontWeight={700}
-                        color="primary"
-                        gutterBottom>
-                        Respuestas de Automáticas
-                    </Typography>
+            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasRespondidas}
@@ -128,10 +117,12 @@ const RespuestasChatGPT = () => {
                         enableStickyFooter
                         muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
                         muiTablePaperProps={{
-                            elevation: userTheme === 'dark' ? 0 : 1,
-                            //customize paper styles
+                            elevation: 0,
                             sx: {
-                                borderRadius: '10'
+                                borderRadius: 2,
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                overflow: 'hidden',
                             },
                         }}
                         muiTableHeadCellProps={{
@@ -212,8 +203,6 @@ const RespuestasChatGPT = () => {
                         )}
                     />
                 </Container>
-            </ThemeProvider>
-            {/* </div > */}
         </>
     );
 };

@@ -64,71 +64,70 @@ const UsuarioProvider = ({ children }) => {
             const jwt = localStorage.getItem('token');
             
             // Verificar si existe un token válido
-            if (jwt && jwt !== 'null' && jwt !== 'undefined' && jwt !== '') {
-                try {
-                    // Decodificar el token JWT para obtener la información del usuario
-                    const decodedToken = atob(jwt.split('.')[1]);
-                    const token = JSON.parse(decodedToken);
-
-                    // Manejo para usuarios de tipo "app" (token.id)
-                    if (token.id) {
-                        const { data } = await clienteAxios.get('/auth-app/usuario-app', {
-                            headers: { Authorization: `Bearer ${jwt}` }
-                        });
-                        
-                        if (data) {
-                            setUsuario(data);
-                            // Cargar preguntas por responder del usuario
-                            const preguntasResponder = await clienteAxios.get(`/obtener-preguntas/por-responder/${data._id}`);
-                            setPreguntasPorResponder(preguntasResponder.data || []);
-                            setNumNot(preguntasResponder.data?.length || 0);
-                            // Cargar preguntas ya respondidas del usuario
-                            const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${data._id}`);
-                            setPreguntasRespondidas(respuestas.data || []);
-                        }
-                    }
-
-                    // Manejo para usuarios de tipo "perfil" (token.id2)
-                    if (token.id2) {
-                        const { data } = await clienteAxios.get('/app-user/perfil', {
-                            headers: { Authorization: `Bearer ${jwt}` }
-                        });
-                        
-                        setUsuario(data);
-                        // Cargar preguntas por responder del usuario
-                        const preguntasResponder = await clienteAxios.get(`/obtener-preguntas/por-responder/${data._id}`);
-                        setPreguntasPorResponder(preguntasResponder.data || []);
-                        setNumNot(preguntasResponder.data?.length || 0);
-                        // Cargar preguntas ya respondidas del usuario
-                        const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${data._id}`);
-                        setPreguntasRespondidas(respuestas.data || []);
-                    }
-                } catch (error) {
-                    console.error('Error al obtener usuario:', error);
-                    // Limpiar el estado en caso de error
-                    setUsuario({});
-                    setPreguntasPorResponder([]);
-                    setPreguntasRespondidas([]);
-                    setNumNot(0);
-                }
-            } else {
-                // Limpiar el estado si no hay token válido
+            if (!jwt || jwt === 'null' || jwt === 'undefined' || jwt === '') {
                 setUsuario({});
                 setPreguntasPorResponder([]);
                 setPreguntasRespondidas([]);
                 setNumNot(0);
+                setLoading(false);
+                return;
             }
-            
-            // Finalizar el estado de carga
-            setLoading(false);
-        }
+
+            let userData = null;
+
+            try {
+                // Decodificar el token JWT para obtener la información del usuario
+                const decodedToken = atob(jwt.split('.')[1]);
+                const token = JSON.parse(decodedToken);
+
+                // Manejo para usuarios de tipo "app" (token.id)
+                if (token.id) {
+                    const { data } = await clienteAxios.get('/auth-app/usuario-app', {
+                        headers: { Authorization: `Bearer ${jwt}` }
+                    });
+                    if (data) userData = data;
+                }
+
+                // Manejo para usuarios de tipo "perfil" (token.id2)
+                if (token.id2) {
+                    const { data } = await clienteAxios.get('/app-user/perfil', {
+                        headers: { Authorization: `Bearer ${jwt}` }
+                    });
+                    if (data) userData = data;
+                }
+
+                if (userData) setUsuario(userData);
+            } catch (error) {
+                console.error('Error al obtener usuario:', error);
+                setUsuario({});
+            } finally {
+                // Desbloquear la UI en cuanto el perfil está listo,
+                // sin esperar la carga de preguntas
+                setLoading(false);
+            }
+
+            // Cargar preguntas en segundo plano (paralelo, no bloquea el dashboard)
+            if (userData?._id) {
+                try {
+                    const [preguntasResponder, respuestas] = await Promise.all([
+                        clienteAxios.get(`/obtener-preguntas/por-responder/${userData._id}`),
+                        clienteAxios.get(`/obtener-preguntas/respondidas/${userData._id}`)
+                    ]);
+                    setPreguntasPorResponder(preguntasResponder.data || []);
+                    setNumNot(preguntasResponder.data?.length || 0);
+                    setPreguntasRespondidas(respuestas.data || []);
+                } catch (error) {
+                    console.error('Error al cargar preguntas:', error);
+                    setPreguntasPorResponder([]);
+                    setPreguntasRespondidas([]);
+                    setNumNot(0);
+                }
+            }
+        };
         
         obtenerUsuario();
     }, []);
 
-    // Mostrar loading mientras se cargan los datos
-    if (loading) return null;
-    
     return (
         <UsuarioContext.Provider value={{
             usuario,

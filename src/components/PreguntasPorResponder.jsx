@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, ThemeProvider, Typography, useTheme, useMediaQuery } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, Typography, useTheme, useMediaQuery } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
 import useSound from 'use-sound';
 import notificacion from '../assets/notification-begin.mp3';
-import { darkTheme, mdTheme } from '../layout/dashboard/Dashboard';
 import Container from '@mui/material/Container';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
@@ -15,7 +14,6 @@ const TablaPreguntasPorResponder = () => {
     const [editarRespuesta, setEditarRespuesta] = useState('');
     const [open, setOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState(null);
-    const [userTheme, setUserTheme] = React.useState(usuario.config.theme);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [playSound] = useSound(notificacion);
@@ -165,16 +163,7 @@ const TablaPreguntasPorResponder = () => {
     };
 
     return (
-        <>
-            <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-                <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h5'}
-                        fontWeight={700}
-                        color="primary"
-                        gutterBottom>
-                        Preguntas Por Responder
-                    </Typography>
+        <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasPorResponder}
@@ -192,10 +181,12 @@ const TablaPreguntasPorResponder = () => {
                         enableStickyFooter
                         muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
                         muiTablePaperProps={{
-                            elevation: userTheme === 'dark' ? 0 : 1,
-                            //customize paper styles
+                            elevation: 0,
                             sx: {
-                                borderRadius: '10'
+                                borderRadius: 2,
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                overflow: 'hidden',
                             },
                         }}
                         muiTableHeadCellProps={{
@@ -314,13 +305,10 @@ const TablaPreguntasPorResponder = () => {
                         </DialogContent>
                         <DialogActions>
                             <Button variant="outlined" onClick={handleClose}>Cerrar</Button>
-                            <Button variant="contained" color="secondary" onClick={handleSaveRowEdits}>Enviar a Mercadolibre</Button>
+                            <Button variant="contained" color="primary" onClick={handleSaveRowEdits}>Enviar a Mercadolibre</Button>
                         </DialogActions>
                     </Dialog>
                 </Container>
-            </ThemeProvider>
-            {/* </div> */}
-        </>
     );
 };
 
