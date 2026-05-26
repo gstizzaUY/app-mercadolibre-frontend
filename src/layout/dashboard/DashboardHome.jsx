@@ -12,6 +12,7 @@ import MetricsPreguntas from './MetricsPreguntas';
 import MetricsVentas from './MetricsVentas';
 import Chart from './Chart';
 import ChartEvolucion from './ChartEvolucion';
+import HeatmapPreguntas from './HeatmapPreguntas';
 
 export default function DashboardHome() {
   const theme = useTheme();
@@ -78,6 +79,10 @@ export default function DashboardHome() {
 
         <Grid item xs={12}>
           <MetricsPreguntas />
+        </Grid>
+
+        <Grid item xs={12}>
+          <HeatmapPreguntas />
         </Grid>
 
         <Grid item xs={12}>
