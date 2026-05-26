@@ -9,6 +9,7 @@ import MetricsResponseWorkingHours from './MetricsResponseWorkingHours';
 import MetricsResponseNworkingHours from './MetricsResponseNworkingHours';
 import MetricsResponseWeekend from './MetricsResponseWeekend';
 import MetricsPreguntas from './MetricsPreguntas';
+import MetricsVentas from './MetricsVentas';
 import Chart from './Chart';
 
 export default function DashboardHome() {
@@ -72,6 +73,22 @@ export default function DashboardHome() {
 
         <Grid item xs={12}>
           <MetricsPreguntas />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Typography
+            variant={isMobile ? 'body1' : 'h6'}
+            color="primary"
+            fontWeight={700}
+            gutterBottom
+            mt={2}
+          >
+            Ventas del Período:
+          </Typography>
+        </Grid>
+
+        <Grid item xs={12}>
+          <MetricsVentas />
         </Grid>
       </Grid>
     </Container>

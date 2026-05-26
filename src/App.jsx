@@ -8,6 +8,8 @@ import SuscripcionExitosa from './paginas/SuscripcionExitosa';
 import Autenticar from './paginas/Autenticar';
 import Login from './paginas/Login';
 import ConfirmarCuentaAppUser from './paginas/ConfirmarCuentaAppUser';
+import OlvidePassword from './paginas/OlvidePassword';
+import NuevoPassword from './paginas/NuevoPassword';
 import ThemeWrapper from './layout/ThemeWrapper';
 import MostrarPreguntas from './paginas/MostrarPreguntas';
 import MostrarConfiguracion from './paginas/MostrarConfiguracion';
@@ -47,6 +49,8 @@ function App() {
 
           <Route path="/app/login" element={<Login />} />
           <Route path="/confirmar-cuenta-app-user/:token" element={<ConfirmarCuentaAppUser />} />
+          <Route path="/usuarios/recuperar-password" element={<OlvidePassword />} />
+          <Route path="/usuarios/olvide-password/:token" element={<NuevoPassword />} />
 
         </Routes>
         </ThemeWrapper>
