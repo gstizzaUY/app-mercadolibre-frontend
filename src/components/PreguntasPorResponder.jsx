@@ -40,7 +40,7 @@ const TablaPreguntasPorResponder = () => {
         };
 
         cargarDatosIniciales();
-    }, [usuario._id, preguntasPorResponder.length]); // Solo cargar si no hay datos
+    }, [usuario._id]); // Solo cargar al montar o cuando cambia el usuario
 
     // useEffect(() => {
     //     // Configurar socket

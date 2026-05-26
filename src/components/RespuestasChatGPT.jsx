@@ -28,7 +28,7 @@ const RespuestasChatGPT = () => {
         };
 
         cargarDatosIniciales();
-    }, [usuario._id, preguntasRespondidas.length]); // Solo cargar si no hay datos
+    }, [usuario._id]); // Solo cargar al montar o cuando cambia el usuario
 
     const columns = [
         {
