@@ -17,7 +17,16 @@ export default function Chart() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
 
-  const specificUserIds = [153220560, 312330654]; // Agrega aquí los IDs que necesites
+  const specificUserIds = [
+    425901767,
+    312330654,
+    227892423,
+    256324891,
+    256189964,
+    2587221833,
+    189600743,
+    430009374
+  ];
   const isSpecificUser = specificUserIds.includes(usuario.mercadolibre.user.user_id);
 
   return (

@@ -11,6 +11,7 @@ import MetricsResponseWeekend from './MetricsResponseWeekend';
 import MetricsPreguntas from './MetricsPreguntas';
 import MetricsVentas from './MetricsVentas';
 import Chart from './Chart';
+import ChartEvolucion from './ChartEvolucion';
 
 export default function DashboardHome() {
   const theme = useTheme();
@@ -21,6 +22,10 @@ export default function DashboardHome() {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Chart />
+        </Grid>
+
+        <Grid item xs={12}>
+          <ChartEvolucion />
         </Grid>
 
         <Grid item xs={12}>
