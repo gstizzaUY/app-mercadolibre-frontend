@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { MaterialReactTable } from 'material-react-table';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, useMediaQuery, useTheme, Typography } from '@mui/material';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { Delete, Edit } from '@mui/icons-material';
+import { Delete, Edit, Lock } from '@mui/icons-material';
 import clienteAxios from '../config/axios';
 import useUsuario from '../hooks/useUsuario';
 import PageLayout from '../layout/PageLayout';
@@ -12,6 +12,8 @@ const rol = ['Admin', 'Usuario'];
 const Example = () => {
     const { usuario } = useUsuario();
     const [createModalOpen, setCreateModalOpen] = useState(false);
+    const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+    const [selectedUserId, setSelectedUserId] = useState(null);
     const [tableData, setTableData] = useState([]);
     const [validationErrors, setValidationErrors] = useState({});
     const theme = useTheme();
@@ -67,6 +69,14 @@ const Example = () => {
 
     const handleCancelRowEdits = () => {
         setValidationErrors({});
+    };
+
+    const handleCambiarPassword = async (userId, newPassword) => {
+        try {
+            await clienteAxios.put(`/app-user/cambiar-password/${userId}`, { password: newPassword });
+        } catch (error) {
+            alert(error.response?.data?.message || 'Error al cambiar la contraseña');
+        }
     };
 
     const handleDeleteRow = useCallback(
@@ -179,14 +189,9 @@ const Example = () => {
                 accessorKey: 'password',
                 header: 'Password',
                 size: 100,
-                type: 'password',
-                muiTableBodyCellEditTextFieldProps: ({ cell }) => ({
-                    ...getCommonEditTextFieldProps(cell),
-                }),
-                Cell: ({ cell }) =>
-                    <Typography variant={isMobile ? 'caption' : 'body1'}>
-                        {cell.getValue()}
-                    </Typography>
+                enableEditing: false,
+                Edit: () => null,
+                Cell: () => null,
             },
             {
                 accessorKey: 'rol',
@@ -246,6 +251,11 @@ const Example = () => {
                                     <Edit />
                                 </IconButton>
                             </Tooltip>
+                            <Tooltip arrow placement="top" title="Cambiar contraseña">
+                                <IconButton onClick={() => { setSelectedUserId(row.original._id); setPasswordModalOpen(true); }}>
+                                    <Lock fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
                             <Tooltip arrow placement="right" title="Delete">
                                 <IconButton color="error" onClick={() => handleDeleteRow(row)}>
                                     <Delete />
@@ -268,6 +278,11 @@ const Example = () => {
                     open={createModalOpen}
                     onClose={() => setCreateModalOpen(false)}
                     onSubmit={handleCreateNewRow}
+                />
+                <CambiarPasswordModal
+                    open={passwordModalOpen}
+                    onClose={() => { setPasswordModalOpen(false); setSelectedUserId(null); }}
+                    onSubmit={(pwd) => handleCambiarPassword(selectedUserId, pwd)}
                 />
         </PageLayout>
     );
@@ -338,6 +353,62 @@ const validateEmail = (email) =>
         .match(
             /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
         );
+const CambiarPasswordModal = ({ open, onClose, onSubmit }) => {
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [error, setError] = useState('');
+
+    const handleClose = () => {
+        setPassword('');
+        setConfirmPassword('');
+        setError('');
+        onClose();
+    };
+
+    const handleSubmit = async () => {
+        if (password.length < 6) {
+            setError('La contraseña debe tener al menos 6 caracteres');
+            return;
+        }
+        if (password !== confirmPassword) {
+            setError('Las contraseñas no coinciden');
+            return;
+        }
+        await onSubmit(password);
+        handleClose();
+    };
+
+    return (
+        <Dialog open={open} onClose={handleClose}>
+            <DialogTitle textAlign="center">Cambiar contraseña</DialogTitle>
+            <DialogContent>
+                <Stack sx={{ width: '100%', minWidth: { xs: '300px', sm: '360px' }, gap: '1.5rem', mt: 1 }}>
+                    <TextField
+                        label="Nueva contraseña"
+                        type="password"
+                        value={password}
+                        onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                    />
+                    <TextField
+                        label="Confirmar contraseña"
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
+                        error={!!error}
+                        helperText={error}
+                    />
+                </Stack>
+            </DialogContent>
+            <DialogActions sx={{ p: '1.25rem' }}>
+                <Button onClick={handleClose}>Cancelar</Button>
+                <Button color="primary" onClick={handleSubmit} variant="contained">
+                    Guardar contraseña
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
 const validateAge = (age) => age >= 18 && age <= 50;
 
 export default Example;
