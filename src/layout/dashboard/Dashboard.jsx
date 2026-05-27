@@ -156,15 +156,6 @@ const SECTION_TITLES = {
   '/app/suscripcion-exitosa': 'Suscripción',
 };
 
-// IDs de usuarios con marca blanca: no se muestra "YoBot" en la UI
-const WHITE_LABEL_IDS = new Set([
-  // Lista original
-  1367850269, 145164612, 2004876920, 522356525,
-  // specificUserIds (Chart.jsx)
-  425901767, 312330654, 227892423, 256324891,
-  256189964, 2587221833, 189600743, 430009374,
-]);
-
 function DashboardContent() {
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -204,8 +195,7 @@ function DashboardContent() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const location = useLocation();
-  const isWhiteLabel = WHITE_LABEL_IDS.has(usuario?.mercadolibre?.user?.user_id);
-  const pageTitle = SECTION_TITLES[location.pathname] ?? (isWhiteLabel ? 'Panel' : 'Yobot');
+  const pageTitle = SECTION_TITLES[location.pathname] ?? 'Yobot';
 
 
   useEffect(() => {
@@ -385,7 +375,7 @@ function DashboardContent() {
             </Typography>
             {location.pathname === '/app' && usuario?.mercadolibre?.user?.nickname && (
               <Typography variant="body2" noWrap color="inherit" sx={{ opacity: 0.65, display: { xs: 'none', sm: 'block' } }}>
-                {isWhiteLabel
+                {[1367850269, 145164612, 425901767, 2004876920, 522356525].includes(usuario.mercadolibre.user.user_id)
                   ? `Hola, ${usuario.mercadolibre.user.nickname}`
                   : `Bienvenido a YoBot, ${usuario.mercadolibre.user.nickname}`}
               </Typography>
