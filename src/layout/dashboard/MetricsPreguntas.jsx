@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Box, Grid, Paper, Typography, Skeleton } from '@mui/material';
+import { Box, Grid, Paper, Typography, Skeleton, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
@@ -8,6 +9,8 @@ import clienteAxios from '../../config/axios';
 
 export default function MetricsPreguntas() {
     const { usuario } = useUsuario();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -47,7 +50,7 @@ export default function MetricsPreguntas() {
         `igual al mes anterior`;
 
     const cardSx = {
-        p: 2,
+        p: 1.5,
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -57,7 +60,7 @@ export default function MetricsPreguntas() {
         border: '1px solid',
         borderColor: 'divider',
         gap: 0.5,
-        minHeight: 160,
+        minHeight: { xs: 110, sm: 150 },
     };
 
     return (
@@ -65,13 +68,13 @@ export default function MetricsPreguntas() {
             {/* Hoy */}
             <Grid item xs={6} sm={4}>
                 <Paper elevation={0} sx={cardSx}>
-                    <Typography variant="body1" color="text.secondary" fontWeight={500}>
+                    <Typography variant="subtitle2" color="text.secondary" fontWeight={500}>
                         Hoy
                     </Typography>
                     {loading ? (
                         <Skeleton variant="rectangular" width={60} height={52} sx={{ borderRadius: 1 }} />
                     ) : (
-                        <Typography variant="h3" fontWeight={700} color="#58D68D">
+                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="#58D68D">
                             {data?.hoy ?? 0}
                         </Typography>
                     )}
@@ -84,13 +87,13 @@ export default function MetricsPreguntas() {
             {/* Últimos 7 días */}
             <Grid item xs={6} sm={4}>
                 <Paper elevation={0} sx={cardSx}>
-                    <Typography variant="body1" color="text.secondary" fontWeight={500} textAlign="center">
+                    <Typography variant="subtitle2" color="text.secondary" fontWeight={500} textAlign="center">
                         Últimos 7 días
                     </Typography>
                     {loading ? (
                         <Skeleton variant="rectangular" width={60} height={52} sx={{ borderRadius: 1 }} />
                     ) : (
-                        <Typography variant="h3" fontWeight={700} color="#58D68D">
+                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="#58D68D">
                             {data?.semana ?? 0}
                         </Typography>
                     )}
@@ -103,13 +106,13 @@ export default function MetricsPreguntas() {
             {/* Este mes con comparación */}
             <Grid item xs={12} sm={4}>
                 <Paper elevation={0} sx={cardSx}>
-                    <Typography variant="body1" color="text.secondary" fontWeight={500}>
+                    <Typography variant="subtitle2" color="text.secondary" fontWeight={500}>
                         Este mes
                     </Typography>
                     {loading ? (
                         <Skeleton variant="rectangular" width={60} height={52} sx={{ borderRadius: 1 }} />
                     ) : (
-                        <Typography variant="h3" fontWeight={700} color="#58D68D">
+                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="#58D68D">
                             {data?.mes ?? 0}
                         </Typography>
                     )}
@@ -127,10 +130,12 @@ export default function MetricsPreguntas() {
                                 py: 0.5,
                                 borderRadius: 1,
                                 bgcolor: 'action.hover',
+                                maxWidth: '100%',
+                                overflow: 'hidden',
                             }}
                         >
-                            <TrendIcon sx={{ fontSize: 15, color: trendColor }} />
-                            <Typography variant="caption" sx={{ color: trendColor, fontWeight: 500 }}>
+                            <TrendIcon sx={{ fontSize: 15, color: trendColor, flexShrink: 0 }} />
+                            <Typography variant="caption" noWrap sx={{ color: trendColor, fontWeight: 500 }}>
                                 {trendLabel}
                             </Typography>
                         </Box>

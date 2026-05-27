@@ -32,15 +32,15 @@ export default function MetricsResponseTotal() {
 
     <>
       <Typography 
-        variant= {isMobile ? "body1" : "h4"}
-        color="primary" 
-        gutterBottom mt={3} 
+        variant= {isMobile ? "caption" : "subtitle1"}
+        color="text.secondary" 
+        gutterBottom mt={0.5} 
         fontWeight={700} 
         textAlign={'center'}>
         Promedio Total
       </Typography>
       <Typography
-  variant="h3"
+  variant={isMobile ? "h5" : "h4"}
   textAlign={'center'}
   fontWeight={700}
   color={
@@ -80,8 +80,11 @@ export default function MetricsResponseTotal() {
 </Typography>
 
 
-      <Typography component="p" variant="body2" textAlign={'center'}>
+      <Typography component="p" variant="caption" color="text.secondary" textAlign={'center'}>
         Últimos 14 días
+      </Typography>
+      <Typography variant="caption" color="text.secondary" textAlign="center" sx={{ fontSize: 10, display: 'block', mt: 0.5 }}>
+        tiempo de respuesta
       </Typography>
 
     </>

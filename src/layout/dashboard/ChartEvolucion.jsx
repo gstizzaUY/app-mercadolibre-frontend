@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Paper, Typography, Skeleton } from '@mui/material';
+import { Box, Paper, Typography, Skeleton, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import {
     LineChart,
@@ -24,6 +24,7 @@ const formatFecha = (fechaStr) => {
 export default function ChartEvolucion() {
     const { usuario } = useUsuario();
     const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -78,39 +79,40 @@ export default function ChartEvolucion() {
     return (
         <Paper
             elevation={0}
-            sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
+            sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', flex: 1, display: 'flex', flexDirection: 'column' }}
         >
             <Typography variant="subtitle1" fontWeight={700} color="text.primary" mb={2}>
                 Evolución diaria — últimos 30 días
             </Typography>
             {loading ? (
-                <Skeleton variant="rectangular" width="100%" height={260} sx={{ borderRadius: 1 }} />
+                <Skeleton variant="rectangular" width="100%" sx={{ borderRadius: 1, flex: 1, minHeight: 260 }} />
             ) : (
-                <ResponsiveContainer width="100%" height={260}>
-                    <LineChart data={data} margin={{ top: 4, right: 40, left: 0, bottom: 4 }}>
+                <Box sx={{ flex: 1, minHeight: { xs: 260, md: 0 }, minWidth: 0 }}>
+                    <ResponsiveContainer width="100%" height={isMobile ? 260 : '100%'}>
+                    <LineChart data={data} margin={{ top: 4, right: isMobile ? 5 : 10, left: 0, bottom: 4 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={theme.palette.divider} />
                         <XAxis
                             dataKey="label"
-                            tick={{ fontSize: 11, fill: theme.palette.text.secondary }}
-                            interval={4}
+                            tick={{ fontSize: isMobile ? 9 : 11, fill: theme.palette.text.secondary }}
+                            interval={isMobile ? 6 : 4}
                         />
                         <YAxis
                             yAxisId="preguntas"
                             orientation="left"
-                            tick={{ fontSize: 11, fill: '#5B8DE6' }}
-                            width={36}
+                            tick={{ fontSize: isMobile ? 9 : 11, fill: '#5B8DE6' }}
+                            width={isMobile ? 26 : 36}
                             allowDecimals={false}
                         />
                         <YAxis
                             yAxisId="ventas"
                             orientation="right"
-                            tick={{ fontSize: 11, fill: '#58D68D' }}
-                            width={36}
+                            tick={{ fontSize: isMobile ? 9 : 11, fill: '#58D68D' }}
+                            width={isMobile ? 26 : 36}
                             allowDecimals={false}
                         />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend
-                            wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
+                            wrapperStyle={{ fontSize: isMobile ? 10 : 12, paddingTop: 8 }}
                             formatter={(value) => (
                                 <span style={{ color: theme.palette.text.secondary }}>{value}</span>
                             )}
@@ -137,6 +139,7 @@ export default function ChartEvolucion() {
                         />
                     </LineChart>
                 </ResponsiveContainer>
+                </Box>
             )}
         </Paper>
     );

@@ -1029,7 +1029,7 @@ const MostrarConfiguracion = () => {
 
     return (
         <>
-            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+            <Container data-tour="configuracion-titulo" maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
 
 
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>

@@ -163,7 +163,7 @@ const TablaPreguntasPorResponder = () => {
     };
 
     return (
-        <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+        <Container data-tour="preguntas-titulo" maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasPorResponder}

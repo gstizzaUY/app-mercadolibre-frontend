@@ -32,14 +32,14 @@ export default function MetricsResponseTotal() {
 
     <>
       <Typography
-        variant={isMobile ? "body1" : "h4"}
-        color="primary"
-        gutterBottom mt={3}
+        variant={isMobile ? "caption" : "subtitle1"}
+        color="text.secondary"
+        gutterBottom mt={0.5}
         fontWeight={700}
         textAlign={'center'}>
         Horario Laboral
       </Typography>
-      <Typography variant="h3" textAlign={'center'} fontWeight={700} color={
+      <Typography variant={isMobile ? "h5" : "h4"} textAlign={'center'} fontWeight={700} color={
         usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
         {
           usuario.mercadolibre.metrics.responses.weekdays_working_hours.response_time > 60 ?
@@ -50,8 +50,11 @@ export default function MetricsResponseTotal() {
 
         }
       </Typography>
-      <Typography component="p" variant="body2" textAlign={'center'}>
+      <Typography component="p" variant="caption" color="text.secondary" textAlign={'center'}>
         Lun a Vie de 9 a 18hs
+      </Typography>
+      <Typography variant="caption" color="text.secondary" textAlign="center" sx={{ fontSize: 10, display: 'block', mt: 0.5 }}>
+        tiempo de respuesta
       </Typography>
     </>
   );

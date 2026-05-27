@@ -4,7 +4,6 @@ import { styled, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import MuiDrawer from '@mui/material/Drawer';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import MuiAppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import List from '@mui/material/List';
@@ -20,6 +19,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
+import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -33,6 +33,7 @@ import EditNotificationsIcon from '@mui/icons-material/EditNotifications';
 import SettingsIcon from '@mui/icons-material/Settings';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import LogoutIcon from '@mui/icons-material/Logout';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { io } from 'socket.io-client';
@@ -40,6 +41,7 @@ import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
 import clienteAxios from '../../config/axios';
+import OnboardingTour from '../../components/OnboardingTour';
 
 // Lista de IDs de usuarios con acceso a subir documentos
 const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
@@ -157,6 +159,7 @@ const SECTION_TITLES = {
 function DashboardContent() {
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [tourRun, setTourRun] = useState(false);
   const { usuario, setUsuario } = useUsuario();
 
   // Detectar si el usuario actual es un AppUser (token.id2) o usuario ML (token.id)
@@ -169,6 +172,17 @@ function DashboardContent() {
       return false;
     }
   })();
+
+  // Arrancar el tour automáticamente la primera vez que el usuario ingresa
+  useEffect(() => {
+    if (usuario?._id) {
+      const visto = localStorage.getItem(`onboarding_${usuario._id}`);
+      if (!visto) {
+        const timer = setTimeout(() => setTourRun(true), 1000);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [usuario?._id]);
   const { preguntasPorResponder, setPreguntasPorResponder } = useUsuario();
   const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
@@ -355,11 +369,28 @@ function DashboardContent() {
             <MenuIcon />
           </IconButton>
 
-          <Typography component="h1" variant="h6" noWrap sx={{ flexGrow: 1, fontWeight: 600 }}>
-            {pageTitle}
-          </Typography>
+          <Box data-tour="bienvenida" sx={{ flexGrow: 1, display: 'flex', alignItems: 'baseline', gap: 1.5, overflow: 'hidden' }}>
+            <Typography component="h1" variant="h6" noWrap sx={{ fontWeight: 600, flexShrink: 0 }}>
+              {pageTitle}
+            </Typography>
+            {location.pathname === '/app' && usuario?.mercadolibre?.user?.nickname && (
+              <Typography variant="body2" noWrap color="inherit" sx={{ opacity: 0.65, display: { xs: 'none', sm: 'block' } }}>
+                {[1367850269, 145164612, 425901767, 2004876920, 522356525].includes(usuario.mercadolibre.user.user_id)
+                  ? `Hola, ${usuario.mercadolibre.user.nickname}`
+                  : `Bienvenido a YoBot, ${usuario.mercadolibre.user.nickname}`}
+              </Typography>
+            )}
+          </Box>
 
-          <IconButton onClick={() => handleNavSub('/app/preguntas')} sx={{ color: 'inherit' }}>
+          {!soundEnabled && (
+            <Tooltip title="Habilitar sonido de notificaciones">
+              <IconButton onClick={enableSound} sx={{ color: 'inherit', ml: 0.5 }}>
+                <VolumeOffIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+
+          <IconButton data-tour="notificaciones" onClick={() => handleNavSub('/app/preguntas')} sx={{ color: 'inherit' }}>
             <Badge badgeContent={numNot} color={numNot > 0 ? 'error' : 'default'}>
               <NotificationsIcon />
             </Badge>
@@ -439,21 +470,21 @@ function DashboardContent() {
         <Divider />
         <List component="nav" sx={{ px: 0.5 }}>
 
-          <ListItemButton selected={isActive('/app')} onClick={() => handleNavSub('/app')}>
+          <ListItemButton data-tour="nav-dashboard" selected={isActive('/app')} onClick={() => handleNavSub('/app')}>
             <ListItemIcon>
               <DashboardIcon color={isActive('/app') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
           </ListItemButton>
 
-          <ListItemButton selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')}>
+          <ListItemButton data-tour="nav-preguntas" selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')}>
             <ListItemIcon>
               <EditNotificationsIcon color={isActive('/app/preguntas') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Preguntas" />
           </ListItemButton>
 
-          <ListItemButton selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')}>
+          <ListItemButton data-tour="nav-respuestas" selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')}>
             <ListItemIcon>
               <SmartToyIcon color={isActive('/app/respuestas') ? 'primary' : 'inherit'} />
             </ListItemIcon>
@@ -508,7 +539,7 @@ function DashboardContent() {
             Configuración
           </ListSubheader>
 
-          <ListItemButton selected={isActive('/app/configuracion')} onClick={() => handleNavSub('/app/configuracion')}>
+          <ListItemButton data-tour="nav-configuracion" selected={isActive('/app/configuracion')} onClick={() => handleNavSub('/app/configuracion')}>
             <ListItemIcon>
               <SettingsIcon color={isActive('/app/configuracion') ? 'primary' : 'inherit'} />
             </ListItemIcon>
@@ -531,18 +562,29 @@ function DashboardContent() {
             </ListItemButton>
           ) : null}
 
+          <Divider sx={{ my: 0.5 }} />
+          <Tooltip title="Tour de ayuda" placement="right">
+            <ListItemButton onClick={() => {
+              // Si el tour ya corrió, resetearlo: apagar y prender
+              setTourRun(false);
+              setTimeout(() => setTourRun(true), 50);
+            }}>
+              <ListItemIcon>
+                <HelpOutlineIcon />
+              </ListItemIcon>
+              <ListItemText primary="Ayuda" />
+            </ListItemButton>
+          </Tooltip>
         </List>
       </Drawer>
 
+      <OnboardingTour
+        run={tourRun}
+        setRun={setTourRun}
+      />
+
       <Box component="main" sx={{ flexGrow: 1, height: '100vh', overflow: 'auto' }}>
         <Toolbar />
-        {!soundEnabled && (
-          <Box sx={{ p: 2 }}>
-            <Button variant="contained" color="primary" onClick={enableSound} size="small">
-              Habilitar Sonido de Notificaciones
-            </Button>
-          </Box>
-        )}
         <Outlet />
       </Box>
     </Box>

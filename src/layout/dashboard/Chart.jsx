@@ -29,43 +29,5 @@ export default function Chart() {
   ];
   const isSpecificUser = specificUserIds.includes(usuario.mercadolibre.user.user_id);
 
-  return (
-    <ThemeProvider theme={userTheme === 'dark' ? darkTheme : mdTheme}>
-        <Grid>
-          <Grid item xs={12} md={12} lg={12}>
-              <Typography
-                variant= {isMobile ? 'h4' : 'h3'}
-                fontWeight={700}
-                color="primary"
-                align= 'left'
-                mt={2}
-                mb={2}
-              >
-                {isSpecificUser
-                  ? `Hola, ${usuario.mercadolibre.user.nickname}`
-                  : `Bienvenido a YoBot, ${usuario.mercadolibre.user.nickname}`}
-              </Typography>
-          </Grid>
-          <Grid item xs={12} md={12} lg={12} xl={12}>
-          <Accordion>
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon />}
-                aria-controls="panel1a-content"
-                id="panel1a-header"
-              >
-                <Typography>Automatización inteligente de preguntas para MercadoLibre</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Typography>
-                {isSpecificUser 
-                  ? 'Esta plataforma responde las preguntas de tus compradores de forma automática, las 24 horas del día, usando inteligencia artificial. Podés configurar el modo de respuesta —automático o sugerido— y personalizar las respuestas por publicación. Cuanto más rápido respondés, mejor es tu reputación en MercadoLibre.'
-                  : 'YoBot responde las preguntas de tus compradores de forma automática, las 24 horas del día, usando inteligencia artificial. Podés configurar el modo de respuesta —automático o sugerido— y personalizar las respuestas por publicación. Cuanto más rápido respondés, mejor es tu reputación en MercadoLibre.'
-                }
-                </Typography>
-              </AccordionDetails>
-            </Accordion>
-          </Grid>
-        </Grid>
-    </ThemeProvider>
-  );
+  return null;
 }

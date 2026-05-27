@@ -105,7 +105,7 @@ const RespuestasChatGPT = () => {
 
     return (
         <>
-            <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+            <Container data-tour="respuestas-titulo" maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasRespondidas}
