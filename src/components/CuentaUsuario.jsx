@@ -53,7 +53,8 @@ const CuentaUsuario = () => {
             });
             window.location.href = data.urlRedirect;
         } catch (error) {
-            setAlerta({ msg: 'No se pudo iniciar el proceso de pago. Intentá de nuevo.', error: true });
+            const detail = error.response?.data?.detail || error.response?.data?.message || error.message;
+            setAlerta({ msg: `No se pudo iniciar el proceso de pago: ${detail}`, error: true });
             setLoadingPlan(null);
         }
     };

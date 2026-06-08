@@ -49,6 +49,7 @@ const PublicacionesSinInfo = () => {
             } catch (err) {
                 console.error('Error cargando publicaciones sin info:', err);
                 setError('No se pudieron cargar los datos.');
+                setData([]);
             } finally {
                 setLoading(false);
             }
@@ -304,12 +305,13 @@ const PublicacionesSinInfo = () => {
         );
     }
 
-    if (error) {
-        return <Alert severity="error" sx={{ m: 2 }}>{error}</Alert>;
-    }
-
     return (
         <Container maxWidth="xl" sx={{ mt: 4 }}>
+            {error && (
+                <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setError(null)}>
+                    {error}
+                </Alert>
+            )}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
                 <WarningAmberIcon color="warning" sx={{ fontSize: 32 }} />
                 <Box>
