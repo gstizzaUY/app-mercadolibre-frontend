@@ -902,7 +902,43 @@ const MostrarConfiguracion = () => {
             const { data } = await clienteAxios.get(
                 `/configuracion/product-categories/${usuario.mercadolibre.user.user_id}`
             );
-            setProductCategories(data || []);
+            const rawCategories = data || [];
+
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre.user.user_id;
+
+            // Resolver nombres reales desde ML para cada categoria
+            const resolvedCategories = await Promise.all(
+                rawCategories.map(async (cat) => {
+                    try {
+                        const { data: mlData } = await clienteAxios.get(
+                            `/v2/documents/proxy/categories/${cat.category_id}`,
+                            {
+                                headers: { 'Authorization': `Bearer ${token}` },
+                                params: { seller_id: sellerId }
+                            }
+                        );
+                        if (mlData && mlData.name) {
+                            return {
+                                ...cat,
+                                name: mlData.display_name || mlData.name
+                            };
+                        }
+                    } catch (e) {
+                        // Mantener el ID como nombre si falla
+                    }
+                    return cat;
+                })
+            );
+
+            // Ordenar alfabeticamente por nombre
+            resolvedCategories.sort((a, b) =>
+                (a.name || a.category_id).toLowerCase().localeCompare(
+                    (b.name || b.category_id).toLowerCase(), 'es', { sensitivity: 'base' }
+                )
+            );
+
+            setProductCategories(resolvedCategories);
         } catch (error) {
             console.error('Error al cargar categorias:', error);
         } finally {

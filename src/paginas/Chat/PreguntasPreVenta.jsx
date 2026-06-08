@@ -402,11 +402,15 @@ const PreguntasPreVenta = () => {
                                             sx={{
                                                 py: 2,
                                                 px: 2.5,
-                                                borderRadius: 0,
-                                                borderBottom: '1px solid',
-                                                borderBottomColor: 'divider',
+                                                mx: 1,
+                                                my: 0.5,
+                                                borderRadius: 2,
                                                 borderLeft: '4px solid',
-                                                borderLeftColor: isSelected ? 'text.disabled' : 'transparent',
+                                                borderLeftColor: isSelected
+                                                    ? 'primary.main'
+                                                    : !chat.isAnswered
+                                                        ? 'error.main'
+                                                        : 'transparent',
                                                 bgcolor: isSelected
                                                     ? (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)')
                                                     : 'inherit',
