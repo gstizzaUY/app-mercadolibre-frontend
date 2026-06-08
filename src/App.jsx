@@ -17,8 +17,12 @@ import RespuestasChatGPT from './components/RespuestasChatGPT';
 import CuentaUsuario from './components/CuentaUsuario';
 import AppUsers from './components/AppUsers';
 import PreguntasDetalladas from './components/Informes/PreguntasDetalladas';
+import PublicacionesSinInfo from './components/Informes/PublicacionesSinInfo';
 import MostrarProductsDocsV2 from './paginas/MostrarProductsDocsV2';
 import MostrarVentas from './paginas/MostrarVentas';
+import PreguntasPreVenta from './paginas/Chat/PreguntasPreVenta';
+import MensajesPostVenta from './paginas/Chat/MensajesPostVenta';
+import PlanGuard from './components/PlanGuard';
 
 function App() {
 
@@ -36,10 +40,13 @@ function App() {
             <Route element={<Dashboard />}>
               <Route index element={<DashboardHome />} />
               <Route path="preguntas" element={<MostrarPreguntas />} />
+              <Route path="preguntas-pre-venta" element={<PreguntasPreVenta />} />
+              <Route path="mensajes-post-venta" element={<PlanGuard requiredPlan="MAX"><MensajesPostVenta /></PlanGuard>} />
               <Route path="respuestas" element={<RespuestasChatGPT />} />
-              <Route path="documentos" element={<MostrarProductsDocsV2 />} />
-              <Route path="ventas" element={<MostrarVentas />} />
+              <Route path="documentos" element={<PlanGuard requiredPlan="PLUS"><MostrarProductsDocsV2 /></PlanGuard>} />
+              <Route path="ventas" element={<PlanGuard requiredPlan="PLUS"><MostrarVentas /></PlanGuard>} />
               <Route path="informes" element={<PreguntasDetalladas />} />
+              <Route path="mejorar-publicaciones" element={<PlanGuard requiredPlan="PLUS"><PublicacionesSinInfo /></PlanGuard>} />
               <Route path="configuracion" element={<MostrarConfiguracion />} />
               <Route path="cuenta" element={<CuentaUsuario />} />
               <Route path="usuarios" element={<AppUsers />} />

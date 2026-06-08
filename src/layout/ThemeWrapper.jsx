@@ -5,7 +5,12 @@ import useUsuario from '../hooks/useUsuario';
 
 function ThemeWrapper({ children }) {
   const { usuario } = useUsuario();
-  const theme = usuario?.config?.theme === 'dark' ? darkTheme : mdTheme;
+  // Usar localStorage como fallback para evitar el flash en la carga inicial
+  // (usuario arranca como {} antes de que resuelva la llamada a la API)
+  const themeMode = usuario?.config?.theme
+    ?? localStorage.getItem('yobot_theme')
+    ?? 'light';
+  const theme = themeMode === 'dark' ? darkTheme : mdTheme;
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />

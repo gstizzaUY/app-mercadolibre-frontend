@@ -3,49 +3,255 @@ import { Joyride, STATUS } from 'react-joyride';
 import { useTheme, alpha } from '@mui/material/styles';
 import useUsuario from '../hooks/useUsuario';
 
-// TODO: cambiar a true cuando se revisen los textos del tour
-const TOUR_HABILITADO = false;
+const TOUR_HABILITADO = true;
 
 const PASOS = [
+  // ── Bienvenida ──────────────────────────────────────────────
   {
     target: 'body',
     title: '¡Bienvenido a YoBot!',
-    content: 'Este es tu panel de control. Aquí verás en tiempo real las métricas de preguntas y ventas de tu tienda en MercadoLibre.',
+    content:
+      'YoBot automatiza la atención al cliente de tu tienda en MercadoLibre usando inteligencia artificial. Este recorrido te mostrará todas las funciones disponibles.',
     placement: 'center',
     disableBeacon: true,
   },
+  // ── Barra superior ──────────────────────────────────────────
+  {
+    target: '[data-tour="bienvenida"]',
+    title: 'Barra de navegación',
+    content:
+      'Acá ves el título de la sección en la que estás, tu nickname, y los accesos rápidos. A la derecha están las notificaciones, el toggle de tema claro/oscuro y tu avatar. El ícono de sonido solo aparece cuando las respuestas automáticas están desactivadas: te avisa con un sonido cuando entra una pregunta nueva que requiere tu atención.',
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+  // ── Notificaciones ──────────────────────────────────────────
+  {
+    target: '[data-tour="notificaciones"]',
+    title: 'Preguntas pre-venta pendientes',
+    content:
+      'Este badge muestra la cantidad de preguntas de compradores que todavía no fueron respondidas. Hacé clic para ir al chat de pre-venta. Disponible en todos los planes.',
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="notificaciones-postventa"]',
+    title: 'Mensajes post-venta pendientes',
+    content:
+      'Este badge muestra los mensajes de compradores después de la venta que esperan tu respuesta. ⚡ Requiere plan MAX. Con STARTER o PLUS el badge aparece pero la sección está bloqueada.',
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+
+  // ── Sidebar: Principal ──────────────────────────────────────
   {
     target: '[data-tour="nav-dashboard"]',
-    title: 'Panel de métricas',
-    content: 'Desde aquí accedés al dashboard con los indicadores de rendimiento de tu tienda: tiempos de respuesta, preguntas y ventas.',
+    title: 'Dashboard — Métricas',
+    content:
+      'Panel principal con indicadores de rendimiento: tiempos de respuesta, evolución diaria de preguntas y ventas, y un heatmap de actividad. Disponible para todos los planes.',
     placement: 'right',
     disableBeacon: true,
   },
   {
-    target: '[data-tour="nav-preguntas"]',
-    title: 'Sección Preguntas',
-    content: 'Todas las preguntas de tus compradores: las pendientes de respuesta y las ya gestionadas por el bot.',
+    target: '[data-tour="nav-preguntas-pre-venta"]',
+    title: 'Chat de pre-venta',
+    content:
+      'Acá respondés las preguntas de tus compradores antes de la venta. YoBot sugiere respuestas con IA; vos las revisás, editás y enviás. Disponible en todos los planes.',
     placement: 'right',
     disableBeacon: true,
   },
   {
-    target: '[data-tour="nav-respuestas"]',
-    title: 'Respuesta con IA',
-    content: 'YoBot usa inteligencia artificial para redactar respuestas automáticas. Acá podés ver el historial de respuestas generadas.',
+    target: '[data-tour="nav-mensajes"]',
+    title: 'Mensajes post-venta',
+    content:
+      'Chat con compradores después de la venta: coordiná envíos, respondé consultas y gestioná devoluciones. ⚡ Requiere plan MAX. Si tenés STARTER o PLUS, podés ampliar tu plan para acceder.',
     placement: 'right',
     disableBeacon: true,
   },
+
+  // ── Sidebar: Entrenar ───────────────────────────────────────
+  {
+    target: '[data-tour="nav-documentos"]',
+    title: 'Documentos — Entrená a YoBot',
+    content:
+      'Subí PDFs, manuales, políticas de garantía y más. YoBot los usa como contexto para generar respuestas precisas. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+
+  // ── Sidebar: Informes ───────────────────────────────────────
+  {
+    target: '[data-tour="nav-ventas"]',
+    title: 'Ventas',
+    content:
+      'Listado completo de tus ventas en MercadoLibre con filtros por fecha, comprador y estado. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="nav-preguntas-pendientes"]',
+    title: 'Preguntas Pendientes',
+    content:
+      'Tabla con el listado de todas las preguntas que aún no tienen respuesta. Podés editarlas manualmente y enviarlas a MercadoLibre. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="nav-preguntas-respondidas"]',
+    title: 'Preguntas Respondidas',
+    content:
+      'Historial de respuestas generadas por la IA y enviadas a tus compradores. Ideal para auditar la calidad del bot. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="nav-exportar"]',
+    title: 'Exportar Preguntas',
+    content:
+      'Descargá todas las preguntas a Excel para análisis externo. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="nav-mejorar-publicaciones"]',
+    title: 'Mejorar Publicaciones',
+    content:
+      'Identificá productos donde la IA no tuvo suficiente información para responder. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+
+  // ── Sidebar: Configuración ──────────────────────────────────
   {
     target: '[data-tour="nav-configuracion"]',
-    title: 'Configuración del bot',
-    content: 'El paso más importante: configurá los horarios de actividad, el tono y el comportamiento del bot para tu tienda.',
+    title: 'Ajustes — El corazón de YoBot',
+    content:
+      'Acá configurás todo el comportamiento del bot: prompts por tipo de pregunta, horarios, saludos y más. Disponible en todos los planes. Al terminar el recorrido del menú, te sugerimos ir a Ajustes para ver cada sección en detalle.',
     placement: 'right',
     disableBeacon: true,
   },
+  {
+    target: '[data-tour="nav-cuenta"]',
+    title: 'Mi Cuenta',
+    content:
+      'Panel de suscripción: consultá tu plan actual, compará los planes disponibles y mejorá tu plan desde acá. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="nav-usuarios"]',
+    title: 'Usuarios',
+    content:
+      'Gestioná colaboradores que pueden acceder a tu cuenta de YoBot. Creá, editá y eliminá usuarios con diferentes roles. Solo visible para el administrador de la cuenta.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="nav-ayuda"]',
+    title: 'Ayuda — Repetir el tour',
+    content:
+      'Hacé clic acá en cualquier momento para volver a ver este recorrido guiado.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+
+  // ── Transición a Configuración ──────────────────────────────
+  {
+    target: '[data-tour="nav-configuracion"]',
+    title: 'Ahora explorá la Configuración',
+    content:
+      'Hacé clic en Ajustes en el menú lateral para ver todas las opciones de personalización de YoBot. Una vez ahí, el tour continuará automaticamente mostrándote cada sección.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+
+  // ── Página de Configuración ─────────────────────────────────
+  {
+    target: '[data-tour="config-titulo"]',
+    title: 'Página de Configuración',
+    content:
+      'Esta página concentra todas las opciones para personalizar YoBot. Cada sección está pensada para un aspecto específico de la atención. Vamos a recorrerlas una por una.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-respuestas-auto"]',
+    title: 'Respuestas Automáticas',
+    content:
+      'Activá o desactivá ChatGPT para que responda automáticamente las preguntas de tus publicaciones. Si lo desactivás, YoBot te sugerirá respuestas pero no las enviará sin tu revisión — y aparecerá el ícono de sonido en la barra superior para avisarte de nuevas preguntas. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-retardo"]',
+    title: 'Retardo de respuesta',
+    content:
+      'Agregá una pausa antes de enviar respuestas automáticas (hasta 15 minutos). Esto hace que el bot parezca más humano y te da tiempo de revisar si querés. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-confianza"]',
+    title: 'Control de confianza',
+    content:
+      'Activá el control global con el switch principal. Debajo, podés configurarlo por categoría: activalo solo para las categorías donde necesitás precisión (ej: electrónicos) y desactivalo en las que preferís respuestas más flexibles. La configuración por categoría sobrescribe la global. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-programacion"]',
+    title: 'Programación Horaria del Bot',
+    content:
+      'Definí en qué días y horarios querés que YoBot responda automáticamente. Ideal para desactivarlo en horario laboral y activarlo fuera de hora. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-tiendas"]',
+    title: 'Tiendas Oficiales',
+    content:
+      'Si vendés con múltiples tiendas oficiales en MercadoLibre, configurá un saludo personalizado para cada una. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-prompts"]',
+    title: 'Prompts personalizados',
+    content:
+      'El alma de YoBot. Acá le das instrucciones a la IA sobre cómo responder preguntas de precio, medios de pago, garantía, envíos, condición del producto y más. Disponible en todos los planes.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-envios-tipo"]',
+    title: 'Instrucciones por tipo de envío',
+    content:
+      'Dentro de la sección de envíos podés dar instrucciones distintas según el método de entrega: ME1 (encomienda), ME2 (courier), Full, retiro en local y envíos personalizados. ⚡ Requiere plan PLUS o superior.',
+    placement: 'right',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-postventa"]',
+    title: 'Mensaje post-venta automático',
+    content:
+      'Este mensaje se envía automáticamente al comprador después de una venta con envío ME1. ⚡ Requiere plan MAX. Con STARTER o PLUS podés ampliar tu plan para habilitarlo.',
+    placement: 'top-start',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="config-prueba"]',
+    title: 'Probá tu configuración',
+    content:
+      'Escribí una URL de producto y una pregunta de prueba para ver cómo respondería YoBot con tu configuración actual. Tenés 100 pruebas diarias. Disponible en todos los planes.',
+    placement: 'top-start',
+    disableBeacon: true,
+  },
+
+  // ── Final ───────────────────────────────────────────────────
   {
     target: 'body',
     title: '¡Todo listo!',
-    content: 'Ya conocés lo esencial de YoBot. Podés volver a este tour en cualquier momento haciendo clic en "Ayuda" al final del menú lateral.',
+    content:
+      'Ya conocés todas las funciones de YoBot. Las secciones con el ícono 🔒 requieren un plan superior. Podés mejorar tu plan desde "Mi Cuenta" en el menú lateral. Volvé a este tour cuando quieras desde "Ayuda".',
     placement: 'center',
     disableBeacon: true,
   },
@@ -55,7 +261,6 @@ export default function OnboardingTour({ run, setRun }) {
   const theme = useTheme();
   const { usuario } = useUsuario();
 
-  // Garantiza la transición false→true que react-joyride necesita
   const [internalRun, setInternalRun] = useState(false);
   useEffect(() => {
     if (!TOUR_HABILITADO) return;
@@ -86,12 +291,10 @@ export default function OnboardingTour({ run, setRun }) {
       backgroundColor: bg,
       textColor: theme.palette.text.primary,
       arrowColor: bg,
-      // Overlay más oscuro para mayor contraste y foco
-      overlayColor: isDark ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.62)',
+      overlayColor: 'rgba(0,0,0,0.35)',
       zIndex: 10000,
-      width: 370,
+      width: typeof window !== 'undefined' && window.innerWidth < 500 ? 290 : 370,
     },
-    // Spotlight: resalta el elemento objetivo con un halo brillante
     spotlight: {
       borderRadius: 10,
       boxShadow: [
@@ -100,7 +303,6 @@ export default function OnboardingTour({ run, setRun }) {
         `0 0 40px 8px ${alpha(primary, 0.32)}`,
       ].join(', '),
     },
-    // Tooltip sin padding propio: cada sección maneja el suyo
     tooltip: {
       borderRadius: 16,
       padding: 0,
@@ -168,7 +370,6 @@ export default function OnboardingTour({ run, setRun }) {
 
   return (
     <>
-      {/* Estilos CSS del tour: overlay, spotlight pulsante y botones */}
       <style>{`
         @keyframes tourSpotlightPulse {
           0%   { box-shadow: 0 0 0 2px ${primary}, 0 0 0 6px ${alpha(primary, 0.28)}, 0 0 40px 8px ${alpha(primary, 0.32)}; }
@@ -179,11 +380,9 @@ export default function OnboardingTour({ run, setRun }) {
         .react-joyride__spotlight {
           animation: tourSpotlightPulse 2.2s ease-in-out infinite !important;
         }
-        /* Fuerza el overlay oscuro independientemente del tema */
         .react-joyride__overlay {
-          background-color: ${isDark ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.62)'} !important;
+          background-color: rgba(0,0,0,0.35) !important;
         }
-        /* Botón primario (Siguiente / ¡Listo!) */
         button[data-action="primary"] {
           border-radius: 8px !important;
           background-color: ${primary} !important;
@@ -196,14 +395,12 @@ export default function OnboardingTour({ run, setRun }) {
         button[data-action="primary"]:hover {
           opacity: 0.88 !important;
         }
-        /* Botón Volver */
         button[data-action="back"] {
           border-radius: 8px !important;
           background: transparent !important;
           border: none !important;
           cursor: pointer !important;
         }
-        /* Botón Saltar y Cerrar */
         button[data-action="skip"],
         button[data-action="close"] {
           cursor: pointer !important;
@@ -219,11 +416,13 @@ export default function OnboardingTour({ run, setRun }) {
         showProgress
         disableOverlayClose
         scrollToFirstStep
+        scrollOffset={200}
         spotlightPadding={8}
         floaterProps={{
           styles: {
             floater: {
               filter: `drop-shadow(0 8px 24px ${alpha(primary, 0.30)})`,
+              maxWidth: 'calc(100vw - 48px)',
             },
           },
         }}

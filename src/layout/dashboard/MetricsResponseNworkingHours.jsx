@@ -1,35 +1,30 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Typography, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
 
 
-export default function MetricsResponseTotal() {
-  const { usuario, setUsuario } = useUsuario();
+export default function MetricsResponseNworkingHours() {
+  const { usuario } = useUsuario();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [responseTime, setResponseTime] = useState(0);
 
   useEffect(() => {
-    const ObtenerMetricaUsuario = async () => {
+    const fetchMetric = async () => {
       const userId = usuario.mercadolibre.user.user_id;
-
       try {
-        const { data } = await clienteAxios.get(`/metricas/tiempo-respuesta/${userId}`)
-        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time = data.weekdays_non_working_hours.response_time;
-      }
-      catch (error) {
-        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time = 0;
-        setUsuario(usuario);
+        const { data } = await clienteAxios.get(`/metricas/tiempo-respuesta/${userId}`);
+        setResponseTime(data.weekdays_non_working_hours?.response_time ?? 0);
+      } catch {
+        setResponseTime(0);
       }
     };
-    ObtenerMetricaUsuario();
-  }, []);
-
-
+    fetchMetric();
+  }, [usuario.mercadolibre.user.user_id]);
 
   return (
-
     <>
       <Typography
         variant={isMobile ? "caption" : "subtitle1"}
@@ -39,16 +34,11 @@ export default function MetricsResponseTotal() {
         textAlign={'center'}>
         { isMobile ? 'H. No Laboral' : 'Horario No Laboral'}
       </Typography>
-      <Typography variant={isMobile ? "h5" : "h4"} textAlign={'center'} fontWeight={700} color={
-        usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time < 60 ? '#58D68D' : 'error'} gutterBottom>
-        {
-          usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time > 60 ?
-            // mostrar el resultado en horas con minutos
-            `${Math.floor(usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time / 60)}h ${usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time % 60} min` :
-            // mostrar el resultado en minutos
-            `${usuario.mercadolibre.metrics.responses.weekdays_non_working_hours.response_time} min`
-
-        }
+      <Typography variant={isMobile ? "h5" : "h4"} textAlign={'center'} fontWeight={700}
+        color={responseTime < 60 ? 'success.main' : 'error'} gutterBottom>
+        {responseTime > 60
+          ? `${Math.floor(responseTime / 60)}h ${responseTime % 60} min`
+          : `${responseTime} min`}
       </Typography>
       <Typography component="p" variant="caption" color="text.secondary" textAlign={'center'}>
         Lun a Vie de 18 a 24hs
@@ -58,5 +48,4 @@ export default function MetricsResponseTotal() {
       </Typography>
     </>
   );
-
 }

@@ -46,7 +46,8 @@ const UsuarioProvider = ({ children }) => {
     const [numNot, setNumNot] = useState(0);
 
     // AGREGAR: Estado para controlar el sonido globalmente
-    const [soundEnabled, setSoundEnabled] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('yobot_sound') === 'true');
+    const [numPostVentaNot, setNumPostVentaNot] = useState(0);
 
     /**
      * Efecto que se ejecuta al montar el componente para obtener los datos del usuario autenticado
@@ -96,7 +97,13 @@ const UsuarioProvider = ({ children }) => {
                     if (data) userData = data;
                 }
 
-                if (userData) setUsuario(userData);
+                if (userData) {
+                    setUsuario(userData);
+                    // Guardar preferencia de tema en localStorage para evitar flash en la próxima carga
+                    if (userData.config?.theme) {
+                        localStorage.setItem('yobot_theme', userData.config.theme);
+                    }
+                }
             } catch (error) {
                 console.error('Error al obtener usuario:', error);
                 setUsuario({});
@@ -140,7 +147,9 @@ const UsuarioProvider = ({ children }) => {
             numNot,
             setNumNot,
             soundEnabled,
-            setSoundEnabled
+            setSoundEnabled,
+            numPostVentaNot,
+            setNumPostVentaNot
         }}>
             {children}
         </UsuarioContext.Provider>

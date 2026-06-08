@@ -7,16 +7,16 @@ import clienteAxios from '../../config/axios';
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
 
-// Interpola entre gris muy claro (#ebedf0) → verde del tema (#58D68D) pasando por tonos intermedios
+// Interpola entre gris muy claro (#ebedf0) → azul primario del tema pasando por tonos intermedios
 const interpolateColor = (ratio, theme) => {
     if (ratio === 0) {
-        return theme.palette.mode === 'dark' ? '#1a2e22' : '#ebedf0';
+        return theme.palette.mode === 'dark' ? '#0d1a2b' : '#ebedf0';
     }
     const stops = [
-        [0.001, [198, 240, 216]],  // #c6f0d8 verde muy claro
-        [0.35,  [88,  214, 141]],  // #58D68D verde del tema
-        [0.70,  [35,  160,  90]],  // #23a05a verde medio-oscuro
-        [1.0,   [15,  100,  55]],  // #0f6437 verde profundo
+        [0.001, [198, 222, 245]],  // #c6def5 azul muy claro
+        [0.35,  [88,  156, 255]],  // #589cff azul primario
+        [0.70,  [56,  110, 220]],  // #386edc azul medio
+        [1.0,   [30,  64,  155]],  // #1e409b azul profundo
     ];
 
     let lower = stops[0];

@@ -4,6 +4,7 @@ import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@mui/material';
 import Container from '@mui/material/Container';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 import clienteAxios from '../config/axios';
 
 const RespuestasChatGPT = () => {
@@ -106,10 +107,25 @@ const RespuestasChatGPT = () => {
     return (
         <>
             <Container data-tour="respuestas-titulo" maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                    <SmartToyIcon color="primary" sx={{ fontSize: 32 }} />
+                    <Box>
+                        <Typography variant="h5" fontWeight={600}>
+                            Preguntas respondidas
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Historial de respuestas enviadas por la IA. Revisá el contenido y el uso
+                            de tokens de OpenAI de cada interacción.
+                        </Typography>
+                    </Box>
+                </Box>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasRespondidas}
-                        localization={MRT_Localization_ES}
+                        localization={{
+                            ...MRT_Localization_ES,
+                            noRecordsToDisplay: 'Cargando datos, por favor espere',
+                        }}
                         editingMode="modal" //default
                         globalFilterFn="contains"
                         enableColumnOrdering

@@ -1,22 +1,22 @@
 import { createTheme } from '@mui/material/styles';
 
-const FONT = "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'";
 
 const typography = {
   fontFamily: FONT,
-  h1: { fontWeight: 700, fontSize: '3.5rem' },
-  h2: { fontWeight: 700, fontSize: '3rem' },
-  h3: { fontWeight: 600, fontSize: '2.25rem' },
-  h4: { fontWeight: 600, fontSize: '1.5rem' },
-  h5: { fontWeight: 600, fontSize: '1.25rem' },
-  h6: { fontWeight: 600, fontSize: '1.05rem' },
-  subtitle1: { fontWeight: 500, fontSize: '0.95rem' },
-  subtitle2: { fontWeight: 600, fontSize: '0.875rem' },
-  body1: { fontSize: '0.875rem', fontWeight: 400 },
-  body2: { fontSize: '0.8rem', fontWeight: 500 },
-  button: { fontWeight: 500 },
-  caption: { fontSize: '0.75rem' },
-  overline: { fontWeight: 600, letterSpacing: '0.08em', fontSize: '0.7rem' },
+  h1: { fontWeight: 600, fontSize: '2rem', letterSpacing: '-0.02em', lineHeight: 1.25 },
+  h2: { fontWeight: 600, fontSize: '1.5rem', letterSpacing: '-0.01em', lineHeight: 1.25 },
+  h3: { fontWeight: 600, fontSize: '1.25rem', lineHeight: 1.25 },
+  h4: { fontWeight: 600, fontSize: '1rem', lineHeight: 1.25 },
+  h5: { fontWeight: 600, fontSize: '0.875rem', lineHeight: 1.25 },
+  h6: { fontWeight: 600, fontSize: '0.75rem', lineHeight: 1.25 },
+  subtitle1: { fontWeight: 400, fontSize: '0.875rem', lineHeight: 1.5 },
+  subtitle2: { fontWeight: 600, fontSize: '0.75rem', lineHeight: 1.5 },
+  body1: { fontSize: '0.875rem', fontWeight: 400, lineHeight: 1.5 },
+  body2: { fontSize: '0.75rem', fontWeight: 400, lineHeight: 1.5 },
+  button: { fontWeight: 500, fontSize: '0.875rem', textTransform: 'none', lineHeight: '20px' },
+  caption: { fontSize: '0.75rem', fontWeight: 400, lineHeight: 1.5 },
+  overline: { fontWeight: 600, letterSpacing: '0.04em', fontSize: '0.75rem', textTransform: 'uppercase', lineHeight: 1.5 },
 };
 
 const sharedComponents = {
@@ -26,17 +26,15 @@ const sharedComponents = {
         textTransform: 'none',
         borderRadius: 6,
         fontWeight: 500,
+        fontSize: '0.875rem',
+        padding: '5px 16px',
+        lineHeight: '20px',
       },
     },
   },
   MuiChip: {
     styleOverrides: {
-      root: { borderRadius: 6 },
-    },
-  },
-  MuiCard: {
-    styleOverrides: {
-      root: { borderRadius: 10 },
+      root: { borderRadius: 6, fontWeight: 500 },
     },
   },
   MuiListItemButton: {
@@ -46,79 +44,129 @@ const sharedComponents = {
   },
   MuiPaper: {
     styleOverrides: {
-      root: { backgroundImage: 'none' },
+      root: {
+        backgroundImage: 'none',
+        boxShadow: 'none',
+      },
+    },
+  },
+  MuiOutlinedInput: {
+    styleOverrides: {
+      root: { borderRadius: 6 },
+    },
+  },
+  MuiTooltip: {
+    styleOverrides: {
+      tooltip: {
+        fontSize: '0.75rem',
+        borderRadius: 6,
+      },
     },
   },
 };
+
+// ── GitHub Light Theme ──────────────────────────────────────────────
+// Colors from GitHub Primer: https://primer.style/foundations/color
 
 export const mdTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#0F172A',         // Slate-900 — negro legible para títulos y botones
-      light: '#1E293B',        // Slate-800
-      dark: '#020617',         // Slate-950
-      contrastText: '#FFFFFF',
+      main: '#0969da',
+      light: '#54aeff',
+      dark: '#0550ae',
+      contrastText: '#ffffff',
     },
     secondary: {
-      main: '#6E56CF',         // Supabase secondary purple
+      main: '#8250df',
+      light: '#a371f7',
+      dark: '#5a32a3',
       contrastText: '#ffffff',
     },
     background: {
-      default: '#F9FAFB',      // Supabase --background-dash-canvas light
-      paper: '#FFFFFF',        // Supabase --background-surface-75 (pure white)
+      default: '#f6f8fa',
+      paper: '#ffffff',
     },
     text: {
-      primary: '#1A1A1A',      // Supabase --foreground-default light (~gray-1200)
-      secondary: '#717171',    // Supabase --foreground-lighter light (0% 43.9%)
+      primary: '#1F2328',
+      secondary: '#656d76',
+      disabled: '#8c959f',
     },
-    divider: '#DFDFDF',        // Supabase --border-default light (0% 87.5%)
-    error: { main: '#E54D2E' },
-    warning: { main: '#E07B16' },
-    success: { main: '#3ECF8E' },
-    info: { main: '#3B82F6' },
+    divider: '#d0d7de',
+    error: { main: '#cf222e', light: '#ff8182', dark: '#a40e26' },
+    warning: { main: '#9a6700', light: '#e3b341', dark: '#694600' },
+    success: { main: '#1a7f37', light: '#4ac26b', dark: '#0f5323' },
+    info: { main: '#0969da' },
+    action: {
+      hover: '#f3f4f6',
+      selected: '#e8f0fe',
+      focus: '#d0d7de',
+    },
   },
   typography,
-  shape: { borderRadius: 8 },
-  components: sharedComponents,
+  shape: { borderRadius: 6 },
+  components: {
+    ...sharedComponents,
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 6,
+          border: '1px solid #d0d7de',
+          boxShadow: 'none',
+        },
+      },
+    },
+  },
 });
+
+// ── GitHub Dark Theme ───────────────────────────────────────────────
+// Colors from GitHub Primer dark colorblind / dark default
 
 export const darkTheme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#3ECF8E',         // Supabase brand green
-      light: '#63D9A2',
-      dark: '#26A96D',
-      contrastText: '#0A0A0A',
+      main: '#58a6ff',
+      light: '#79c0ff',
+      dark: '#388bfd',
+      contrastText: '#0d1117',
     },
     secondary: {
-      main: '#6E56CF',         // Supabase secondary purple
-      contrastText: '#ffffff',
+      main: '#bc8cff',
+      light: '#d2a8ff',
+      dark: '#8957e5',
+      contrastText: '#0d1117',
     },
     background: {
-      default: '#121212',      // Supabase --background-dash-canvas dark (0% 7.1%)
-      paper: '#1F1F1F',        // Supabase --background-surface-100 dark (0% 12.2%)
+      default: '#0d1117',
+      paper: '#161b22',
     },
     text: {
-      primary: '#FAFAFA',      // Supabase --foreground-default dark (0% 98%)
-      secondary: '#B4B4B4',    // Supabase --foreground-light dark (0% 70.6%)
+      primary: '#e6edf3',
+      secondary: '#8b949e',
+      disabled: '#484f58',
     },
-    divider: '#2E2E2E',        // Supabase --border-default dark (0% 18%)
-    error: { main: '#EF4444' },
-    warning: { main: '#F59E0B' },
-    success: { main: '#3ECF8E' },
-    info: { main: '#60A5FA' },
+    divider: '#30363d',
+    error: { main: '#f85149', light: '#ff7b72', dark: '#da3633' },
+    warning: { main: '#d29922', light: '#e3b341', dark: '#9e6a03' },
+    success: { main: '#3fb950', light: '#56d364', dark: '#238636' },
+    info: { main: '#58a6ff' },
+    action: {
+      hover: '#1c2128',
+      selected: '#1c3a5c',
+      focus: '#30363d',
+    },
   },
   typography,
-  shape: { borderRadius: 8 },
+  shape: { borderRadius: 6 },
   components: {
     ...sharedComponents,
-    MuiPaper: {
+    MuiCard: {
       styleOverrides: {
         root: {
-          backgroundImage: 'none',
-          borderColor: '#2E2E2E',  // Supabase --border-default dark
+          borderRadius: 6,
+          border: '1px solid #30363d',
+          boxShadow: 'none',
         },
       },
     },

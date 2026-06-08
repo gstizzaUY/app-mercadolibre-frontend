@@ -20,6 +20,7 @@ import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
+import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -34,6 +35,11 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import LogoutIcon from '@mui/icons-material/Logout';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import ChatIcon from '@mui/icons-material/Chat';
+import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
+import LockIcon from '@mui/icons-material/Lock';
+import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import { hasAccess } from '../../utils/planUtils';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { io } from 'socket.io-client';
@@ -42,55 +48,6 @@ import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
 import clienteAxios from '../../config/axios';
 import OnboardingTour from '../../components/OnboardingTour';
-
-// Lista de IDs de usuarios con acceso a subir documentos
-const USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS = [
-  1367850269,  // TTEST25875
-  145164612,   // KODEK
-  425901767,   // LA ESPUMERIA
-  2004876920,  // CATRIEL MERCURIO
-  522356525,   // BELCORP CHILE
-  522343464,   // BELCORP COLOMBIA
-  227892423,   // SPRINGWALL
-  256324891,   // PILISAR ARGENTINA
-  256189964,   // NEWSAN
-  2587221833,  // TIENDAMOTOROLAOFICIAL
-  175444046,   // MABE COLOMBIA
-  154503522,   // SPOTCOMPRAS
-  529086934,   // TOTO9207212
-  2255242312,  // SANUP
-  189600743,   // GESTIONENERGETICA
-  3137842760,  // GANGA HOME
-  430009374    // SODASTREAM OFICIAL
-];
-
-// Lista de IDs de usuarios con acceso al listado de ventas
-const USUARIOS_AUTORIZADOS_VENTAS = [
-  1367850269,     // TTEST25875
-  145164612,      // KODEK
-  243957260,      // PRACTILED
-  296728610,       // SUONO ARGENTINA
-  // 119023482,   // ALLSHOP24
-  // 73217706,    // MCCARS
-  // 86586336,    // ROTTPARTS
-  154503522,      // SPOTCOMPRAS
-  529086934,      // TOTO9207212
-  182800948,      // ALLPOWER
-  104045895,      // FREEACCESORIOS
-  2255242312,     // SANUP
-  425901767,      // LA ESPUMERIA
-  2004876920,     // CATRIEL MERCURIO
-  // 522356525,   // BELCORP CHILE
-  // 522343464,   // BELCORP COLOMBIA
-  // 227892423    // SPRINGWALL
-  256324891,      // PILISAR ARGENTINA
-  256189964,      // NEWSAN
-  2587221833,     // TIENDAMOTOROLAOFICIAL
-  175444046,      // MABE COLOMBIA
-  189600743,      // GESTIONENERGETICA
-  3137842760,     // GANGA HOME
-  430009374       // SODASTREAM OFICIAL
-];
 
 const drawerWidth = 240;
 
@@ -121,6 +78,9 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'isMobi
   ({ theme, open, isMobile }) => ({
     '& .MuiDrawer-paper': {
       ...(!isMobile && { position: 'relative' }),
+      // height relativa al contenedor flex padre (que ocupa 100% del viewport)
+      // overflow-y auto para que la lista scrollee cuando no entra en pantalla
+      ...(!isMobile && { height: '100%', overflowY: 'auto', overflowX: 'hidden' }),
       whiteSpace: 'nowrap',
       width: drawerWidth,
       transition: theme.transitions.create('width', {
@@ -136,7 +96,7 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'isMobi
         }),
         width: theme.spacing(7),
         [theme.breakpoints.up('sm')]: {
-          width: theme.spacing(9),
+          width: theme.spacing(8),
         },
       }),
     },
@@ -146,10 +106,13 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'isMobi
 const SECTION_TITLES = {
   '/app': 'Dashboard',
   '/app/preguntas': 'Preguntas por Responder',
+  '/app/preguntas-pre-venta': 'Preguntas Pre-Venta',
+  '/app/mensajes-post-venta': 'Mensajes Post-Venta',
   '/app/respuestas': 'Respuesta IA',
-  '/app/documentos': 'Documentos IA',
+  '/app/documentos': 'Entrenar',
   '/app/ventas': 'Ventas',
   '/app/informes': 'Informes',
+  '/app/mejorar-publicaciones': 'Mejorar Publicaciones',
   '/app/configuracion': 'Configuración',
   '/app/cuenta': 'Mi Cuenta',
   '/app/usuarios': 'Usuarios',
@@ -173,11 +136,12 @@ function DashboardContent() {
     }
   })();
 
-  // Arrancar el tour automáticamente la primera vez que el usuario ingresa
+  // Arrancar el tour automáticamente solo la primera vez
   useEffect(() => {
     if (usuario?._id) {
       const visto = localStorage.getItem(`onboarding_${usuario._id}`);
       if (!visto) {
+        localStorage.setItem(`onboarding_${usuario._id}`, 'done');
         const timer = setTimeout(() => setTourRun(true), 1000);
         return () => clearTimeout(timer);
       }
@@ -188,7 +152,10 @@ function DashboardContent() {
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
   const { soundEnabled, setSoundEnabled } = useUsuario();
+  const { numPostVentaNot, setNumPostVentaNot } = useUsuario();
   const soundEnabledRef = useRef(false);
+  const prevNumNotRef = useRef(0);
+  const postVentaPacksRef = useRef(new Set());
   const suscripcion = usuario.paypal?.suscription?.status;
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
@@ -216,6 +183,7 @@ function DashboardContent() {
           const preguntasPorResponderRes = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
           setPreguntasPorResponder(preguntasPorResponderRes.data);
           setNumNot(preguntasPorResponderRes.data.length);
+          prevNumNotRef.current = preguntasPorResponderRes.data.length;
           console.log(`✅ Preguntas por responder cargadas: ${preguntasPorResponderRes.data.length}`);
 
           // Cargar preguntas respondidas
@@ -260,12 +228,19 @@ function DashboardContent() {
         console.log("Preguntas:", preguntas);
         // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
         const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
-        setNumNot(preguntasFiltradas.length);
+        const nuevoNumNot = preguntasFiltradas.length;
+        // Solo contar preguntas que requieren respuesta humana (excluir delayed_response)
+        const preguntasRequierenHumano = preguntasFiltradas.filter(
+          p => p.answer?.status !== 'pending_delayed_response'
+        );
+        const nuevoNumHumano = preguntasRequierenHumano.length;
         console.log("Preguntas filtradas:", preguntasFiltradas);
+        setNumNot(nuevoNumNot);
         setPreguntasPorResponder(preguntasFiltradas);
-        if (soundEnabledRef.current) {
-          playSound(); // Reproduce el sonido cuando llega una nueva notificación
+        if (soundEnabledRef.current && nuevoNumHumano > prevNumNotRef.current) {
+          playSound();
         }
+        prevNumNotRef.current = nuevoNumHumano;
       });
 
       socketRef.current.on('respuestas', (answers) => {
@@ -282,6 +257,15 @@ function DashboardContent() {
         setPreguntasPorResponder(preguntasPorResponder);
         setPreguntasRespondidas(preguntasRespondidas);
         console.log("Mensaje recibido:", msg);
+      });
+
+      socketRef.current.on('msgPostVenta', (data) => {
+        const key = data.buyer_id || data.pack_id;
+        if (key && !postVentaPacksRef.current.has(key)) {
+          postVentaPacksRef.current.add(key);
+          setNumPostVentaNot(prev => prev + 1);
+        }
+        console.log("Nuevo mensaje post-venta:", data);
       });
 
       socketRef.current.on('connect_error', (err) => {
@@ -308,10 +292,11 @@ function DashboardContent() {
     };
   }, [usuario._id]);
 
-  const enableSound = () => {
-    setSoundEnabled(true);
-    playSound(); // Reproduce un sonido para confirmar que está habilitado
-    // stop(); // Detiene el sonido inmediatamente
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    localStorage.setItem('yobot_sound', String(next));
+    if (next) playSound();
   };
 
   const toggleDrawer = () => {
@@ -334,84 +319,100 @@ function DashboardContent() {
   };
 
   const handleNavSub = (path) => {
-    if (suscripcion === 'ACTIVE' || suscripcion === 'TRIAL') {
-      navigate(path);
-      if (isMobile) setOpen(false);
-    } else {
-      alert('Para acceder a esta sección, debe tener una suscripción activa');
-    }
+    navigate(path);
+    if (isMobile) setOpen(false);
   };
 
   const toggleTheme = async () => {
     const newTheme = userTheme === 'dark' ? 'light' : 'dark';
+    const prevTheme = userTheme;
+
+    // Actualizar optimistamente: cambiar tema de inmediato sin esperar la API
     setUserTheme(newTheme);
+    setUsuario((prev) => ({ ...prev, config: { ...prev.config, theme: newTheme } }));
+    localStorage.setItem('yobot_theme', newTheme);
+
     try {
-      const { data } = await clienteAxios.put(`/configuracion/theme/${usuario._id}`, { theme: newTheme });
-      setUsuario((prev) => ({ ...prev, config: { ...prev.config, theme: data.config.theme } }));
+      await clienteAxios.put(`/configuracion/theme/${usuario._id}`, { theme: newTheme });
     } catch (error) {
       console.error('Error al cambiar el tema:', error);
+      // Revertir si falla
+      setUserTheme(prevTheme);
+      setUsuario((prev) => ({ ...prev, config: { ...prev.config, theme: prevTheme } }));
+      localStorage.setItem('yobot_theme', prevTheme);
     }
   };
 
   const isActive = (path) => location.pathname === path;
 
   return (
-    <Box sx={{ display: 'flex' }}>
+    <Box sx={{ display: 'flex', height: '100%' }}>
       {/* Barra Principal */}
-      <AppBar position="absolute" open={open} isMobile={isMobile}>
-        <Toolbar sx={{ pr: '24px' }}>
+      <AppBar position="fixed" open={open} isMobile={isMobile}>
+        <Toolbar sx={{ pr: '20px', minHeight: { xs: 48, sm: 52 } }}>
           <IconButton
             edge="start"
+            size="small"
             aria-label="open drawer"
             onClick={toggleDrawer}
-            sx={{ color: 'inherit', marginRight: '36px', ...(open && !isMobile && { display: 'none' }) }}
+            sx={{ color: 'inherit', marginRight: '28px', ...(open && !isMobile && { display: 'none' }) }}
           >
             <MenuIcon />
           </IconButton>
 
           <Box data-tour="bienvenida" sx={{ flexGrow: 1, display: 'flex', alignItems: 'baseline', gap: 1.5, overflow: 'hidden' }}>
-            <Typography component="h1" variant="h6" noWrap sx={{ fontWeight: 600, flexShrink: 0 }}>
+            <Typography component="h1" variant="h6" noWrap sx={{ fontWeight: 600, flexShrink: 0, fontSize: '1.1rem' }}>
               {pageTitle}
             </Typography>
             {location.pathname === '/app' && usuario?.mercadolibre?.user?.nickname && (
-              <Typography variant="body2" noWrap color="inherit" sx={{ opacity: 0.65, display: { xs: 'none', sm: 'block' } }}>
-                {[1367850269, 145164612, 425901767, 2004876920, 522356525].includes(usuario.mercadolibre.user.user_id)
+              <Typography variant="body2" noWrap color="inherit" sx={{ opacity: 0.65, display: { xs: 'none', sm: 'block' }, fontSize: '0.78rem' }}>
+                {[145164612, 425901767, 2004876920, 522356525].includes(usuario.mercadolibre.user.user_id)
                   ? `Hola, ${usuario.mercadolibre.user.nickname}`
                   : `Bienvenido a YoBot, ${usuario.mercadolibre.user.nickname}`}
               </Typography>
             )}
           </Box>
 
-          {!soundEnabled && (
-            <Tooltip title="Habilitar sonido de notificaciones">
-              <IconButton onClick={enableSound} sx={{ color: 'inherit', ml: 0.5 }}>
-                <VolumeOffIcon />
+          {!usuario.config?.chatGPTEnabled && (
+            <Tooltip title={soundEnabled ? 'Silenciar notificaciones' : 'Habilitar sonido de notificaciones'}>
+              <IconButton size="small" onClick={toggleSound} sx={{ color: 'inherit', ml: 0.5 }}>
+                {soundEnabled ? <VolumeUpIcon /> : <VolumeOffIcon />}
               </IconButton>
             </Tooltip>
           )}
 
-          <IconButton data-tour="notificaciones" onClick={() => handleNavSub('/app/preguntas')} sx={{ color: 'inherit' }}>
-            <Badge badgeContent={numNot} color={numNot > 0 ? 'error' : 'default'}>
-              <NotificationsIcon />
-            </Badge>
-          </IconButton>
+          <Tooltip title="Preguntas pre-venta pendientes">
+            <IconButton size="small" data-tour="notificaciones" onClick={() => handleNavSub('/app/preguntas-pre-venta')} sx={{ color: 'inherit' }}>
+              <Badge badgeContent={numNot} color={numNot > 0 ? 'error' : 'default'}>
+                <ChatIcon />
+              </Badge>
+            </IconButton>
+          </Tooltip>
+
+          <Tooltip title="Mensajes post-venta pendientes">
+            <IconButton size="small" data-tour="notificaciones-postventa" onClick={() => handleNavSub('/app/mensajes-post-venta')} sx={{ color: 'inherit' }}>
+              <Badge badgeContent={numPostVentaNot} color={numPostVentaNot > 0 ? 'error' : 'default'}>
+                <QuestionAnswerIcon />
+              </Badge>
+            </IconButton>
+          </Tooltip>
 
           <Tooltip title={userTheme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>
-            <IconButton onClick={toggleTheme} sx={{ color: 'inherit', ml: 1 }}>
+            <IconButton size="small" onClick={toggleTheme} sx={{ color: 'inherit', ml: 1 }}>
               {userTheme === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
             </IconButton>
           </Tooltip>
 
           <Box
-            sx={{ display: 'flex', alignItems: 'center', ml: 1.5, gap: 1, cursor: 'pointer' }}
+            sx={{ display: 'flex', alignItems: 'center', ml: 1, gap: 0.75, cursor: 'pointer' }}
             onClick={handleOpenMenu}
             aria-label="menu de usuario"
           >
-            <Avatar sx={{ bgcolor: 'primary.dark', width: 32, height: 32, fontSize: '0.85rem' }}>
+            <Avatar sx={{ bgcolor: 'primary.dark', width: 28, height: 28, fontSize: '0.75rem' }}>
               {usuario.nombre?.charAt(0)?.toUpperCase() ?? 'U'}
             </Avatar>
             {!isMobile && (
-              <Typography variant="body2" noWrap sx={{ maxWidth: 140 }}>
+              <Typography variant="body2" noWrap sx={{ maxWidth: 140, fontSize: '0.82rem' }}>
                 {usuario.nombre}
               </Typography>
             )}
@@ -437,14 +438,14 @@ function DashboardContent() {
             </Box>
             <Divider />
             <MenuItem onClick={() => { handleNav('/app/cuenta'); handleCloseMenu(); }}>
-              <ListItemIcon><AccountBoxIcon fontSize="small" /></ListItemIcon>
+              <ListItemIcon><AccountBoxIcon /></ListItemIcon>
               <ListItemText>Mi Cuenta</ListItemText>
             </MenuItem>
             {isAppUser && (
               <>
                 <Divider />
                 <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
-                  <ListItemIcon><LogoutIcon fontSize="small" sx={{ color: 'error.main' }} /></ListItemIcon>
+                  <ListItemIcon><LogoutIcon sx={{ color: 'error.main' }} /></ListItemIcon>
                   <ListItemText>Cerrar Sesión</ListItemText>
                 </MenuItem>
               </>
@@ -461,81 +462,119 @@ function DashboardContent() {
         onClose={() => setOpen(false)}
         ModalProps={{ keepMounted: true }}
       >
-        <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1] }}>
+        <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: [1], minHeight: { xs: 48, sm: 52 } }}>
           <IconButton onClick={toggleDrawer} sx={{ color: 'inherit' }}>
             <ChevronLeftIcon />
           </IconButton>
         </Toolbar>
 
-        <Divider />
-        <List component="nav" sx={{ px: 0.5 }}>
+          <List component="nav" sx={{
+            px: 0.5,
+            '& .MuiListItemButton-root': { py: 0.5 },
+            '& .MuiListItemIcon-root': { minWidth: 50 },
+            '& .MuiSvgIcon-root': { fontSize: '1.45rem' },
+            '& .MuiListItemText-primary': { fontSize: '0.82rem' },
+            '& .MuiListSubheader-root': { lineHeight: '24px', fontSize: '0.7rem' }
+          }}>
 
-          <ListItemButton data-tour="nav-dashboard" selected={isActive('/app')} onClick={() => handleNavSub('/app')}>
+            <ListItemButton data-tour="nav-dashboard" selected={isActive('/app')} onClick={() => handleNavSub('/app')}>
             <ListItemIcon>
               <DashboardIcon color={isActive('/app') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
           </ListItemButton>
 
-          <ListItemButton data-tour="nav-preguntas" selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')}>
+          <ListItemButton data-tour="nav-preguntas" selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')} sx={{ display: 'none' }}>
             <ListItemIcon>
               <EditNotificationsIcon color={isActive('/app/preguntas') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Preguntas" />
           </ListItemButton>
 
-          <ListItemButton data-tour="nav-respuestas" selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')}>
+          <ListItemButton data-tour="nav-preguntas-pre-venta" selected={isActive('/app/preguntas-pre-venta')} onClick={() => handleNavSub('/app/preguntas-pre-venta')}>
+            <ListItemIcon>
+              <ChatIcon color={isActive('/app/preguntas-pre-venta') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Preguntas" />
+          </ListItemButton>
+
+          <ListItemButton data-tour="nav-mensajes" selected={isActive('/app/mensajes-post-venta')} onClick={() => handleNavSub('/app/mensajes-post-venta')}>
+            <ListItemIcon>
+              <Badge badgeContent={numPostVentaNot} color={numPostVentaNot > 0 ? 'error' : 'default'} max={99}>
+                <QuestionAnswerIcon color={isActive('/app/mensajes-post-venta') ? 'primary' : 'inherit'} />
+              </Badge>
+            </ListItemIcon>
+            <ListItemText primary="Mensajes" />
+            {!hasAccess(usuario, 'MAX') && (
+              <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
+            )}
+          </ListItemButton>
+
+          <ListItemButton data-tour="nav-respuestas" selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')} sx={{ display: 'none' }}>
             <ListItemIcon>
               <SmartToyIcon color={isActive('/app/respuestas') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Respuesta IA" />
           </ListItemButton>
 
-          {/* Mostrar el menú de documentos a los usuarios autorizados */}
-          {USUARIOS_AUTORIZADOS_SUBIDA_DOCUMENTOS.includes(usuario.mercadolibre.user.user_id) ? (
-            <>
-              <Divider sx={{ my: 0.5 }} />
-              <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
-                Documentos IA
-              </ListSubheader>
-              <ListItemButton selected={isActive('/app/documentos')} onClick={() => handleNavSub('/app/documentos')}>
-                <ListItemIcon>
-                  <PostAddIcon color={isActive('/app/documentos') ? 'primary' : 'inherit'} />
-                </ListItemIcon>
-                <ListItemText primary="Documentos V2" />
-              </ListItemButton>
-            </>
-          ) : null}
+          {/* Documentos: siempre visible, con LockIcon si no tiene acceso */}
+          <Divider sx={{ my: 0.25 }} />
+          <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
+            Entrenar
+          </ListSubheader>
+          <ListItemButton data-tour="nav-documentos" selected={isActive('/app/documentos')} onClick={() => handleNavSub('/app/documentos')}>
+            <ListItemIcon>
+              <PostAddIcon color={isActive('/app/documentos') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Documentos" />
+            {!hasAccess(usuario, 'PLUS') && (
+              <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
+            )}
+          </ListItemButton>
 
-          {/* Mostrar el menú de Ventas a los usuarios autorizados */}
-          {USUARIOS_AUTORIZADOS_VENTAS.includes(usuario.mercadolibre.user.user_id) ? (
-            <>
-              <Divider sx={{ my: 0.5 }} />
-              <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
-                Ventas
-              </ListSubheader>
-              <ListItemButton selected={isActive('/app/ventas')} onClick={() => handleNavSub('/app/ventas')}>
-                <ListItemIcon>
-                  <ShoppingCartIcon color={isActive('/app/ventas') ? 'primary' : 'inherit'} />
-                </ListItemIcon>
-                <ListItemText primary="Ventas" />
-              </ListItemButton>
-            </>
-          ) : null}
-
-          <Divider sx={{ my: 0.5 }} />
-          <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
+          <Divider sx={{ my: 0.25 }} />
+          <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
             Informes
           </ListSubheader>
-          <ListItemButton selected={isActive('/app/informes')} onClick={() => handleNavSub('/app/informes')}>
+          <ListItemButton data-tour="nav-ventas" selected={isActive('/app/ventas')} onClick={() => handleNavSub('/app/ventas')}>
+            <ListItemIcon>
+              <ShoppingCartIcon color={isActive('/app/ventas') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Ventas" primaryTypographyProps={{ noWrap: true }} />
+            {!hasAccess(usuario, 'PLUS') && (
+              <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
+            )}
+          </ListItemButton>
+          <ListItemButton data-tour="nav-preguntas-pendientes" selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')}>
+            <ListItemIcon>
+              <EditNotificationsIcon color={isActive('/app/preguntas') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Preguntas Pendientes" primaryTypographyProps={{ noWrap: true }} />
+          </ListItemButton>
+          <ListItemButton data-tour="nav-preguntas-respondidas" selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')}>
+            <ListItemIcon>
+              <SmartToyIcon color={isActive('/app/respuestas') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Preguntas Respondidas" primaryTypographyProps={{ noWrap: true }} />
+          </ListItemButton>
+          <ListItemButton data-tour="nav-exportar" selected={isActive('/app/informes')} onClick={() => handleNavSub('/app/informes')}>
             <ListItemIcon>
               <AssessmentIcon color={isActive('/app/informes') ? 'primary' : 'inherit'} />
             </ListItemIcon>
-            <ListItemText primary="Preguntas Detalladas" />
+            <ListItemText primary="Exportar Preguntas" primaryTypographyProps={{ noWrap: true }} />
+          </ListItemButton>
+          <ListItemButton data-tour="nav-mejorar-publicaciones" selected={isActive('/app/mejorar-publicaciones')} onClick={() => handleNavSub('/app/mejorar-publicaciones')}>
+            <ListItemIcon>
+              <ReportProblemIcon color={isActive('/app/mejorar-publicaciones') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Mejorar Publicaciones" primaryTypographyProps={{ noWrap: true }} />
+            {!hasAccess(usuario, 'PLUS') && (
+              <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
+            )}
           </ListItemButton>
 
-          <Divider sx={{ my: 0.5 }} />
-          <ListSubheader component="div" inset sx={{ color: 'primary.main', lineHeight: '32px' }}>
+          <Divider sx={{ my: 0.25 }} />
+          <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
             Configuración
           </ListSubheader>
 
@@ -546,7 +585,7 @@ function DashboardContent() {
             <ListItemText primary="Ajustes" />
           </ListItemButton>
 
-          <ListItemButton selected={isActive('/app/cuenta')} onClick={() => handleNav('/app/cuenta')}>
+          <ListItemButton data-tour="nav-cuenta" selected={isActive('/app/cuenta')} onClick={() => handleNav('/app/cuenta')}>
             <ListItemIcon>
               <AccountBoxIcon color={isActive('/app/cuenta') ? 'primary' : 'inherit'} />
             </ListItemIcon>
@@ -554,7 +593,7 @@ function DashboardContent() {
           </ListItemButton>
 
           {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
-            <ListItemButton selected={isActive('/app/usuarios')} onClick={() => handleNav('/app/usuarios')}>
+            <ListItemButton data-tour="nav-usuarios" selected={isActive('/app/usuarios')} onClick={() => handleNav('/app/usuarios')}>
               <ListItemIcon>
                 <GroupAddIcon color={isActive('/app/usuarios') ? 'primary' : 'inherit'} />
               </ListItemIcon>
@@ -562,9 +601,9 @@ function DashboardContent() {
             </ListItemButton>
           ) : null}
 
-          <Divider sx={{ my: 0.5 }} />
+          <Divider sx={{ my: 0.25 }} />
           <Tooltip title="Tour de ayuda" placement="right">
-            <ListItemButton onClick={() => {
+            <ListItemButton data-tour="nav-ayuda" onClick={() => {
               // Si el tour ya corrió, resetearlo: apagar y prender
               setTourRun(false);
               setTimeout(() => setTourRun(true), 50);
@@ -575,7 +614,7 @@ function DashboardContent() {
               <ListItemText primary="Ayuda" />
             </ListItemButton>
           </Tooltip>
-        </List>
+          </List>
       </Drawer>
 
       <OnboardingTour
@@ -583,9 +622,11 @@ function DashboardContent() {
         setRun={setTourRun}
       />
 
-      <Box component="main" sx={{ flexGrow: 1, height: '100vh', overflow: 'auto' }}>
-        <Toolbar />
-        <Outlet />
+      <Box component="main" sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Toolbar sx={{ flexShrink: 0, minHeight: { xs: 48, sm: 52 } }} />
+        <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   );

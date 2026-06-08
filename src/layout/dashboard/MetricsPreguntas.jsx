@@ -74,7 +74,7 @@ export default function MetricsPreguntas() {
                     {loading ? (
                         <Skeleton variant="rectangular" width={60} height={52} sx={{ borderRadius: 1 }} />
                     ) : (
-                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="#58D68D">
+                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="primary.main">
                             {data?.hoy ?? 0}
                         </Typography>
                     )}
@@ -93,7 +93,7 @@ export default function MetricsPreguntas() {
                     {loading ? (
                         <Skeleton variant="rectangular" width={60} height={52} sx={{ borderRadius: 1 }} />
                     ) : (
-                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="#58D68D">
+                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="primary.main">
                             {data?.semana ?? 0}
                         </Typography>
                     )}
@@ -112,7 +112,7 @@ export default function MetricsPreguntas() {
                     {loading ? (
                         <Skeleton variant="rectangular" width={60} height={52} sx={{ borderRadius: 1 }} />
                     ) : (
-                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="#58D68D">
+                        <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} color="primary.main">
                             {data?.mes ?? 0}
                         </Typography>
                     )}

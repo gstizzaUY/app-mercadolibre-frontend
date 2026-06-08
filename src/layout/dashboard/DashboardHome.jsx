@@ -24,7 +24,7 @@ export default function DashboardHome() {
       }}
     >
       {/* Gráfico evolución — ancho completo */}
-      <Box sx={{ width: '100%', height: { xs: 300, md: 360 }, display: 'flex' }}>
+      <Box sx={{ width: '100%', height: { xs: 300, md: 360 }, display: 'flex', overflow: 'hidden' }}>
         <ChartEvolucion />
       </Box>
 

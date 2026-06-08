@@ -52,9 +52,6 @@ import CategoryIcon from '@mui/icons-material/Category';
 import PublicIcon from '@mui/icons-material/Public';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import { styled, alpha } from '@mui/material/styles';
-import TextField from '@mui/material/TextField';
-import InputAdornment from '@mui/material/InputAdornment';
-import ClearIcon from '@mui/icons-material/Clear';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import AddIcon from '@mui/icons-material/Add';
@@ -182,7 +179,6 @@ const MostrarProductsDocsV2 = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [refreshing, setRefreshing] = useState(false);
-    const [searchTerm, setSearchTerm] = useState('');
     const [filteredProducts, setFilteredProducts] = useState([]);
 
     // Estados para el sistema multinivel
@@ -207,12 +203,12 @@ const MostrarProductsDocsV2 = () => {
     const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
     const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
     const [productsLoaded, setProductsLoaded] = useState(0); // Productos ya cargados
-    const [statusFilter, setStatusFilter] = useState('all'); // Filtro de estado (por defecto: todos)
     const [loadingFromCache, setLoadingFromCache] = useState(false); // ✅ Indica si está cargando desde caché (rápido)
     const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
     const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
     const [initialLoadComplete, setInitialLoadComplete] = useState(false); // ✅ Evita que loadMoreInBackground se ejecute antes de la carga inicial
     const [fetchingMissing, setFetchingMissing] = useState(false); // ✅ Indica si se están obteniendo productos faltantes en background
+    const [fetchError, setFetchError] = useState(null); // Error al cargar productos
 
     // Cargar categorías 
     const loadCategories = async (productsToUse = null) => {
@@ -519,7 +515,7 @@ const MostrarProductsDocsV2 = () => {
                 loadCategories(sortedProducts);
             } catch (error) {
                 console.error('❌ Error al obtener datos:', error);
-                alert(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
+                setFetchError(`Error al cargar productos y documentos: ${error.response?.data?.message || error.message}`);
             } finally {
                 setLoading(false);
             }
@@ -590,10 +586,7 @@ const MostrarProductsDocsV2 = () => {
                 
                 setProducts(sortedProducts);
                 
-                // Solo actualizar filteredProducts si no hay búsqueda activa
-                if (!searchTerm) {
-                    setFilteredProducts(updatedProducts);
-                }
+                setFilteredProducts(updatedProducts);
                 
                 // Actualizar estado de paginación
                 setHasMoreProducts(moreProductsData.hasMore || false);
@@ -696,29 +689,6 @@ const MostrarProductsDocsV2 = () => {
             fetchGlobalDocuments();
         }
     }, [activeTab]);
-
-    // Efecto para filtrar productos por estado y búsqueda
-    useEffect(() => {
-        let filtered = products;
-
-        // Filtrar por estado
-        if (statusFilter && statusFilter !== 'all') {
-            filtered = filtered.filter(product => product.status === statusFilter);
-        }
-
-        // Filtrar por búsqueda
-        if (searchTerm.trim()) {
-            const searchLower = searchTerm.toLowerCase();
-            filtered = filtered.filter(product =>
-                product.id.toLowerCase().includes(searchLower) ||
-                product.title.toLowerCase().includes(searchLower) ||
-                product.category_id?.toLowerCase().includes(searchLower) ||
-                (product.category_name && product.category_name.toLowerCase().includes(searchLower))
-            );
-        }
-
-        setFilteredProducts(filtered);
-    }, [searchTerm, products, statusFilter]);
 
     // Cargar documentos globales cuando se selecciona esa pestaña
     useEffect(() => {
@@ -1262,64 +1232,6 @@ const MostrarProductsDocsV2 = () => {
             setRefreshing(false);
         }
     };
-
-    // Función para buscar un producto específico por ID
-    const handleSearchSpecificProduct = async () => {
-        if (!searchTerm.trim()) return;
-
-        try {
-            setLoading(true);
-            const token = localStorage.getItem('token');
-            const { data } = await clienteAxios.get(`/products/search/${usuario._id}/${searchTerm}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-
-            if (data.product) {
-                // Comprobar si el producto ya existe en la lista
-                if (!products.some(p => p.id === data.product.id)) {
-                    // Obtener documentos para este producto
-                    const sellerId = usuario.mercadolibre?.user?.user_id;
-                    const { data: docData } = await clienteAxios.get(`/v2/documents/product/${sellerId}/${data.product.id}`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-
-                    const productDocs = (docData.documents || []).filter(d => d.level === 'product' || !d.level);
-
-                    // Añadir producto a la lista y ordenar
-                    const newProduct = {
-                        ...data.product,
-                        documents: productDocs,
-                        document_count: productDocs.length
-                    };
-
-                    const updatedProducts = [newProduct, ...products];
-                    
-                    // ✅ Ordenar todos los productos por prioridad de status
-                    const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
-                    const sortedProducts = updatedProducts.sort((a, b) => {
-                        const priorityA = statusPriority[a.status] || 999;
-                        const priorityB = statusPriority[b.status] || 999;
-                        return priorityA - priorityB;
-                    });
-                    
-                    setProducts(sortedProducts);
-                    setFilteredProducts(sortedProducts);
-                    alert('Producto encontrado y añadido a la lista');
-                } else {
-                    alert('Este producto ya está en la lista');
-                }
-            } else {
-                alert('No se encontró ningún producto con ese ID o título');
-            }
-        } catch (error) {
-            console.error('Error al buscar producto:', error);
-            alert('Error al buscar producto: ' + (error.response?.data?.message || error.message));
-        } finally {
-            setLoading(false);
-        }
-    };
-
-
 
     // AGREGAR ESTA FUNCIÓN AQUÍ:
     const handleBulkImportComplete = (results) => {
@@ -1936,171 +1848,95 @@ const MostrarProductsDocsV2 = () => {
 
     return (
         <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 3 }}>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                        <Button
-                            variant="outlined"
-                            startIcon={<Upload />}
-                            onClick={() => setBulkImportOpen(true)}
-                            color="primary"
-                            size="small"
+                {fetchError && (
+                    <Box sx={{ position: 'sticky', top: 0, zIndex: 10, mb: 2 }}>
+                        <Alert
+                            severity="error"
+                            onClose={() => setFetchError(null)}
+                            sx={{
+                                borderRadius: 0,
+                                border: (theme) => `1px solid ${alpha(theme.palette.error.main, 0.15)}`,
+                                bgcolor: (theme) => alpha(theme.palette.error.main, 0.06),
+                            }}
                         >
-                            Importación Masiva
-                        </Button>
+                            <Typography variant="body2">{fetchError}</Typography>
+                        </Alert>
                     </Box>
-                </Box>
-
-                {/* Pestañas para navegar entre los diferentes niveles */}
+                )}
                 <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
-                    <Tabs
-                        value={activeTab}
-                        onChange={handleTabChange}
-                        variant="scrollable"
-                        scrollButtons="auto"
-                    >
-                        <Tab
-                            icon={<InventoryIcon />}
-                            label="Documentos de Productos"
-                            iconPosition="start"
-                        />
-                        <Tab
-                            icon={<CategoryIcon />}
-                            label="Documentos por Categoría"
-                            iconPosition="start"
-                        />
-                        <Tab
-                            icon={<PublicIcon />}
-                            label="Documentos Globales"
-                            iconPosition="start"
-                        />
-                    </Tabs>
-                </Box>
-
-                {/* Panel de productos */}
-                {activeTab === 0 && (
-                    <>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', md: 'center' }, gap: 1 }}>
+                        <Box sx={{ width: '100%', overflow: 'hidden' }}>
+                            <Tabs
+                                value={activeTab}
+                                onChange={handleTabChange}
+                                variant="scrollable"
+                                scrollButtons="auto"
+                                allowScrollButtonsMobile
+                            >
+                                <Tab
+                                    icon={<InventoryIcon />}
+                                    label="Documentos de Productos"
+                                    iconPosition="start"
+                                />
+                                <Tab
+                                    icon={<CategoryIcon />}
+                                    label="Documentos por Categoría"
+                                    iconPosition="start"
+                                />
+                                <Tab
+                                    icon={<PublicIcon />}
+                                    label="Documentos Globales"
+                                    iconPosition="start"
+                                />
+                            </Tabs>
+                        </Box>
+                        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 1, alignItems: { xs: 'stretch', md: 'center' }, mt: { xs: 0.5, md: 0 }, mb: { xs: 0.5, md: 0 } }}>
+                            {activeTab === 0 && (
                                 <Button
                                     variant="contained"
                                     color="primary"
                                     onClick={handleRefreshProducts}
                                     startIcon={refreshing ? <CircularProgress size={20} color="inherit" /> : <RefreshIcon />}
                                     disabled={refreshing}
+                                    size="small"
+                                    fullWidth={isMobile}
+                                    sx={{ whiteSpace: 'nowrap' }}
                                 >
                                     {refreshing ? 'Actualizando...' : 'Actualizar productos'}
                                 </Button>
-
-                                {/* ✅ NUEVO: Estadísticas mejoradas */}
-                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <Typography variant="body2" color="primary" fontWeight="bold">
-                                            {filteredProducts.length} productos visibles de {products.length} cargados
-                                            {totalScanned > products.length && ` (total: ${totalScanned})`}
-                                        </Typography>
-                                        {isLoadingBackground && (
-                                            <Chip 
-                                                label="Cargando productos..." 
-                                                size="small" 
-                                                color="info"
-                                                icon={<CircularProgress size={12} sx={{ color: 'white' }} />}
-                                            />
-                                        )}
-                                    </Box>
-                                    
-                                    {/* Estadísticas por estado - de productos cargados */}
-                                    <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                                        <Typography variant="caption" color="textSecondary">
-                                            🟢 Activos: {products.filter(p => p.status === 'active').length}
-                                        </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            🟡 Pausados: {products.filter(p => p.status === 'paused').length}
-                                        </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            🔴 Cerrados: {products.filter(p => p.status === 'closed').length}
-                                        </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            ⚠️ En revisión: {products.filter(p => p.status === 'under_review').length}
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Info de documentos */}
-                                    <Typography variant="caption" color="textSecondary">
-                                        📄 {products.filter(p => p.document_count > 0).length} con documentos •
-                                        {products.filter(p => p.document_count === 0).length} sin documentos
-                                    </Typography>
-
-                                    {/* Restantes por cargar */}
-                                    {hasMoreProducts && (
-                                        <Typography variant="caption" color="warning.main" fontWeight="medium">
-                                            ⏳ Quedan aproximadamente {totalScanned - products.length} productos por cargar
-                                        </Typography>
-                                    )}
-                                </Box>
-
-                                {/* ✅ Botón Cargar Más - Solo si no está cargando automáticamente */}
-                                {hasMoreProducts && !isLoadingBackground && (
-                                    <Button
-                                        variant="outlined"
-                                        color="secondary"
-                                        onClick={handleLoadMore}
-                                        disabled={loadingMore}
-                                        startIcon={loadingMore ? <CircularProgress size={20} /> : <AddIcon />}
-                                    >
-                                        Acelerar carga
-                                    </Button>
-                                )}
-                            </Box>
-
-                            <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-                                {/* Selector de estado */}
-                                <FormControl size="small" sx={{ minWidth: 160 }}>
-                                    <InputLabel>Estado</InputLabel>
-                                    <Select
-                                        value={statusFilter}
-                                        onChange={(e) => setStatusFilter(e.target.value)}
-                                        label="Estado"
-                                    >
-                                        <MenuItem value="all">Todos</MenuItem>
-                                        <MenuItem value="active">🟢 Activos</MenuItem>
-                                        <MenuItem value="paused">🟡 Pausados</MenuItem>
-                                        <MenuItem value="closed">🔴 Cerrados</MenuItem>
-                                        <MenuItem value="under_review">⚠️ En revisión</MenuItem>
-                                    </Select>
-                                </FormControl>
-
-                                {/* Campo de búsqueda */}
-                                <Box sx={{ display: 'flex', flex: 1, maxWidth: '400px' }}>
-                                    <TextField
-                                        fullWidth
-                                        size="small"
-                                        variant="outlined"
-                                        label="Buscar por ID, título o categoría"
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        InputProps={{
-                                            endAdornment: searchTerm && (
-                                                <InputAdornment position="end">
-                                                    <IconButton size="small" onClick={() => setSearchTerm('')}>
-                                                        <ClearIcon fontSize="small" />
-                                                    </IconButton>
-                                                </InputAdornment>
-                                            )
-                                        }}
-                                    />
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        size="small"
-                                        disabled={!searchTerm.trim() || loading}
-                                        onClick={handleSearchSpecificProduct}
-                                        sx={{ ml: 1, whiteSpace: 'nowrap', flexShrink: 0 }}
-                                    >
-                                        Buscar en ML
-                                    </Button>
-                                </Box>
-                            </Box>
+                            )}
+                            <Button
+                                variant="outlined"
+                                startIcon={<Upload />}
+                                onClick={() => setBulkImportOpen(true)}
+                                color="primary"
+                                size="small"
+                                fullWidth={isMobile}
+                                sx={{ whiteSpace: 'nowrap' }}
+                            >
+                                Importación Masiva
+                            </Button>
                         </Box>
+                    </Box>
+                </Box>
+
+                {/* Panel de productos */}
+                {activeTab === 0 && (
+                    <>
+                        {/* ✅ Botón Cargar Más */}
+                        {hasMoreProducts && !isLoadingBackground && (
+                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+                                <Button
+                                    variant="outlined"
+                                    color="secondary"
+                                    onClick={handleLoadMore}
+                                    disabled={loadingMore}
+                                    startIcon={loadingMore ? <CircularProgress size={20} /> : <AddIcon />}
+                                >
+                                    Acelerar carga
+                                </Button>
+                            </Box>
+                        )}
 
                         {/* ✅ Información de última actualización */}
                         {!loading && lastUpdated && products.length > 0 && (
@@ -2186,48 +2022,34 @@ const MostrarProductsDocsV2 = () => {
                             </Alert>
                         )}
 
-                        {loading ? (
-                            <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" minHeight="400px" gap={2}>
-                                <CircularProgress size={60} />
-                                <Typography variant="h6" color="textSecondary">
-                                    Cargando productos...
-                                </Typography>
-                                {!loadingFromCache ? (
-                                    <Typography variant="body2" color="warning.main" sx={{ textAlign: 'center', maxWidth: '500px', fontWeight: 'bold' }}>
-                                        🌐 Obteniendo productos desde MercadoLibre API
-                                    </Typography>
-                                ) : (
-                                    <Typography variant="body2" color="success.main" sx={{ textAlign: 'center', maxWidth: '500px', fontWeight: 'bold' }}>
-                                        ⚡ Cargando desde caché local
-                                    </Typography>
-                                )}
-                            </Box>
-                        ) : (
-                            <MaterialReactTable
-                                columns={columns}
-                                data={filteredProducts}
-                                localization={MRT_Localization_ES}
-                                enableColumnOrdering
-                                enableStickyHeader
-                                enableStickyFooter
-                                muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
-                                muiTablePaperProps={{
-                                    elevation: 0,
-                                    sx: {
-                                        borderRadius: 2,
-                                        border: '1px solid',
-                                        borderColor: 'divider',
-                                        overflow: 'hidden',
-                                    },
-                                }}
-                                muiTableHeadCellProps={{
-                                    sx: (theme) => ({
-                                        backgroundColor: theme.palette.background.paper,
-                                    }),
-                                }}
-                                initialState={{
-                                    sorting: [{ id: 'title', desc: false }],
-                                }}
+                        <MaterialReactTable
+                            columns={columns}
+                            data={filteredProducts}
+                            localization={{
+                                ...MRT_Localization_ES,
+                                noRecordsToDisplay: 'Cargando datos, por favor espere',
+                            }}
+                            enableColumnOrdering
+                            enableStickyHeader
+                            enableStickyFooter
+                            muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
+                            muiTablePaperProps={{
+                                elevation: 0,
+                                sx: {
+                                    borderRadius: 2,
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    overflow: 'hidden',
+                                },
+                            }}
+                            muiTableHeadCellProps={{
+                                sx: (theme) => ({
+                                    backgroundColor: theme.palette.background.paper,
+                                }),
+                            }}
+                            initialState={{
+                                sorting: [{ id: 'title', desc: false }],
+                            }}
                                 renderRowActions={({ row }) => {
                                     const docCount = row.original.document_count || 0;
 
@@ -2292,7 +2114,27 @@ const MostrarProductsDocsV2 = () => {
                                     );
                                 }}
                             />
-                        )}
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
+                            <Typography variant="caption" color="textSecondary">
+                                {filteredProducts.length} productos visibles de {products.length} cargados
+                                {totalScanned > products.length && ` (total: ${totalScanned})`}
+                                {' | '}Activos: {products.filter(p => p.status === 'active').length}
+                                {' | '}Pausados: {products.filter(p => p.status === 'paused').length}
+                                {' | '}Cerrados: {products.filter(p => p.status === 'closed').length}
+                                {' | '}En revision: {products.filter(p => p.status === 'under_review').length}
+                                {' | '}Con documentos: {products.filter(p => p.document_count > 0).length}
+                                {' | '}Sin documentos: {products.filter(p => p.document_count === 0).length}
+                                {hasMoreProducts && ` | Quedan ${totalScanned - products.length} por cargar`}
+                            </Typography>
+                            {isLoadingBackground && (
+                                <Chip
+                                    label="Cargando productos..."
+                                    size="small"
+                                    color="info"
+                                    icon={<CircularProgress size={12} sx={{ color: 'white' }} />}
+                                />
+                            )}
+                        </Box>
                     </>
                 )}
 

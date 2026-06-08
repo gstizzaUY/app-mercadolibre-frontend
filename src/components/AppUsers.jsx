@@ -227,7 +227,10 @@ const Example = () => {
                     }}
                     columns={columns}
                     data={tableData}
-                    localization={MRT_Localization_ES}
+                    localization={{
+                        ...MRT_Localization_ES,
+                        noRecordsToDisplay: 'Cargando datos, por favor espere',
+                    }}
                     muiTablePaperProps={{
                         elevation: 0,
                         sx: {

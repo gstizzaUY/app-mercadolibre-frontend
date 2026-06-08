@@ -79,7 +79,7 @@ export default function ChartEvolucion() {
     return (
         <Paper
             elevation={0}
-            sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', flex: 1, display: 'flex', flexDirection: 'column' }}
+            sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', flex: 1, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
         >
             <Typography variant="subtitle1" fontWeight={700} color="text.primary" mb={2}>
                 Evolución diaria — últimos 30 días
@@ -99,14 +99,14 @@ export default function ChartEvolucion() {
                         <YAxis
                             yAxisId="preguntas"
                             orientation="left"
-                            tick={{ fontSize: isMobile ? 9 : 11, fill: '#5B8DE6' }}
+                            tick={{ fontSize: isMobile ? 9 : 11, fill: theme.palette.primary.main }}
                             width={isMobile ? 26 : 36}
                             allowDecimals={false}
                         />
                         <YAxis
                             yAxisId="ventas"
                             orientation="right"
-                            tick={{ fontSize: isMobile ? 9 : 11, fill: '#58D68D' }}
+                            tick={{ fontSize: isMobile ? 9 : 11, fill: theme.palette.secondary.main }}
                             width={isMobile ? 26 : 36}
                             allowDecimals={false}
                         />
@@ -121,7 +121,7 @@ export default function ChartEvolucion() {
                             yAxisId="preguntas"
                             type="monotone"
                             dataKey="preguntas"
-                            stroke="#5B8DE6"
+                            stroke={theme.palette.primary.main}
                             strokeWidth={2}
                             dot={false}
                             activeDot={{ r: 4 }}
@@ -131,7 +131,7 @@ export default function ChartEvolucion() {
                             yAxisId="ventas"
                             type="monotone"
                             dataKey="ventas"
-                            stroke="#58D68D"
+                            stroke={theme.palette.secondary.main}
                             strokeWidth={2}
                             dot={false}
                             activeDot={{ r: 4 }}

@@ -5,6 +5,7 @@ import clienteAxios from '../config/axios';
 import useSound from 'use-sound';
 import notificacion from '../assets/notification-begin.mp3';
 import Container from '@mui/material/Container';
+import EditNotificationsIcon from '@mui/icons-material/EditNotifications';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 // import { io } from 'socket.io-client';
@@ -164,10 +165,25 @@ const TablaPreguntasPorResponder = () => {
 
     return (
         <Container data-tour="preguntas-titulo" maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                <EditNotificationsIcon color="primary" sx={{ fontSize: 32 }} />
+                <Box>
+                    <Typography variant="h5" fontWeight={600}>
+                        Preguntas pendientes
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Preguntas de compradores que esperan respuesta. Podés responder manualmente o
+                        activar el bot para que la IA responda automáticamente.
+                    </Typography>
+                </Box>
+            </Box>
                     <MaterialReactTable
                         columns={columns}
                         data={preguntasPorResponder}
-                        localization={MRT_Localization_ES}
+                        localization={{
+                            ...MRT_Localization_ES,
+                            noRecordsToDisplay: 'Cargando datos, por favor espere',
+                        }}
                         globalFilterFn="contains"
                         editingMode="modal" //default
                         enableColumnOrdering={true}

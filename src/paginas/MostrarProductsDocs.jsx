@@ -762,16 +762,14 @@ const MostrarProductsDocs = () => {
                         </Box>
                     </Box>
 
-                    {loading ? (
-                        <Box display="flex" justifyContent="center" alignItems="center" minHeight="300px">
-                            <CircularProgress />
-                        </Box>
-                    ) : (
-                        <MaterialReactTable
+                    <MaterialReactTable
                             columns={columns}
                             // data={products}
                             data={filteredProducts}
-                            localization={MRT_Localization_ES}
+                            localization={{
+                                ...MRT_Localization_ES,
+                                noRecordsToDisplay: 'Cargando datos, por favor espere',
+                            }}
                             globalFilterFn="contains"
                             enableColumnOrdering
                             enableStickyHeader
@@ -856,7 +854,7 @@ const MostrarProductsDocs = () => {
                             }}
                         // Se elimina renderDetailPanel para quitar la parte colapsable
                         />
-                    )}
+                    </Box>
 
                     {/* Diálogo para subida de archivos */}
                     <Dialog open={uploadOpen} onClose={handleCloseUpload} maxWidth="sm" fullWidth>

@@ -219,6 +219,18 @@ const PreguntasDetalladas = () => {
 
     return (
         <Container maxWidth="xl" sx={{ mt: 4 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                <FileDownloadIcon color="primary" sx={{ fontSize: 32 }} />
+                <Box>
+                    <Typography variant="h5" fontWeight={600}>
+                        Exportar preguntas
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Descargá el historial completo de preguntas en formato Excel. Seleccioná filas
+                        específicas o exportá todo el listado.
+                    </Typography>
+                </Box>
+            </Box>
             <MaterialReactTable
                 muiTablePaperProps={{
                     elevation: 0,
@@ -231,7 +243,10 @@ const PreguntasDetalladas = () => {
                 }}
                 columns={columns}
                 data={preguntas}
-                localization={MRT_Localization_ES}
+                localization={{
+                    ...MRT_Localization_ES,
+                    noRecordsToDisplay: 'Cargando datos, por favor espere',
+                }}
                 globalFilterFn="contains"
                 muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
                 showPaginationBottom

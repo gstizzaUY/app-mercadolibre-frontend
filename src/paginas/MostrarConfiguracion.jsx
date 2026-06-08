@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
 import Paper from '@mui/material/Paper';
@@ -18,6 +19,7 @@ import { alpha } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import LockIcon from '@mui/icons-material/Lock';
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
 
@@ -25,33 +27,7 @@ import 'dayjs/locale/es';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
-
-/**
- * Lista de IDs de usuarios autorizados para acceder a la funcionalidad de programación horaria
- * @constant {number[]}
- */
-const USUARIOS_AUTORIZADOS_PROGRAMACION = [
-    1367850269,  // TTEST25875
-    145164612,   // KODEK
-    243957260,   // PRACTILED
-    296728610,   // SUONO ARGENTINA
-    154503522,   // SPOTCOMPRAS
-    529086934,   // TOTO9207212
-    182800948,   // ALLPOWERS
-    104045895,   // FREEACCESORIOS
-    2255242312,  // SANUP
-    425901767,   // LA ESPUMERIA
-    2004876920,  // CATRIEL MERCURIO
-    256324891,   // PILISAR ARGENTINA
-    256189964,   // NEWSAN
-    2587221833,  // TIENDAMOTOROLAOFICIAL
-    175444046,   // MABE COLOMBIA
-    227892423,   // SPRINGWALL
-    484050606,   // PINTURAS ONLINE
-    189600743,   // GESTIONENERGETICA
-    3137842760,  // GANGA HOME
-    430009374    // SODASTREAM OFICIAL
-];
+import { hasAccess } from '../utils/planUtils';
 
 /**
  * Componente principal para mostrar y gestionar la configuración del usuario
@@ -68,6 +44,7 @@ const USUARIOS_AUTORIZADOS_PROGRAMACION = [
  */
 const MostrarConfiguracion = () => {
     const { usuario, setUsuario } = useUsuario();
+    const navigate = useNavigate();
 
     // Estados para configuración general
     const [checked, setChecked] = useState(usuario.config.chatGPTEnabled);
@@ -115,6 +92,22 @@ const MostrarConfiguracion = () => {
     const [responseDelaySeconds, setResponseDelaySeconds] = useState(
         usuario.config?.responseDelay?.seconds || 0
     );
+    const [savingDelay, setSavingDelay] = useState(false);
+    const [delayFeedback, setDelayFeedback] = useState(null); // { type: 'success' | 'error', msg: '' }
+
+    // Estado para control de confianza en respuestas
+    const [requireRagOrConfidence, setRequireRagOrConfidence] = useState(
+        usuario.config?.requireRagOrConfidence || false
+    );
+
+    // Estados para control de confianza por categoria
+    const [confidenceByCategory, setConfidenceByCategory] = useState(() => {
+        const map = usuario.config?.confidenceByCategory || {};
+        return map instanceof Map ? Object.fromEntries(map) : map;
+    });
+    const [productCategories, setProductCategories] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(false);
+    const [savingCategoryConfidence, setSavingCategoryConfidence] = useState(false);
 
     // Estados para programación horaria
     const [scheduledModeEnabled, setScheduledModeEnabled] = useState(
@@ -185,13 +178,11 @@ const MostrarConfiguracion = () => {
      * @returns {boolean} true si el usuario tiene acceso, false en caso contrario
      */
     const tieneAccesoProgramacionHoraria = () => {
-        // Verificar si existe el objeto usuario y sus propiedades necesarias
-        if (!usuario || !usuario.mercadolibre || !usuario.mercadolibre.user || !usuario.mercadolibre.user.user_id) {
-            return false;
-        }
+        return hasAccess(usuario, 'PLUS');
+    };
 
-        // Verificar si el ID del usuario está en la lista de autorizados
-        return USUARIOS_AUTORIZADOS_PROGRAMACION.includes(usuario.mercadolibre.user.user_id);
+    const tieneAccesoConfianza = () => {
+        return hasAccess(usuario, 'PLUS');
     };
 
     /**
@@ -218,6 +209,11 @@ const MostrarConfiguracion = () => {
 
         setResponseDelayEnabled(usuario.config?.responseDelay?.enabled || false);
         setResponseDelaySeconds(usuario.config?.responseDelay?.seconds || 0);
+
+        setRequireRagOrConfidence(usuario.config?.requireRagOrConfidence || false);
+
+        const catMap = usuario.config?.confidenceByCategory || {};
+        setConfidenceByCategory(catMap instanceof Map ? Object.fromEntries(catMap) : catMap);
 
         // Cargar configuración de horarios
         if (usuario.config?.scheduledMode) {
@@ -254,13 +250,14 @@ const MostrarConfiguracion = () => {
 
 
 
-
     /**
      * Actualiza la configuración del retardo de respuesta en el servidor
      * @async
      * @function
      */
     const handleResponseDelayChange = async () => {
+        setSavingDelay(true);
+        setDelayFeedback(null);
         try {
             const { data } = await clienteAxios.put(`/configuracion/response-delay/${usuario._id}`, {
                 responseDelay: {
@@ -276,8 +273,34 @@ const MostrarConfiguracion = () => {
                     responseDelay: data.config.responseDelay
                 }
             }));
+            setDelayFeedback({ type: 'success', msg: 'Configuración de retardo guardada.' });
+            setTimeout(() => setDelayFeedback(null), 3000);
         } catch (error) {
             console.error('Error al actualizar el retardo de respuesta:', error);
+            setDelayFeedback({ type: 'error', msg: 'Error al guardar. Intenta de nuevo.' });
+        } finally {
+            setSavingDelay(false);
+        }
+    };
+
+    /**
+     * Alterna el control de confianza: solo responde si hay información suficiente
+     */
+    const handleRequireRagOrConfidenceChange = async () => {
+        const newValue = !requireRagOrConfidence;
+        setRequireRagOrConfidence(newValue);
+        try {
+            const { data } = await clienteAxios.put(
+                `/configuracion/require-rag-confidence/${usuario._id}`,
+                { requireRagOrConfidence: newValue }
+            );
+            setUsuario(prev => ({
+                ...prev,
+                config: data.config
+            }));
+        } catch (error) {
+            console.error('Error al actualizar configuración de confianza:', error);
+            setRequireRagOrConfidence(!newValue);
         }
     };
 
@@ -419,31 +442,6 @@ const MostrarConfiguracion = () => {
                 ...prevState,
                 config: { ...prevState.config, chatGPTEnabled: data.config.chatGPTEnabled, },
             }));
-        } catch (error) { console.log(error); }
-    };
-
-    /**
-     * Maneja el cambio del tema de la interfaz
-     * @async
-     * @param {Event} event - Evento del switch
-     */
-    const handleUserTheme = async () => {
-        try {
-            await actualizarTheme(usuario._id, { theme: theme.palette.mode === 'dark' ? 'light' : 'dark' });
-        } catch (error) { console.log(error); }
-    };
-
-    /**
-     * Actualiza el tema del usuario en el servidor
-     * @async
-     * @param {string} id - ID del usuario
-     * @param {Object} configuracion - Objeto con la configuración del tema
-     * @param {string} configuracion.theme - Tema seleccionado ('light' o 'dark')
-     */
-    const actualizarTheme = async (id, configuracion) => {
-        try {
-            const { data } = await clienteAxios.put(`/configuracion/theme/${id}`, configuracion);
-            setUsuario((prevState) => ({ ...prevState, config: { ...prevState.config, theme: data.config.theme, }, }));
         } catch (error) { console.log(error); }
     };
 
@@ -875,26 +873,73 @@ const MostrarConfiguracion = () => {
                     }
                 };
 
-                const { data } = await clienteAxios.put(
+                await clienteAxios.put(
                     `/configuracion/scheduled-mode/${usuario._id}`,
                     scheduledModeConfig
                 );
-
                 setUsuario(prevUser => ({
                     ...prevUser,
                     config: {
                         ...prevUser.config,
-                        scheduledMode: data.config.scheduledMode
+                        scheduledMode: scheduledModeConfig.scheduledMode
                     }
                 }));
-
                 setConfigUpdated(true);
                 setTimeout(() => setConfigUpdated(false), 3000);
             } catch (error) {
-                console.error('Error al guardar la configuración de horarios:', error);
+                console.error('Error al desactivar programacion horaria:', error);
             }
         }
     };
+
+    /**
+     * Carga las categorias de productos del vendedor desde el backend
+     */
+    const loadProductCategories = async () => {
+        if (!usuario?.mercadolibre?.user?.user_id) return;
+        setLoadingCategories(true);
+        try {
+            const { data } = await clienteAxios.get(
+                `/configuracion/product-categories/${usuario.mercadolibre.user.user_id}`
+            );
+            setProductCategories(data || []);
+        } catch (error) {
+            console.error('Error al cargar categorias:', error);
+        } finally {
+            setLoadingCategories(false);
+        }
+    };
+
+    /**
+     * Alterna el control de confianza para una categoria especifica
+     */
+    const handleCategoryConfidenceToggle = async (categoryId, newValue) => {
+        const updated = { ...confidenceByCategory, [categoryId]: newValue };
+        setConfidenceByCategory(updated);
+        setSavingCategoryConfidence(true);
+        try {
+            const { data } = await clienteAxios.put(
+                `/configuracion/confidence-by-category/${usuario._id}`,
+                { confidenceByCategory: updated }
+            );
+            setUsuario(prev => ({
+                ...prev,
+                config: data.config
+            }));
+        } catch (error) {
+            console.error('Error al guardar confianza por categoria:', error);
+            const reverted = { ...confidenceByCategory };
+            setConfidenceByCategory(reverted);
+        } finally {
+            setSavingCategoryConfidence(false);
+        }
+    };
+
+    useEffect(() => {
+        if (tieneAccesoConfianza() && productCategories.length === 0 && !loadingCategories) {
+            loadProductCategories();
+        }
+    }, [usuario]);
 
     /**
      * Carga las tiendas oficiales del usuario
@@ -1033,25 +1078,19 @@ const MostrarConfiguracion = () => {
 
 
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                        {/* Primera y segunda sección en contenedor flexible */}
-                            <Box sx={{
-                                display: 'flex',
-                                flexDirection: { xs: 'column', md: 'row' },
-                                gap: 3
-                            }}>
-                                {/* Primera sección: Respuestas Automáticas */}
-                                <Paper
-                                    elevation={0}
-                                    sx={{
-                                        p: 3,
-                                        flex: { xs: '1', md: '1' },
-                                        width: { xs: '100%', md: 'calc(50% - 12px)' },
-                                        minHeight: 280,
-                                        borderRadius: 2,
-                                        border: '1px solid',
-                                        borderColor: 'divider',
-                                    }}
-                                >
+                        {/* Respuestas Automáticas */}
+                        <Paper
+                            data-tour="config-respuestas-auto"
+                            elevation={0}
+                            sx={{
+                                p: 3,
+                                width: '100%',
+                                minHeight: 280,
+                                borderRadius: 2,
+                                border: '1px solid',
+                                borderColor: 'divider',
+                            }}
+                        >
                                     <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                         Respuestas Automáticas
                                     </Typography>
@@ -1088,103 +1127,273 @@ const MostrarConfiguracion = () => {
                                                 </Box>
                                             }
                                         />
-                                        {/* Mostrar configuración de retardo solo para usuarios autorizados */}
-                                        {checked && tieneAccesoProgramacionHoraria() && (
-                                            <Box sx={{ mt: 3, pl: 4 }}>
-                                                <Typography variant="subtitle1" gutterBottom>
-                                                    Configuración de retardo de respuesta
-                                                </Typography>
-                                                <Typography variant="body2" gutterBottom>
-                                                    Añade un retardo a las respuestas automáticas para que no parezcan generadas por un bot.
-                                                </Typography>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1 }}>
-                                                    <FormControlLabel
-                                                        control={
-                                                            <Switch
-                                                                color="primary"
-                                                                checked={responseDelayEnabled}
-                                                                onChange={(e) => setResponseDelayEnabled(e.target.checked)}
-                                                            />
-                                                        }
-                                                        label="Activar retardo"
-                                                    />
-                                                    {responseDelayEnabled && (
-                                                        <>
-                                                            <TextField
-                                                                label="Tiempo"
-                                                                type="number"
-                                                                size="small"
-                                                                value={responseDelaySeconds}
-                                                                onChange={(e) => {
-                                                                    const value = Math.min(Math.max(parseInt(e.target.value) || 0, 0), 900);
-                                                                    setResponseDelaySeconds(value);
-                                                                }}
-                                                                inputProps={{ min: 0, max: 900 }}
-                                                                sx={{ width: '100px' }}
-                                                            />
-                                                            <Typography variant="body2">
-                                                                segundos (máx. 900s / 15 min)
-                                                            </Typography>
+                                        {/* Configuración de retardo: siempre visible, bloqueada sin plan PLUS */}
+                                        {checked && (
+                                            <Box sx={{ mt: 3 }}>
+                                                {!tieneAccesoProgramacionHoraria() && (
+                                                    <Alert
+                                                        icon={<LockIcon fontSize="inherit" />}
+                                                        action={
                                                             <Button
-                                                                variant="contained"
                                                                 size="small"
-                                                                onClick={handleResponseDelayChange}
+                                                                variant="outlined"
+                                                                onClick={() => navigate('/app/cuenta')}
+                                                                sx={{ color: 'warning.main', borderColor: alpha(theme.palette.warning.main, 0.4) }}
                                                             >
-                                                                Guardar
+                                                                Mejorar plan
                                                             </Button>
-                                                        </>
+                                                        }
+                                                        sx={{
+                                                            mb: 2,
+                                                            borderRadius: 0,
+                                                            bgcolor: alpha(theme.palette.warning.main, 0.08),
+                                                            border: `1px solid ${alpha(theme.palette.warning.main, 0.15)}`,
+                                                            '& .MuiAlert-icon': { color: 'warning.main' },
+                                                        }}
+                                                    >
+                                                        Requiere plan Plus o superior.
+                                                    </Alert>
+                                                )}
+                                                <Box data-tour="config-retardo" sx={!tieneAccesoProgramacionHoraria() ? { opacity: 0.4, pointerEvents: 'none' } : {}}>
+                                                    <Typography variant="subtitle1" gutterBottom>
+                                                        Configuración de retardo de respuesta
+                                                    </Typography>
+                                                    <Typography variant="body2" gutterBottom>
+                                                        Añade un retardo a las respuestas automáticas para que no parezcan generadas por un bot.
+                                                    </Typography>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1 }}>
+                                                        <FormControlLabel
+                                                            control={
+                                                                <Switch
+                                                                    color="primary"
+                                                                    checked={responseDelayEnabled}
+                                                                    onChange={(e) => setResponseDelayEnabled(e.target.checked)}
+                                                                    disabled={!tieneAccesoProgramacionHoraria()}
+                                                                />
+                                                            }
+                                                            label="Activar retardo"
+                                                        />
+                                                        {responseDelayEnabled && (
+                                                            <>
+                                                                <TextField
+                                                                    label="Tiempo"
+                                                                    type="number"
+                                                                    size="small"
+                                                                    value={responseDelaySeconds}
+                                                                    onChange={(e) => {
+                                                                        const value = Math.min(Math.max(parseInt(e.target.value) || 0, 0), 900);
+                                                                        setResponseDelaySeconds(value);
+                                                                    }}
+                                                                    inputProps={{ min: 0, max: 900 }}
+                                                                    sx={{ width: '100px' }}
+                                                                />
+                                                                <Typography variant="body2">
+                                                                    segundos (máx. 900s / 15 min)
+                                                                </Typography>
+                                                                <Button
+                                                                    variant="contained"
+                                                                    size="small"
+                                                                    onClick={handleResponseDelayChange}
+                                                                    disabled={savingDelay}
+                                                                >
+                                                                    {savingDelay ? 'Guardando...' : 'Guardar'}
+                                                                </Button>
+                                                            </>
+                                                        )}
+                                                    </Box>
+                                                    {responseDelayEnabled && responseDelaySeconds > 0 && (
+                                                        <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'info.main' }}>
+                                                            Las respuestas automáticas se enviarán con un retardo de {responseDelaySeconds} segundos
+                                                            ({Math.floor(responseDelaySeconds / 60)}m {responseDelaySeconds % 60}s)
+                                                        </Typography>
+                                                    )}
+                                                    {delayFeedback && (
+                                                        <Alert severity={delayFeedback.type} sx={{ mt: 1.5 }} onClose={() => setDelayFeedback(null)}>
+                                                            {delayFeedback.msg}
+                                                        </Alert>
                                                     )}
                                                 </Box>
-                                                {responseDelayEnabled && responseDelaySeconds > 0 && (
-                                                    <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'info.main' }}>
-                                                        Las respuestas automáticas se enviarán con un retardo de {responseDelaySeconds} segundos
-                                                        ({Math.floor(responseDelaySeconds / 60)}m {responseDelaySeconds % 60}s)
-                                                    </Typography>
-                                                )}
-                                            </Box>
-                                        )}
+                                                <Divider sx={{ mt: 3, mb: 2 }} />
+                                                <Box sx={{ mt: 1 }}>
+                                                    {!tieneAccesoConfianza() && (
+                                                        <Alert
+                                                            icon={<LockIcon fontSize="inherit" />}
+                                                            action={
+                                                                <Button
+                                                                    size="small"
+                                                                    variant="outlined"
+                                                                    onClick={() => navigate('/app/cuenta')}
+                                                                    sx={{ color: 'warning.main', borderColor: alpha(theme.palette.warning.main, 0.4) }}
+                                                                >
+                                                                    Mejorar plan
+                                                                </Button>
+                                                            }
+                                                            sx={{
+                                                                mb: 2,
+                                                                borderRadius: 0,
+                                                                bgcolor: alpha(theme.palette.warning.main, 0.08),
+                                                                border: `1px solid ${alpha(theme.palette.warning.main, 0.15)}`,
+                                                                '& .MuiAlert-icon': { color: 'warning.main' },
+                                                            }}
+                                                        >
+                                                            Requiere plan Plus o superior.
+                                                        </Alert>
+                                                    )}
+                                                <Box data-tour="config-confianza" sx={!tieneAccesoConfianza() ? { opacity: 0.4, pointerEvents: 'none' } : {}}>
+                                                    <Typography variant="subtitle1" gutterBottom>
+                                                        Control de confianza en respuestas
+                                                        </Typography>
+                                                        <Typography variant="body2" gutterBottom>
+                                                            Cuando está activado, si la IA no encuentra información suficiente para responder, la pregunta queda pendiente para revisión humana en lugar de enviar una respuesta genérica.
+                                                        </Typography>
+                                                        <FormControlLabel
+                                                            control={
+                                                                <Switch
+                                                                    color="primary"
+                                                                    checked={requireRagOrConfidence}
+                                                                    onChange={handleRequireRagOrConfidenceChange}
+                                                                    disabled={!tieneAccesoConfianza()}
+                                                                />
+                                                            }
+                                                            label={
+                                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                    <span>Solo responder si hay información suficiente</span>
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        sx={{
+                                                                            fontWeight: 'medium',
+                                                                            color: requireRagOrConfidence ? 'warning.main' : 'text.secondary',
+                                                                            bgcolor: requireRagOrConfidence ? alpha(theme.palette.warning.main, 0.15) : 'action.hover',
+                                                                            px: 1,
+                                                                            py: 0.25,
+                                                                            borderRadius: 1
+                                                                        }}
+                                                                    >
+                                                                        {requireRagOrConfidence ? 'ACTIVADO' : 'DESACTIVADO'}
+                                                                    </Typography>
+                                                                </Box>
+                                                            }
+                                                        />
+                                                    {productCategories.length > 0 && (
+                                                        <Box sx={{ mt: 2 }}>
+                                                            <Accordion
+                                                                defaultExpanded={false}
+                                                                sx={{
+                                                                    '&:before': { display: 'none' },
+                                                                    boxShadow: 'none',
+                                                                    border: '1px solid',
+                                                                    borderColor: 'divider',
+                                                                    borderRadius: 1,
+                                                                }}
+                                                            >
+                                                                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                                                                    <Box>
+                                                                        <Typography variant="subtitle2">
+                                                                            Control por categoria ({productCategories.length})
+                                                                        </Typography>
+                                                                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                                            El switch de arriba aplica a TODAS las categorias. Aca podes hacer excepciones: activa el control solo en las categorias que necesitan respuestas precisas (ej: electronicos) y deja el resto sin restricciones. Si no tocas el switch de una categoria, se comporta como dice el switch de arriba.
+                                                                        </Typography>
+                                                                    </Box>
+                                                                </AccordionSummary>
+                                                                <AccordionDetails sx={{ pt: 0 }}>
+                                                                    <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 260 }}>
+                                                                        <Table size="small" stickyHeader>
+                                                                            <TableHead>
+                                                                                <TableRow>
+                                                                                    <TableCell sx={{ fontWeight: 600 }}>Categoria</TableCell>
+                                                                                    <TableCell align="center" sx={{ fontWeight: 600 }}>Productos</TableCell>
+                                                                                    <TableCell align="center" sx={{ fontWeight: 600 }}>Confianza</TableCell>
+                                                                                </TableRow>
+                                                                            </TableHead>
+                                                                            <TableBody>
+                                                                                {productCategories.map(cat => (
+                                                                                    <TableRow key={cat.category_id} hover>
+                                                                                        <TableCell>
+                                                                                            <Typography variant="body2" fontWeight={500} noWrap>
+                                                                                                {cat.name || cat.category_id}
+                                                                                            </Typography>
+                                                                                            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+                                                                                                {cat.category_id}
+                                                                                            </Typography>
+                                                                                        </TableCell>
+                                                                                        <TableCell align="center" sx={{ fontSize: '0.8rem' }}>
+                                                                                            {cat.product_count}
+                                                                                        </TableCell>
+                                                                                        <TableCell align="center">
+                                                                                            <Switch
+                                                                                                size="small"
+                                                                                                color="primary"
+                                                                                                checked={confidenceByCategory[cat.category_id] === true}
+                                                                                                onChange={(e) => handleCategoryConfidenceToggle(cat.category_id, e.target.checked)}
+                                                                                                disabled={savingCategoryConfidence}
+                                                                                            />
+                                                                                        </TableCell>
+                                                                                    </TableRow>
+                                                                                ))}
+                                                                            </TableBody>
+                                                                        </Table>
+                                                                    </TableContainer>
+                                                                    {savingCategoryConfidence && (
+                                                                        <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block' }}>
+                                                                            Guardando...
+                                                                        </Typography>
+                                                                    )}
+                                                                </AccordionDetails>
+                                                            </Accordion>
+                                                        </Box>
+                                                    )}
+                                                    {tieneAccesoConfianza() && productCategories.length === 0 && !loadingCategories && (
+                                                        <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                                                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                                No se encontraron categorias. Actualiza tus productos desde la seccion Documentos para ver las categorias disponibles.
+                                                            </Typography>
+                                                        </Box>
+                                                    )}
+                                                    {loadingCategories && (
+                                                        <Box sx={{ mt: 2 }}>
+                                                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                                Cargando categorias...
+                                                            </Typography>
+                                                        </Box>
+                                                    )}
+                                                    </Box>
+                                                </Box>
+                                    </Box>
+                                )}
+
                                     </FormGroup>
                                 </Paper>
 
-                                {/* Segunda sección: Tema de la Interfaz */}
-                                <Paper
-                                    elevation={0}
+                        {/* Programación Horaria del Bot */}
+                        <Box sx={{ mb: 3 }}>
+                            {!tieneAccesoProgramacionHoraria() && (
+                                <Alert
+                                    icon={<LockIcon fontSize="inherit" />}
+                                    action={
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            onClick={() => navigate('/app/cuenta')}
+                                            sx={{ color: 'warning.main', borderColor: alpha(theme.palette.warning.main, 0.4) }}
+                                        >
+                                            Mejorar plan
+                                        </Button>
+                                    }
                                     sx={{
-                                        p: 3,
-                                        flex: { xs: '1', md: '1' },
-                                        width: { xs: '100%', md: 'calc(50% - 12px)' },
-                                        minHeight: 280,
-                                        borderRadius: 2,
-                                        border: '1px solid',
-                                        borderColor: 'divider',
+                                        mb: 2,
+                                        borderRadius: 0,
+                                        bgcolor: alpha(theme.palette.warning.main, 0.08),
+                                        border: `1px solid ${alpha(theme.palette.warning.main, 0.15)}`,
+                                        '& .MuiAlert-icon': { color: 'warning.main' },
                                     }}
                                 >
-                                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
-                                        Tema de la Interfaz
-                                    </Typography>
-                                    <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
-                                        Selecciona el tema de la interfaz.
-                                    </Typography>
-                                    <FormGroup>
-                                        <FormControlLabel
-                                            control={
-                                                <Switch
-                                                    color="primary"
-                                                    checked={theme.palette.mode === 'dark'}
-                                                    onChange={handleUserTheme}
-                                                    inputProps={{ 'aria-label': 'controlled' }}
-                                                />
-                                            }
-                                            label="Tema Oscuro"
-                                        />
-                                    </FormGroup>
-                                </Paper>
-                            </Box>
-
-                        {/* Tercera sección: Programación Horaria del Bot */}
-                        {tieneAccesoProgramacionHoraria() && (
-                            <Box>
+                                    Requiere plan Plus o superior.
+                                </Alert>
+                            )}
+                            <Box sx={!tieneAccesoProgramacionHoraria() ? { opacity: 0.4, pointerEvents: 'none' } : {}}>
                                 <Paper
+                                    data-tour="config-programacion"
                                     elevation={0}
                                     sx={{ p: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
                                 >
@@ -1306,7 +1515,7 @@ const MostrarConfiguracion = () => {
                                         </AccordionDetails>
                                     </Accordion>
 
-                                    <Box sx={{ px: 4, pb: 3, flex: 1 }}>
+                                    <Box sx={{ pb: 3, flex: 1 }}>
                                         <FormGroup>
                                             <FormControlLabel
                                                 control={
@@ -1483,7 +1692,7 @@ const MostrarConfiguracion = () => {
                                                                                                             >
                                                                                                                 {slot.botEnabled ? 'ACTIVO' : 'INACTIVO'}
                                                                                                             </Typography>
-                                                                                                        </Box>
+                                                </Box>
                                                                                                     </TableCell>
                                                                                                     <TableCell align="center">
                                                                                                         <IconButton
@@ -1620,15 +1829,40 @@ const MostrarConfiguracion = () => {
                                     </Alert>
                                 )}
                             </Box>
-                        )}
+                            </Box>
 
-                        {/* NUEVA SECCIÓN: Tiendas Oficiales - Solo para usuarios autorizados */}
-                        {tieneAccesoProgramacionHoraria() && (
-                            <Paper elevation={0} sx={{ p: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
-                                    Tiendas Oficiales
-                                </Typography>
-                                <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                        {/* Tiendas Oficiales */}
+                        <Box sx={{ mb: 3 }}>
+                            {!tieneAccesoProgramacionHoraria() && (
+                                <Alert
+                                    icon={<LockIcon fontSize="inherit" />}
+                                    action={
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            onClick={() => navigate('/app/cuenta')}
+                                            sx={{ color: 'warning.main', borderColor: alpha(theme.palette.warning.main, 0.4) }}
+                                        >
+                                            Mejorar plan
+                                        </Button>
+                                    }
+                                    sx={{
+                                        mb: 2,
+                                        borderRadius: 0,
+                                        bgcolor: alpha(theme.palette.warning.main, 0.08),
+                                        border: `1px solid ${alpha(theme.palette.warning.main, 0.15)}`,
+                                        '& .MuiAlert-icon': { color: 'warning.main' },
+                                    }}
+                                >
+                                    Requiere plan Plus o superior.
+                                </Alert>
+                            )}
+                            <Box sx={!tieneAccesoProgramacionHoraria() ? { opacity: 0.4, pointerEvents: 'none' } : {}}>
+                                <Paper data-tour="config-tiendas" elevation={0} sx={{ p: 3, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                    <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                        Tiendas Oficiales
+                                    </Typography>
+                                    <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
                                     Configura saludos personalizados para cada una de tus tiendas oficiales en MercadoLibre.
                                     Si no tienes tiendas oficiales, esta sección estará vacía.
                                 </Typography>
@@ -1810,11 +2044,12 @@ const MostrarConfiguracion = () => {
                                     </Box>
                                 )}
                             </Paper>
-                        )}
+                            </Box>
+                        </Box>
 
                         {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
                         <>
-                            <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                            <Paper data-tour="config-prompts" elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Instrucciones para preguntas relacionadas con el precio (1000 caracteres como máximo)
                                 </Typography>
@@ -1948,8 +2183,17 @@ const MostrarConfiguracion = () => {
                                     helperText={textoEnvio.length > 1000 ? `Caracteres: ${textoEnvio.length}. Ingrese como máximo 1000 caracteres` : ''}
                                     sx={{ mt: 1 }}
                                 />
-                                {/* Nuevos campos específicos por tipo de envío: solo disponibles para usuarios autorizados */}
-                                {tieneAccesoProgramacionHoraria() && (
+                                {/* Nuevos campos específicos por tipo de envío: siempre visibles */}
+                                <Box data-tour="config-envios-tipo" sx={!tieneAccesoProgramacionHoraria() ? { opacity: 0.4, pointerEvents: 'none' } : {}}>
+                                    {!tieneAccesoProgramacionHoraria() && (
+                                        <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1, color: 'warning.main' }}>
+                                            <LockIcon fontSize="inherit" />
+                                            Requiere plan Plus —{' '}
+                                            <Button size="small" sx={{ textTransform: 'none', p: 0, minWidth: 'auto', fontSize: 'inherit' }} onClick={() => navigate('/app/cuenta')}>
+                                                mejorar plan
+                                            </Button>
+                                        </Typography>
+                                    )}
                                     <Box sx={{ px: 2, pb: 1 }}>
                                         <Typography variant="subtitle1" sx={{ mt: 1, mb: 1 }}>Instrucciones específicas por tipo de envío</Typography>
                                         <Grid container spacing={2}>
@@ -2030,7 +2274,7 @@ const MostrarConfiguracion = () => {
                                             </Grid>
                                         </Grid>
                                     </Box>
-                                )}
+                                </Box>
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     {!editarPromptEnvio ? (
                                         <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleEditarPromptEnvio}>
@@ -2128,7 +2372,7 @@ const MostrarConfiguracion = () => {
 
                             {/* Mensaje automático post-venta */}
                             <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                <Typography data-tour="config-postventa" variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Mensaje automático post-venta (350 caracteres como máximo)
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
@@ -2167,7 +2411,7 @@ const MostrarConfiguracion = () => {
                             </Paper>
 
                             <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                                <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
+                                <Typography data-tour="config-prueba" variant="h5" fontWeight={700} color={'primary'} gutterBottom>
                                     Prueba tu configuración
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
