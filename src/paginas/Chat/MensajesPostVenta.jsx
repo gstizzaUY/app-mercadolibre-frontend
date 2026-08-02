@@ -1295,7 +1295,7 @@ const MensajesPostVenta = () => {
                         {(selectedConversation.item?.secure_thumbnail || selectedConversation.sales[0]?.item?.secure_thumbnail) && (
                             <Box 
                                 component="img"
-                                src={selectedConversation.item.secure_thumbnail || selectedConversation.sales[0]?.item?.secure_thumbnail} 
+                                src={(selectedConversation.item.secure_thumbnail || selectedConversation.sales[0]?.item?.secure_thumbnail).replace(/^http:\/\//, 'https://')} 
                                 alt=""
                                 sx={{ width: '100%', maxHeight: 100, borderRadius: 1, objectFit: 'contain', mb: 1.5, bgcolor: 'background.default' }}
                             />

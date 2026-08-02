@@ -618,7 +618,7 @@ const PreguntasPreVenta = () => {
                                     {selectedConversation.item?.secure_thumbnail && (
                                         <Box 
                                             component="img"
-                                            src={selectedConversation.item.secure_thumbnail} 
+                                            src={selectedConversation.item.secure_thumbnail.replace(/^http:\/\//, 'https://')} 
                                             alt={selectedConversation.item.title}
                                             sx={{ width: 50, height: 50, borderRadius: 1, objectFit: 'contain' }}
                                         />
@@ -981,7 +981,7 @@ const PreguntasPreVenta = () => {
                                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 2, bgcolor: 'background.default' }}>
                                     <Box 
                                         component="img"
-                                        src={selectedConversation.item.secure_thumbnail} 
+                                        src={selectedConversation.item.secure_thumbnail.replace(/^http:\/\//, 'https://')} 
                                         alt={selectedConversation.item.title}
                                         sx={{ maxHeight: 70, objectFit: 'contain' }}
                                     />

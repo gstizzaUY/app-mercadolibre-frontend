@@ -543,7 +543,7 @@ const MostrarProductsDocs = () => {
             size: 70,
             Cell: ({ row }) => (
                 <img
-                    src={row.original.thumbnail}
+                    src={(row.original.secure_thumbnail || row.original.thumbnail || '').replace(/^http:\/\//, 'https://')}
                     alt={row.original.title}
                     style={{
                         width: '50px',
