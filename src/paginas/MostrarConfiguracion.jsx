@@ -30,6 +30,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import { hasAccess } from '../utils/planUtils';
+import PlanGuard from '../components/PlanGuard';
 
 /**
  * Componente principal para mostrar y gestionar la configuración del usuario
@@ -2640,6 +2641,7 @@ const MostrarConfiguracion = () => {
                 </>)}
 
                 {activeConfigTab === 1 && (
+                    <PlanGuard requiredPlan="MAX">
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         {postVentaAlerta && (
                             <Alert severity={postVentaAlerta.tipo} onClose={() => setPostVentaAlerta(null)}>
@@ -2829,6 +2831,7 @@ const MostrarConfiguracion = () => {
                             </Box>
                         </Paper>
                     </Box>
+                    </PlanGuard>
                 )}
 
                 </Container>

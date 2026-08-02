@@ -16,7 +16,6 @@
     "@emotion/styled": "^11.14.0",
     "@mui/icons-material": "^5.14.14",
     "@mui/material": "^5.15.14",
-    "@mui/system": "^7.0.1",
     "@mui/x-date-pickers": "^7.28.3",
     "axios": "^1.4.0",
     "buffer": "^6.0.3",

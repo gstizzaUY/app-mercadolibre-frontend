@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
+import PlanGuard from '../components/PlanGuard';
 import {
     Box,
     Button,
@@ -2490,11 +2491,12 @@ const MostrarProductsDocsV2 = () => {
 
                 {/* Panel de documentos post-venta */}
                 {activeTab === 3 && (
-                    <>
-                        <Box sx={{ mb: 3 }}>
-                            <Typography variant="h6">Documentos Post-Venta</Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                Documentos para la IA post-venta. La IA usará esta información para responder consultas de compradores sobre envíos, garantía, devoluciones, etc.
+                    <PlanGuard requiredPlan="MAX">
+                        <>
+                            <Box sx={{ mb: 3 }}>
+                                <Typography variant="h6">Documentos Post-Venta</Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                    Documentos para la IA post-venta. La IA usará esta información para responder consultas de compradores sobre envíos, garantía, devoluciones, etc.
                             </Typography>
                         </Box>
 
@@ -2684,7 +2686,8 @@ const MostrarProductsDocsV2 = () => {
                                 )}
                             </Box>
                         </Paper>
-                    </>
+                        </>
+                    </PlanGuard>
                 )}
 
                 {/* Diálogo para subida de archivos (productos) */}
