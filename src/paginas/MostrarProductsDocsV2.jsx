@@ -231,13 +231,11 @@ const MostrarProductsDocsV2 = () => {
                 return;
             }
 
-            console.log('Cargando categorías para el vendedor:', sellerId);
 
             // ✅ OPTIMIZACIÓN: Usar productos del estado en lugar de hacer petición duplicada
             const productsArray = productsToUse || products;
             
             if (!productsArray || productsArray.length === 0) {
-                console.log('⚠️ No hay productos cargados aún para extraer categorías');
                 setCategoryError('Cargando productos primero...');
                 setLoadingCategories(false);
                 return;
@@ -262,7 +260,6 @@ const MostrarProductsDocsV2 = () => {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
-                console.log('Respuesta de categorías con documentos:', apiResponse);
 
                 // Procesar categorías con documentos y agregarlas al mapa si no existen
                 let extractedData = [];
@@ -346,7 +343,6 @@ const MostrarProductsDocsV2 = () => {
                     if (data && data.name) {
                         // Usar el display_name si está disponible, o crear uno personalizado
                         enhancedCategoryMap[categoryId] = data.display_name || `${data.name} - ${categoryId}`;
-                        console.log(`Categoría ${categoryId} → ${data.name}`);
                     }
                 } catch (error) {
                     console.warn(`No se pudo obtener el nombre de la categoría ${categoryId}:`, error.message);
@@ -356,7 +352,6 @@ const MostrarProductsDocsV2 = () => {
 
             // PASO 4: ORDENAR CATEGORÍAS ALFABÉTICAMENTE POR NOMBRE
             if (hasCategories) {
-                console.log(`Total de categorías disponibles: ${categoryIds.length}`);
 
                 // Ordenar categorías alfabéticamente por su nombre
                 const sortedCategoryIds = categoryIds.sort((a, b) => {
@@ -403,24 +398,14 @@ const MostrarProductsDocsV2 = () => {
                 setLoading(true);
                 const token = localStorage.getItem('token');
 
-                console.log('🔄 Cargando productos y documentos (primeros 100)...');
 
                 // ✅ NUEVO: Obtener solo primeros 100 productos
                 const { data: productsData } = await clienteAxios.get(`/products/${usuario._id}?limit=100&offset=0`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
-                console.log(`📦 Productos recibidos: ${productsData.products?.length || 0}`, {
-                    total: productsData.total,
-                    totalScanned: productsData.totalScanned,
-                    hasMore: productsData.hasMore,
-                    fromCache: productsData.fromCache,
-                    stats: productsData.stats
-                });
-
                 // ✅ Mostrar mensaje si viene del caché (más rápido)
                 if (productsData.fromCache) {
-                    console.log('⚡ Productos cargados desde CACHÉ (rápido)');
                     setLoadingFromCache(true);
                     // Guardar fecha de última actualización si viene del backend
                     if (productsData.lastUpdated) {
@@ -438,12 +423,10 @@ const MostrarProductsDocsV2 = () => {
                         
                         // Detectar si se están obteniendo productos faltantes
                         if (productsData.fetchingMissing) {
-                            console.log(`🔄 Obteniendo ${productsData.missingProducts} productos faltantes en background...`);
                             setFetchingMissing(true);
                         }
                     }
                 } else {
-                    console.log('🌐 Productos cargados desde MercadoLibre API');
                     setLoadingFromCache(false);
                     // Actualizar fecha cuando se carga desde la API
                     setLastUpdated(new Date());
@@ -453,7 +436,6 @@ const MostrarProductsDocsV2 = () => {
                 // Guardar estadísticas para mostrar en la UI
                 if (productsData.stats) {
                     setProductStats(productsData.stats);
-                    console.log('📊 Estadísticas detalladas:', productsData.stats);
                 }
                 
                 // ✅ NUEVO: Guardar info de paginación
@@ -467,15 +449,12 @@ const MostrarProductsDocsV2 = () => {
                     console.time('⏱️ Carga de documentos');
                     const sellerId = usuario.mercadolibre?.user?.user_id;
                     
-                    console.log(`📄 Obteniendo documentos de productos para ${productsData.products?.length || 0} productos...`);
-                    console.log(`📄 Seller ID: ${sellerId}`);
                     
                     // ✅ Solo obtener documentos de nivel 'product' - no necesitamos globales/categoría en esta vista
                     const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}?level=product`, {
                         headers: { 'Authorization': `Bearer ${token}` }
                     });
                     
-                    console.log(`📄 Documentos recibidos: ${documentsData?.length || 0}`);
                     console.timeEnd('⏱️ Carga de documentos');
 
                     // ✅ OPTIMIZACIÓN: Crear mapa de documentos por producto (más rápido que filter)
@@ -489,7 +468,6 @@ const MostrarProductsDocsV2 = () => {
                         }
                     });
                     console.timeEnd('⏱️ Mapeo de documentos');
-                    console.log(`📊 Productos con documentos: ${Object.keys(docsByProduct).length}`);
                 } catch (docError) {
                     console.error('❌ Error al cargar documentos (los productos se mostrarán sin documentos):', docError);
                     console.error('❌ Detalles:', docError.response?.data || docError.message);
@@ -513,7 +491,6 @@ const MostrarProductsDocsV2 = () => {
                 });
                 console.timeEnd('⏱️ Procesamiento de productos');
 
-                console.log(`✅ ${sortedProducts.length} productos listos para mostrar`);
 
                 setProducts(sortedProducts);
                 setFilteredProducts(sortedProducts);
@@ -545,15 +522,11 @@ const MostrarProductsDocsV2 = () => {
             const token = localStorage.getItem('token');
             const currentOffset = products.length;
             
-            console.log(`🔄 Auto-cargando más productos desde offset ${currentOffset}...`);
 
             const { data: moreProductsData } = await clienteAxios.get(
                 `/products/${usuario._id}?limit=100&offset=${currentOffset}`,
                 { headers: { 'Authorization': `Bearer ${token}` } }
             );
-
-            console.log(`✅ Productos adicionales recibidos: ${moreProductsData.products?.length || 0}`, 
-                moreProductsData.fromCache ? '⚡ (desde CACHÉ - rápido)' : '🌐 (desde API MercadoLibre)');
 
             if (moreProductsData.products?.length > 0) {
                 // Obtener documentos para los nuevos productos
@@ -600,7 +573,6 @@ const MostrarProductsDocsV2 = () => {
                 setHasMoreProducts(moreProductsData.hasMore || false);
                 setProductsLoaded(updatedProducts.length);
                 
-                console.log(`✅ Total productos: ${updatedProducts.length}/${totalScanned}`);
             } else {
                 setHasMoreProducts(false);
             }
@@ -634,7 +606,6 @@ const MostrarProductsDocsV2 = () => {
             // Calcular offset basado en productos ya cargados
             const currentOffset = products.length;
             
-            console.log(`📦 Cargando más productos desde offset ${currentOffset}...`);
 
             // Cargar siguientes 100 productos
             const { data: moreProductsData } = await clienteAxios.get(
@@ -642,7 +613,6 @@ const MostrarProductsDocsV2 = () => {
                 { headers: { 'Authorization': `Bearer ${token}` } }
             );
 
-            console.log(`📦 Productos adicionales recibidos: ${moreProductsData.products?.length || 0}`);
 
             // Obtener documentos para los nuevos productos
             const sellerId = usuario.mercadolibre?.user?.user_id;
@@ -680,7 +650,6 @@ const MostrarProductsDocsV2 = () => {
             setHasMoreProducts(moreProductsData.hasMore || false);
             setProductsLoaded(updatedProducts.length);
             
-            console.log(`✅ Total productos cargados: ${updatedProducts.length}/${totalScanned}`);
         } catch (error) {
             console.error('❌ Error al cargar más productos:', error);
             alert(`Error al cargar más productos: ${error.response?.data?.message || error.message}`);
@@ -926,13 +895,11 @@ const MostrarProductsDocsV2 = () => {
             const token = localStorage.getItem('token');
             const sellerId = usuario.mercadolibre?.user?.user_id;
 
-            console.log(`Solicitando documentos para categoría ${categoryId} del vendedor ${sellerId}`);
 
             const { data } = await clienteAxios.get(`/v2/documents/category/${sellerId}/${categoryId}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            console.log('Documentos de categoría recibidos:', data);
 
             // Asegurar que todos los documentos tienen la estructura correcta
             const formattedDocs = Array.isArray(data) ? data.map(doc => ({
@@ -941,7 +908,6 @@ const MostrarProductsDocsV2 = () => {
                 upload_date: doc.upload_date || new Date().toISOString()
             })) : [];
 
-            console.log('Documentos de categoría formateados:', formattedDocs);
             setCategoryDocuments(formattedDocs);
         } catch (error) {
             console.error(`Error al cargar documentos de categoría ${categoryId}:`, error);
@@ -1151,7 +1117,6 @@ const MostrarProductsDocsV2 = () => {
                         }
                     });
 
-                    console.log("Documento subido exitosamente:", response.data);
 
                     // Asegurar que la respuesta incluya el nombre del documento
                     if (response.data) {
@@ -1217,7 +1182,6 @@ const MostrarProductsDocsV2 = () => {
             // Si no hay nombre en la respuesta del servidor, usar el nombre original del archivo
             if (!documentName && fileNames && fileNames[index]) {
                 documentName = fileNames[index];
-                console.log(`Usando nombre de archivo original: ${documentName}`);
             }
 
             // Si aún así no hay nombre, usar un valor por defecto
@@ -1236,7 +1200,6 @@ const MostrarProductsDocsV2 = () => {
             };
         });
 
-        console.log(`Actualizando documentos de nivel ${level} localmente:`, formattedDocs);
 
         // Actualizar según nivel (solo para pre-venta; post-venta se agrega al final)
         if (activeTab !== 3) {
@@ -1257,7 +1220,6 @@ const MostrarProductsDocsV2 = () => {
 
                 // También actualizar la vista actual si es necesario
                 if (activeTab === 1) {
-                    console.log('Actualizando vista de categoría tras subida');
                 }
             } else if (level === 'global') {
                 setGlobalDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
@@ -1322,23 +1284,15 @@ const MostrarProductsDocsV2 = () => {
             
             const token = localStorage.getItem('token');
             
-            console.log('🔄 Iniciando actualización completa de productos...');
             
             // ✅ POST a refresh ahora devuelve TODOS los productos actualizados
             const { data: refreshData } = await clienteAxios.post(`/products/refresh/${usuario._id}`, {}, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            console.log(`✅ Productos actualizados: ${refreshData.products?.length || 0}`, {
-                total: refreshData.total,
-                totalScanned: refreshData.totalScanned,
-                stats: refreshData.stats
-            });
-
             // Guardar estadísticas
             if (refreshData.stats) {
                 setProductStats(refreshData.stats);
-                console.log('📊 Estadísticas actualizadas:', refreshData.stats);
             }
             
             // ✅ Actualizar info de paginación
@@ -1354,18 +1308,16 @@ const MostrarProductsDocsV2 = () => {
             // ✅ CARGAR DOCUMENTOS (con manejo de errores independiente)
             let docsByProduct = {};
             try {
-                console.log('📄 Cargando documentos de productos...');
                 const sellerId = usuario.mercadolibre?.user?.user_id;
                 
                 console.time('⏱️ Carga de documentos');
-                console.log(`📄 Seller ID: ${sellerId}`);
+                
                 
                 // ✅ Solo obtener documentos de nivel 'product' para mejor performance
                 const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}?level=product`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 console.timeEnd('⏱️ Carga de documentos');
-                console.log(`📄 ${documentsData?.length || 0} documentos obtenidos`);
 
                 // Crear mapa de documentos por producto
                 console.time('⏱️ Mapeo de documentos');
@@ -1378,7 +1330,6 @@ const MostrarProductsDocsV2 = () => {
                     }
                 });
                 console.timeEnd('⏱️ Mapeo de documentos');
-                console.log(`📊 ${Object.keys(docsByProduct).length} productos tienen documentos asociados`);
             } catch (docError) {
                 console.error('❌ Error al cargar documentos (los productos se mostrarán sin documentos):', docError);
                 console.error('❌ Detalles:', docError.response?.data || docError.message);
@@ -1477,7 +1428,6 @@ const MostrarProductsDocsV2 = () => {
         };
 
         fetchProductsAndDocuments();
-        console.log('Importación completada:', results);
     };
 
     // Obtener ícono según tipo de documento

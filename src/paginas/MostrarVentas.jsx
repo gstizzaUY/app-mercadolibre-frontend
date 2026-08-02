@@ -111,9 +111,6 @@ const MostrarVentas = () => {
                     return;
                 }
     
-                console.log('🚀 Cargando ventas para usuario:', usuario._id);
-                console.log('⏱️ Inicio de petición:', new Date().toLocaleTimeString());
-                
                 const startTime = Date.now();
                 const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
                     headers: { 'Authorization': `Bearer ${token}` },
@@ -121,13 +118,10 @@ const MostrarVentas = () => {
                 });
                 
                 const requestTime = Date.now() - startTime;
-                console.log(`✅ Ventas recibidas del servidor en ${requestTime}ms:`, data);
-                console.log('⏱️ Fin de petición:', new Date().toLocaleTimeString());
                 
                 const salesData = data || [];
                 setSales(salesData);
                 
-                console.log(`📊 Total ventas: ${salesData.length}`);
             } catch (error) {
                 const requestTime = Date.now() - (error.config?.startTime || 0);
                 console.error(`❌ Error al cargar ventas después de ${requestTime}ms:`, error);
@@ -169,11 +163,9 @@ const MostrarVentas = () => {
     // Configurar socket en un useEffect separado
     useEffect(() => {
         if (!usuario._id || !usuario.mercadolibre?.user?.user_id) {
-            console.log('Usuario no válido para socket, saltando conexión');
             return;
         }
 
-        console.log('Configurando socket para usuario:', usuario._id);
         const socket = io(import.meta.env.VITE_BACKEND_URL, {
             transports: ["websocket"], // Forzar WebSocket
             auth: {
@@ -182,11 +174,9 @@ const MostrarVentas = () => {
         });
     
         socket.on('connect', () => {
-            console.log("✅ Conectado al servidor de ventas via WebSocket");
         });
     
         socket.on('sales', (updatedSales) => {
-            console.log("📊 Nuevas ventas recibidas via socket:", updatedSales);
             
             // Verificar que las ventas incluyan seller_id
             const firstSale = updatedSales[0];
@@ -195,32 +185,23 @@ const MostrarVentas = () => {
                 // Si no hay seller_id, asumimos que el backend ya filtró correctamente
                 const sanitizedSales = updatedSales.map(sanitizeSaleData);
                 setSales(sanitizedSales);
-                console.log(`📊 Socket update (sin filtro usuario) - Total: ${sanitizedSales.length}`);
                 return;
             }
             
             // El backend ya debería filtrar por usuario, pero aplicamos doble filtro por seguridad
             const seller = usuario.mercadolibre.user.user_id;
-            console.log(`🔍 Filtrando ventas para seller_id: ${seller} (tipo: ${typeof seller})`);
             
             // Usar comparación flexible para manejar string vs number
             const ventasFiltradas = updatedSales.filter(sale => {
                 const match = sale.seller_id == seller; // Usar == para comparación flexible
-                if (!match && updatedSales.length < 5) { // Solo log detallado para pocas ventas
-                    console.log(`🚫 Venta no coincide: sale.seller_id=${sale.seller_id} (${typeof sale.seller_id}) vs seller=${seller} (${typeof seller})`);
-                }
                 return match;
             });
             
-            console.log("✅ Ventas filtradas por usuario:", ventasFiltradas);
-            
             // Sanitizar datos antes de aplicar filtros
             const sanitizedSales = ventasFiltradas.map(sanitizeSaleData);
-            console.log(`🧹 Ventas sanitizadas: ${sanitizedSales.length}`);
             
             setSales(sanitizedSales);
             
-            console.log(`📊 Socket update - Total: ${sanitizedSales.length}`);
         });
     
         socket.on('connect_error', (err) => {
@@ -228,11 +209,9 @@ const MostrarVentas = () => {
         });
 
         socket.on('disconnect', (reason) => {
-            console.log('🔌 Socket desconectado:', reason);
         });
     
         return () => {
-            console.log("🔌 Desconectando socket de ventas");
             socket.disconnect();
         };
     }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
@@ -418,15 +397,11 @@ const MostrarVentas = () => {
                                                     return;
                                                 }
                                         
-                                                console.log('🔄 Reintentando carga de ventas para usuario:', usuario._id);
-                                                const startTime = Date.now();
                                                 const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
                                                     headers: { 'Authorization': `Bearer ${token}` },
                                                     timeout: 45000
                                                 });
                                                 
-                                                const requestTime = Date.now() - startTime;
-                                                console.log(`✅ Reintentar: Ventas recibidas en ${requestTime}ms:`, data);
                                                 setSales(data || []);
                                             } catch (error) {
                                                 console.error('❌ Error en reintento:', error);
