@@ -1,7 +1,5 @@
-import * as React from 'react';
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import useUsuario from '../hooks/useUsuario';
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import Alerta from '../components/Alerta';
 import clienteAxios from '../config/axios';
 import Avatar from '@mui/material/Avatar';
@@ -21,10 +19,11 @@ const UsuarioLogin = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [alerta, setAlerta] = useState({});
-    const { usuario, setUsuario } = useUsuario();
-    const navigate = useNavigate();
 
-    localStorage.removeItem('token');
+    // Limpiar cualquier sesión previa una sola vez al montar la página de login
+    useEffect(() => {
+        localStorage.removeItem('token');
+    }, []);
 
     const handleSubmit = async e => {
         e.preventDefault();
@@ -40,7 +39,9 @@ const UsuarioLogin = () => {
         try {
             const { data } = await clienteAxios.post('/app-user/autenticar', { email, password });
             localStorage.setItem('token', data.token);
-            obtenerUsuarioAutenticado(data.token);
+            // Recarga completa para que el provider inicialice todo el estado
+            // (usuario, preguntas, badges) desde cero con el nuevo token
+            window.location.href = '/app';
         } catch (error) {
             console.log(error);
             setAlerta({
@@ -48,16 +49,6 @@ const UsuarioLogin = () => {
                 error: true
             });
         }
-    }
-
-    const obtenerUsuarioAutenticado = async token => {
-        const { data } = await clienteAxios.get('/app-user/perfil', {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
-        setUsuario(data);
-        navigate('/app');
     }
 
     const { msg } = alerta;

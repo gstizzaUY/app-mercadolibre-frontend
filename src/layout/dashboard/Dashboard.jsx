@@ -273,7 +273,7 @@ function DashboardContent() {
         setPreguntasRespondidas(respuestas);
       });
 
-      socketRef.current.on('msg:', (msg) => {
+      socketRef.current.on('msg:', () => {
         setNumNot(numNot - 1);
         setPreguntasPorResponder(preguntasPorResponder);
         setPreguntasRespondidas(preguntasRespondidas);
@@ -341,7 +341,9 @@ function DashboardContent() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     setUsuario({});
-    navigate('/app/login');
+    // Recarga completa para limpiar todo el estado global
+    // (preguntas, badges, socket) de la sesión anterior
+    window.location.href = '/app/login';
   };
 
   const handleNav = (path) => {
