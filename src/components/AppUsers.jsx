@@ -1,21 +1,25 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { MaterialReactTable } from 'material-react-table';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, useMediaQuery, useTheme, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, useMediaQuery, useTheme, Typography, Chip, FormControlLabel, Checkbox, FormGroup, FormLabel } from '@mui/material';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { Delete, Edit, Lock } from '@mui/icons-material';
+import { Delete, Edit, Lock, Security } from '@mui/icons-material';
 import clienteAxios from '../config/axios';
 import useUsuario from '../hooks/useUsuario';
 import PageLayout from '../layout/PageLayout';
+import { getEffectivePlan } from '../utils/planUtils';
 
-const rol = ['Admin', 'Usuario'];
+const rolesDisponibles = ['Admin', 'Supervisor', 'OperadorPreVenta', 'OperadorPostVenta', 'OperadorReclamos', 'SoloLectura'];
 
 const Example = () => {
     const { usuario } = useUsuario();
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+    const [permisosModalOpen, setPermisosModalOpen] = useState(false);
+    const [selectedUser, setSelectedUser] = useState(null);
     const [selectedUserId, setSelectedUserId] = useState(null);
     const [tableData, setTableData] = useState([]);
     const [validationErrors, setValidationErrors] = useState({});
+    const [rolesConPermisos, setRolesConPermisos] = useState({});
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -32,9 +36,41 @@ const Example = () => {
         obtenerAppUsers();
     }, []);
 
+    useEffect(() => {
+        const obtenerRolesDisponibles = async () => {
+            try {
+                const token = localStorage.getItem('token');
+                const { data } = await clienteAxios.get('/app-user/roles-disponibles', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                setRolesConPermisos(data || {});
+            } catch (error) {
+                console.log('Error al cargar roles disponibles:', error);
+                setRolesConPermisos({});
+            }
+        };
+        obtenerRolesDisponibles();
+    }, []);
+
+    const rolesFiltrados = Object.keys(rolesConPermisos).length > 0
+        ? Object.keys(rolesConPermisos)
+        : rolesDisponibles;
+
+    useEffect(() => {
+        const obtenerAppUsers = async () => {
+            try {
+                const { data } = await clienteAxios.get(`/app-user/obtener-app-users/${usuario._id}`);
+                setTableData(data);
+            }
+            catch (error) {
+                console.log(error);
+            }
+        }
+        obtenerAppUsers();
+    }, []);
+
     const handleCreateNewRow = async (values) => {
         values.userAdmin = usuario._id.toString();
-        // delete values._id;
         try {
             const response = await clienteAxios.post('/app-user/', values);
             if (response.status === 200) {
@@ -76,6 +112,20 @@ const Example = () => {
             await clienteAxios.put(`/app-user/cambiar-password/${userId}`, { password: newPassword });
         } catch (error) {
             alert(error.response?.data?.message || 'Error al cambiar la contraseña');
+        }
+    };
+
+    const handleGuardarPermisos = async () => {
+        if (!selectedUser) return;
+        try {
+            const { data } = await clienteAxios.put(`/app-user/permisos/${selectedUser._id}`, {
+                rol: selectedUser.rol,
+                permisos: selectedUser.permisos || []
+            });
+            setTableData(prev => prev.map(u => u._id === data._id ? { ...u, rol: data.rol, permisos: data.permisos } : u));
+            setPermisosModalOpen(false);
+        } catch (error) {
+            alert(error.response?.data?.message || 'Error al guardar permisos');
         }
     };
 
@@ -199,9 +249,9 @@ const Example = () => {
                 size: 40,
                 muiTableBodyCellEditTextFieldProps: {
                     select: true,
-                    children: rol.map((rol) => (
-                        <MenuItem key={rol} value={rol}>
-                            {rol}
+                    children: rolesFiltrados.map((r) => (
+                        <MenuItem key={r} value={r}>
+                            {r}
                         </MenuItem>
                     )),
                 },
@@ -210,8 +260,30 @@ const Example = () => {
                         {cell.getValue()}
                     </Typography>
             },
+            {
+                accessorKey: 'permisos',
+                header: 'Permisos',
+                size: 180,
+                enableEditing: false,
+                Cell: ({ cell }) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.3, maxWidth: 180 }}>
+                        {(cell.getValue() || []).length === 0 ? (
+                            <Typography variant="caption" color="text.secondary">Sin restricciones</Typography>
+                        ) : (
+                            (cell.getValue() || []).slice(0, 4).map(p => (
+                                <Chip key={p} label={p.split(':')[0]} size="small" variant="outlined"
+                                    sx={{ height: 18, fontSize: '0.6rem' }} />
+                            ))
+                        )}
+                        {(cell.getValue() || []).length > 4 && (
+                            <Chip label={`+${cell.getValue().length - 4}`} size="small"
+                                sx={{ height: 18, fontSize: '0.6rem', bgcolor: 'grey.300' }} />
+                        )}
+                    </Box>
+                ),
+            },
         ],
-        [getCommonEditTextFieldProps],
+        [getCommonEditTextFieldProps, rolesFiltrados, isMobile],
     );
 
     return (
@@ -248,7 +320,12 @@ const Example = () => {
                     onEditingRowSave={handleSaveRowEdits}
                     onEditingRowCancel={handleCancelRowEdits}
                     renderRowActions={({ row, table }) => (
-                        <Box sx={{ display: 'flex', gap: '1rem' }}>
+                        <Box sx={{ display: 'flex', gap: '0.5rem' }}>
+                            <Tooltip arrow placement="top" title="Permisos">
+                                <IconButton onClick={() => { setSelectedUser(row.original); setPermisosModalOpen(true); }}>
+                                    <Security fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
                             <Tooltip arrow placement="left" title="Edit">
                                 <IconButton onClick={() => table.setEditingRow(row)}>
                                     <Edit />
@@ -281,28 +358,43 @@ const Example = () => {
                     open={createModalOpen}
                     onClose={() => setCreateModalOpen(false)}
                     onSubmit={handleCreateNewRow}
+                    rolesConPermisos={rolesConPermisos}
                 />
                 <CambiarPasswordModal
                     open={passwordModalOpen}
                     onClose={() => { setPasswordModalOpen(false); setSelectedUserId(null); }}
                     onSubmit={(pwd) => handleCambiarPassword(selectedUserId, pwd)}
                 />
+                <PermisosModal
+                    open={permisosModalOpen}
+                    usuario={selectedUser}
+                    onClose={() => setPermisosModalOpen(false)}
+                    onSave={handleGuardarPermisos}
+                    onChange={(updated) => setSelectedUser(updated)}
+                    rolesConPermisos={rolesConPermisos}
+                />
         </PageLayout>
     );
 };
 
-const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
+const CreateNewAccountModal = ({ open, columns, onClose, onSubmit, rolesConPermisos }) => {
     const [values, setValues] = useState(() =>
         columns
-            .filter(column => column.accessorKey && column.accessorKey !== '_id') // Filtrar la columna '_id'
+            .filter(column => column.accessorKey && !['_id', 'permisos'].includes(column.accessorKey))
             .reduce((acc, column) => {
-                acc[column.accessorKey] = '';
+                acc[column.accessorKey] = column.accessorKey === 'rol' ? 'OperadorPreVenta' : '';
                 return acc;
             }, {}),
     );
 
+    const rolesPermitidos = Object.keys(rolesConPermisos).length > 0
+        ? Object.keys(rolesConPermisos)
+        : rolesDisponibles;
+
     const handleSubmit = () => {
-        onSubmit(values);
+        const rolSeleccionado = values.rol || 'OperadorPreVenta';
+        const defaults = rolesConPermisos[rolSeleccionado] || [];
+        onSubmit({ ...values, permisos: defaults });
         onClose();
     };
 
@@ -319,21 +411,43 @@ const CreateNewAccountModal = ({ open, columns, onClose, onSubmit }) => {
                         }}
                     >
                         {columns
-                            .filter(column => column.accessorKey && column.accessorKey !== '_id') // Filtrar la columna '_id'
-                            .map((column) => (
-                                <TextField
-                                    key={column.accessorKey}
-                                    label={column.header}
-                                    value={values[column.accessorKey]}
-                                    onChange={(e) =>
-                                        setValues({
-                                            ...values,
-                                            [column.accessorKey]: e.target.value,
-                                        })
-                                    }
-                                    {...column.muiTableBodyCellEditTextFieldProps}
-                                />
-                            )
+                            .filter(column => column.accessorKey && !['_id', 'permisos'].includes(column.accessorKey))
+                            .map((column) => {
+                                if (column.accessorKey === 'rol') {
+                                    return (
+                                        <TextField
+                                            key={column.accessorKey}
+                                            label={column.header}
+                                            select
+                                            value={values[column.accessorKey] || 'OperadorPreVenta'}
+                                            onChange={(e) =>
+                                                setValues({
+                                                    ...values,
+                                                    [column.accessorKey]: e.target.value,
+                                                })
+                                            }
+                                        >
+                                            {rolesPermitidos.map((r) => (
+                                                <MenuItem key={r} value={r}>{r}</MenuItem>
+                                            ))}
+                                        </TextField>
+                                    );
+                                }
+                                return (
+                                    <TextField
+                                        key={column.accessorKey}
+                                        label={column.header}
+                                        value={values[column.accessorKey]}
+                                        onChange={(e) =>
+                                            setValues({
+                                                ...values,
+                                                [column.accessorKey]: e.target.value,
+                                            })
+                                        }
+                                        {...column.muiTableBodyCellEditTextFieldProps}
+                                    />
+                                );
+                            }
                             )}
                     </Stack>
                 </form>
@@ -413,5 +527,90 @@ const CambiarPasswordModal = ({ open, onClose, onSubmit }) => {
 };
 
 const validateAge = (age) => age >= 18 && age <= 50;
+
+const PERMISOS_DISPONIBLES = [
+    { id: 'preventa:ver', label: 'Pre-venta: Ver' },
+    { id: 'preventa:responder', label: 'Pre-venta: Responder' },
+    { id: 'postventa:ver', label: 'Post-venta: Ver' },
+    { id: 'postventa:responder', label: 'Post-venta: Responder' },
+    { id: 'reclamos:ver', label: 'Reclamos: Ver' },
+    { id: 'reclamos:gestionar', label: 'Reclamos: Gestionar' },
+    { id: 'devoluciones:ver', label: 'Devoluciones: Ver' },
+    { id: 'devoluciones:gestionar', label: 'Devoluciones: Gestionar' },
+    { id: 'documentos:ver', label: 'Documentos: Ver' },
+    { id: 'documentos:gestionar', label: 'Documentos: Gestionar' },
+    { id: 'configuracion:ver', label: 'Configuración: Ver' },
+    { id: 'configuracion:editar', label: 'Configuración: Editar' },
+    { id: 'metricas:ver', label: 'Métricas: Ver' },
+    { id: 'usuarios:gestionar', label: 'Usuarios: Gestionar' },
+    { id: 'ventas:ver', label: 'Ventas: Ver' },
+];
+
+const PermisosModal = ({ open, usuario, onClose, onSave, onChange, rolesConPermisos }) => {
+    if (!usuario) return null;
+    const permisos = usuario.permisos || [];
+
+    const rolesPermitidos = Object.keys(rolesConPermisos).length > 0
+        ? Object.keys(rolesConPermisos)
+        : rolesDisponibles;
+
+    const handleRolChange = (nuevoRol) => {
+        const defaults = rolesConPermisos[nuevoRol] || [];
+        onChange({ ...usuario, rol: nuevoRol, permisos: defaults });
+    };
+
+    const togglePermiso = (permisoId) => {
+        const nuevos = permisos.includes(permisoId)
+            ? permisos.filter(p => p !== permisoId)
+            : [...permisos, permisoId];
+        onChange({ ...usuario, permisos: nuevos });
+    };
+
+    return (
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+            <DialogTitle>
+                Permisos de {usuario.nombre} {usuario.apellido}
+                <Typography variant="body2" color="text.secondary">
+                    Rol actual: {usuario.rol}
+                </Typography>
+            </DialogTitle>
+            <DialogContent dividers>
+                <TextField
+                    select
+                    fullWidth
+                    size="small"
+                    label="Rol"
+                    value={usuario.rol || ''}
+                    onChange={(e) => handleRolChange(e.target.value)}
+                    sx={{ mb: 2 }}
+                >
+                    {rolesPermitidos.map(r => (
+                        <MenuItem key={r} value={r}>{r}</MenuItem>
+                    ))}
+                </TextField>
+                <FormLabel component="legend" sx={{ mb: 1 }}>Permisos específicos</FormLabel>
+                <FormGroup>
+                    {PERMISOS_DISPONIBLES.map(p => (
+                        <FormControlLabel
+                            key={p.id}
+                            control={
+                                <Checkbox
+                                    size="small"
+                                    checked={permisos.includes(p.id)}
+                                    onChange={() => togglePermiso(p.id)}
+                                />
+                            }
+                            label={<Typography variant="body2">{p.label}</Typography>}
+                        />
+                    ))}
+                </FormGroup>
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={onClose}>Cancelar</Button>
+                <Button variant="contained" onClick={onSave}>Guardar</Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
 
 export default Example;

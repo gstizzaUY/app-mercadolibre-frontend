@@ -22,6 +22,7 @@ import MostrarProductsDocsV2 from './paginas/MostrarProductsDocsV2';
 import MostrarVentas from './paginas/MostrarVentas';
 import PreguntasPreVenta from './paginas/Chat/PreguntasPreVenta';
 import MensajesPostVenta from './paginas/Chat/MensajesPostVenta';
+import MostrarReclamos from './paginas/MostrarReclamos';
 import PlanGuard from './components/PlanGuard';
 
 function App() {
@@ -48,6 +49,7 @@ function App() {
               <Route path="informes" element={<PreguntasDetalladas />} />
               <Route path="mejorar-publicaciones" element={<PlanGuard requiredPlan="PLUS"><PublicacionesSinInfo /></PlanGuard>} />
               <Route path="configuracion" element={<MostrarConfiguracion />} />
+              <Route path="reclamos/:claim_id?" element={<PlanGuard requiredPlan="MAX"><MostrarReclamos /></PlanGuard>} />
               <Route path="cuenta" element={<CuentaUsuario />} />
               <Route path="usuarios" element={<AppUsers />} />
               <Route path="suscripcion-exitosa" element={<SuscripcionExitosa />} />

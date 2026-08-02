@@ -15,7 +15,6 @@ import Tooltip from '@mui/material/Tooltip';
 import Avatar from '@mui/material/Avatar';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import NotificationsIcon from '@mui/icons-material/Notifications';
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
@@ -38,7 +37,8 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import ChatIcon from '@mui/icons-material/Chat';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import LockIcon from '@mui/icons-material/Lock';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
+import AnnouncementIcon from '@mui/icons-material/Announcement';
 import { hasAccess } from '../../utils/planUtils';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -113,6 +113,7 @@ const SECTION_TITLES = {
   '/app/ventas': 'Ventas',
   '/app/informes': 'Informes',
   '/app/mejorar-publicaciones': 'Mejorar Publicaciones',
+  '/app/reclamos': 'Reclamos',
   '/app/configuracion': 'Configuración',
   '/app/cuenta': 'Mi Cuenta',
   '/app/usuarios': 'Usuarios',
@@ -136,7 +137,16 @@ function DashboardContent() {
     }
   })();
 
-  // Arrancar el tour automáticamente solo la primera vez
+  const tienePermiso = (permiso) => {
+    if (!isAppUser) return true;
+    const appUser = usuario?.appUsers;
+    if (!appUser) return true;
+    if (appUser.rol === 'Admin') return true;
+    if ((appUser.permisos || []).length === 0) return true;
+    return (appUser.permisos || []).includes(permiso);
+  };
+
+  // Arrancar el tour automaticamente solo la primera vez
   useEffect(() => {
     if (usuario?._id) {
       const visto = localStorage.getItem(`onboarding_${usuario._id}`);
@@ -153,10 +163,10 @@ function DashboardContent() {
   const [playSound] = useSound(notificacion);
   const { soundEnabled, setSoundEnabled } = useUsuario();
   const { numPostVentaNot, setNumPostVentaNot } = useUsuario();
+  const { numClaimsPending, setNumClaimsPending } = useUsuario();
   const soundEnabledRef = useRef(false);
   const prevNumNotRef = useRef(0);
   const postVentaPacksRef = useRef(new Set());
-  const suscripcion = usuario.paypal?.suscription?.status;
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -172,6 +182,20 @@ function DashboardContent() {
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
+
+  useEffect(() => {
+    const fetchClaimsPending = async () => {
+      try {
+        const sellerId = usuario?.mercadolibre?.user?.user_id;
+        if (!sellerId) return;
+        const { data } = await clienteAxios.get(`/claims/${sellerId}/pending-count`);
+        setNumClaimsPending(data?.count || 0);
+      } catch { /* ignore */ }
+    };
+    fetchClaimsPending();
+    const interval = setInterval(fetchClaimsPending, 60000);
+    return () => clearInterval(interval);
+  }, [usuario?.mercadolibre?.user?.user_id]);
 
   // 🔧 CARGAR DATOS INICIALES AL MONTAR EL DASHBOARD
   useEffect(() => {
@@ -226,10 +250,8 @@ function DashboardContent() {
       socketRef.current.on('preguntas', (preguntas) => {
         const seller = usuario.mercadolibre.user.user_id;
         console.log("Preguntas:", preguntas);
-        // filtrar las preguntas del array de objetos donde el seller_id sea igual al del usuario
         const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
         const nuevoNumNot = preguntasFiltradas.length;
-        // Solo contar preguntas que requieren respuesta humana (excluir delayed_response)
         const preguntasRequierenHumano = preguntasFiltradas.filter(
           p => p.answer?.status !== 'pending_delayed_response'
         );
@@ -266,6 +288,21 @@ function DashboardContent() {
           setNumPostVentaNot(prev => prev + 1);
         }
         console.log("Nuevo mensaje post-venta:", data);
+      });
+
+      socketRef.current.on('postventa-handoff', (data) => {
+        setNumPostVentaNot(prev => prev + 1);
+        console.log("Post-venta handoff:", data);
+      });
+
+      socketRef.current.on('postventa-claim', (data) => {
+        setNumPostVentaNot(prev => prev + 1);
+        console.log("Post-venta claim:", data);
+      });
+
+      socketRef.current.on('postventa-mensajeria-bloqueada', (data) => {
+        setNumPostVentaNot(prev => prev + 1);
+        console.log("Post-venta bloqueada:", data);
       });
 
       socketRef.current.on('connect_error', (err) => {
@@ -343,7 +380,10 @@ function DashboardContent() {
     }
   };
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => {
+    if (path === '/app') return location.pathname === '/app';
+    return location.pathname.startsWith(path);
+  };
 
   return (
     <Box sx={{ display: 'flex', height: '100%' }}>
@@ -366,7 +406,7 @@ function DashboardContent() {
             </Typography>
             {location.pathname === '/app' && usuario?.mercadolibre?.user?.nickname && (
               <Typography variant="body2" noWrap color="inherit" sx={{ opacity: 0.65, display: { xs: 'none', sm: 'block' }, fontSize: '0.78rem' }}>
-                {[145164612, 425901767, 2004876920, 522356525].includes(usuario.mercadolibre.user.user_id)
+                {[1367850269, 145164612, 425901767, 2004876920, 522356525].includes(usuario.mercadolibre.user.user_id)
                   ? `Hola, ${usuario.mercadolibre.user.nickname}`
                   : `Bienvenido a YoBot, ${usuario.mercadolibre.user.nickname}`}
               </Typography>
@@ -396,6 +436,16 @@ function DashboardContent() {
               </Badge>
             </IconButton>
           </Tooltip>
+
+          {tienePermiso('reclamos:ver') && (
+          <Tooltip title="Acciones de agente pendientes">
+            <IconButton size="small" onClick={() => handleNav('/app/reclamos')} sx={{ color: 'inherit' }}>
+              <Badge badgeContent={numClaimsPending} color="error" invisible={numClaimsPending === 0}>
+                <AnnouncementIcon />
+              </Badge>
+            </IconButton>
+          </Tooltip>
+          )}
 
           <Tooltip title={userTheme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>
             <IconButton size="small" onClick={toggleTheme} sx={{ color: 'inherit', ml: 1 }}>
@@ -491,24 +541,26 @@ function DashboardContent() {
             <ListItemText primary="Preguntas" />
           </ListItemButton>
 
+          {tienePermiso('preventa:ver') && (
           <ListItemButton data-tour="nav-preguntas-pre-venta" selected={isActive('/app/preguntas-pre-venta')} onClick={() => handleNavSub('/app/preguntas-pre-venta')}>
             <ListItemIcon>
               <ChatIcon color={isActive('/app/preguntas-pre-venta') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Preguntas" />
           </ListItemButton>
+          )}
 
+          {tienePermiso('postventa:ver') && (
           <ListItemButton data-tour="nav-mensajes" selected={isActive('/app/mensajes-post-venta')} onClick={() => handleNavSub('/app/mensajes-post-venta')}>
             <ListItemIcon>
-              <Badge badgeContent={numPostVentaNot} color={numPostVentaNot > 0 ? 'error' : 'default'} max={99}>
-                <QuestionAnswerIcon color={isActive('/app/mensajes-post-venta') ? 'primary' : 'inherit'} />
-              </Badge>
+              <QuestionAnswerIcon color={isActive('/app/mensajes-post-venta') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Mensajes" />
             {!hasAccess(usuario, 'MAX') && (
               <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
             )}
           </ListItemButton>
+          )}
 
           <ListItemButton data-tour="nav-respuestas" selected={isActive('/app/respuestas')} onClick={() => handleNavSub('/app/respuestas')} sx={{ display: 'none' }}>
             <ListItemIcon>
@@ -517,7 +569,8 @@ function DashboardContent() {
             <ListItemText primary="Respuesta IA" />
           </ListItemButton>
 
-          {/* Documentos: siempre visible, con LockIcon si no tiene acceso */}
+          {tienePermiso('documentos:ver') && (
+          <>
           <Divider sx={{ my: 0.25 }} />
           <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
             Entrenar
@@ -531,7 +584,26 @@ function DashboardContent() {
               <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
             )}
           </ListItemButton>
+          </>
+          )}
 
+          {tienePermiso('reclamos:ver') && (
+          <>
+          <Divider sx={{ my: 0.25 }} />
+          <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
+            Reclamos
+          </ListSubheader>
+          <ListItemButton selected={isActive('/app/reclamos')} onClick={() => handleNav('/app/reclamos')}>
+            <ListItemIcon>
+              <AnnouncementIcon color={isActive('/app/reclamos') ? 'primary' : 'inherit'} />
+            </ListItemIcon>
+            <ListItemText primary="Reclamos" primaryTypographyProps={{ noWrap: true }} />
+          </ListItemButton>
+          </>
+          )}
+
+          {tienePermiso('ventas:ver') && (
+          <>
           <Divider sx={{ my: 0.25 }} />
           <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
             Informes
@@ -545,6 +617,7 @@ function DashboardContent() {
               <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
             )}
           </ListItemButton>
+          {tienePermiso('preventa:ver') && (<>
           <ListItemButton data-tour="nav-preguntas-pendientes" selected={isActive('/app/preguntas')} onClick={() => handleNavSub('/app/preguntas')}>
             <ListItemIcon>
               <EditNotificationsIcon color={isActive('/app/preguntas') ? 'primary' : 'inherit'} />
@@ -563,16 +636,23 @@ function DashboardContent() {
             </ListItemIcon>
             <ListItemText primary="Exportar Preguntas" primaryTypographyProps={{ noWrap: true }} />
           </ListItemButton>
+          {tienePermiso('documentos:ver') && (
           <ListItemButton data-tour="nav-mejorar-publicaciones" selected={isActive('/app/mejorar-publicaciones')} onClick={() => handleNavSub('/app/mejorar-publicaciones')}>
             <ListItemIcon>
-              <ReportProblemIcon color={isActive('/app/mejorar-publicaciones') ? 'primary' : 'inherit'} />
+              <FactCheckIcon color={isActive('/app/mejorar-publicaciones') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Mejorar Publicaciones" primaryTypographyProps={{ noWrap: true }} />
             {!hasAccess(usuario, 'PLUS') && (
               <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
             )}
           </ListItemButton>
+          )}
+          </>          )}
+          </>
+          )}
 
+          {tienePermiso('configuracion:ver') && (
+          <>
           <Divider sx={{ my: 0.25 }} />
           <ListSubheader component="div" inset sx={{ color: 'primary.main' }}>
             Configuración
@@ -584,6 +664,8 @@ function DashboardContent() {
             </ListItemIcon>
             <ListItemText primary="Ajustes" />
           </ListItemButton>
+          </>
+          )}
 
           <ListItemButton data-tour="nav-cuenta" selected={isActive('/app/cuenta')} onClick={() => handleNav('/app/cuenta')}>
             <ListItemIcon>
@@ -592,7 +674,7 @@ function DashboardContent() {
             <ListItemText primary="Mi Cuenta" />
           </ListItemButton>
 
-          {usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin' ? (
+          {(usuario.appUsers.length == 0 || usuario.appUsers[0].rol == 'Admin') && tienePermiso('usuarios:gestionar') ? (
             <ListItemButton data-tour="nav-usuarios" selected={isActive('/app/usuarios')} onClick={() => handleNav('/app/usuarios')}>
               <ListItemIcon>
                 <GroupAddIcon color={isActive('/app/usuarios') ? 'primary' : 'inherit'} />
@@ -604,7 +686,6 @@ function DashboardContent() {
           <Divider sx={{ my: 0.25 }} />
           <Tooltip title="Tour de ayuda" placement="right">
             <ListItemButton data-tour="nav-ayuda" onClick={() => {
-              // Si el tour ya corrió, resetearlo: apagar y prender
               setTourRun(false);
               setTimeout(() => setTourRun(true), 50);
             }}>

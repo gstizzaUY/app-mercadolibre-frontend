@@ -18,18 +18,37 @@ const PLAN_LABELS = { STARTER: 'Starter', PLUS: 'Plus', MAX: 'Max' };
  *   - Muestra un banner sticky arriba con CTA para mejorar el plan.
  *   - El contenido queda visible pero atenuado y no interactivo.
  */
-export default function PlanGuard({ requiredPlan, children }) {
+export default function PlanGuard({ requiredPlan, permiso, children }) {
   const { usuario } = useUsuario();
   const navigate = useNavigate();
   const theme = useTheme();
 
   const accessible = hasAccess(usuario, requiredPlan);
 
+  const tienePermiso = () => {
+    if (!permiso) return true;
+    try {
+      const jwt = localStorage.getItem('token');
+      const decoded = JSON.parse(atob(jwt.split('.')[1]));
+      const isAppUser = Boolean(decoded.id2);
+      if (!isAppUser) return true;
+      const appUser = usuario?.appUsers;
+      if (!appUser) return true;
+      if (appUser.rol === 'Admin') return true;
+      if ((appUser.permisos || []).length === 0) return true;
+      return (appUser.permisos || []).includes(permiso);
+    } catch (_) { return true; }
+  };
+
+  const conPermiso = tienePermiso();
+
   const planLabel = PLAN_LABELS[requiredPlan] ?? requiredPlan;
+
+  const bloqueado = !accessible || !conPermiso;
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {!accessible && (
+      {bloqueado && (
         <Box sx={{ position: 'sticky', top: 0, zIndex: 10, mb: 2 }}>
           <Alert
             icon={<LockIcon fontSize="inherit" />}
@@ -51,28 +70,23 @@ export default function PlanGuard({ requiredPlan, children }) {
             }}
           >
             <Typography variant="body2">
-              Esta función requiere el plan{' '}
-              <Typography component="span" variant="body2" fontWeight={700}>
-                {planLabel}
-              </Typography>
-              . Mejorá tu plan para acceder a esta sección.
+              {!accessible ? (
+                <>Esta función requiere el plan{' '}
+                <Typography component="span" variant="body2" fontWeight={700}>
+                  {planLabel}
+                </Typography>
+                . Mejorá tu plan para acceder a esta sección.</>
+              ) : (
+                <>No tenés permisos para acceder a esta sección.</>
+              )}
             </Typography>
           </Alert>
         </Box>
       )}
-
       <Box
-        sx={
-          accessible
-            ? { flex: 1, minHeight: 0 }
-            : {
-                flex: 1,
-                minHeight: 0,
-                opacity: 0.35,
-                pointerEvents: 'none',
-                userSelect: 'none',
-                filter: 'grayscale(0.6)',
-              }
+        sx={bloqueado
+            ? { flex: 1, minHeight: 0, opacity: 0.35, pointerEvents: 'none', userSelect: 'none', filter: 'grayscale(0.6)' }
+            : { flex: 1, minHeight: 0 }
         }
       >
         {children}

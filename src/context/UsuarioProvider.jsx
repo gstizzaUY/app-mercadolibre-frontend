@@ -48,6 +48,7 @@ const UsuarioProvider = ({ children }) => {
     // AGREGAR: Estado para controlar el sonido globalmente
     const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('yobot_sound') === 'true');
     const [numPostVentaNot, setNumPostVentaNot] = useState(0);
+    const [numClaimsPending, setNumClaimsPending] = useState(0);
 
     /**
      * Efecto que se ejecuta al montar el componente para obtener los datos del usuario autenticado
@@ -149,7 +150,9 @@ const UsuarioProvider = ({ children }) => {
             soundEnabled,
             setSoundEnabled,
             numPostVentaNot,
-            setNumPostVentaNot
+            setNumPostVentaNot,
+            numClaimsPending,
+            setNumClaimsPending
         }}>
             {children}
         </UsuarioContext.Provider>
