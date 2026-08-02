@@ -184,11 +184,15 @@ function DashboardContent() {
   }, [soundEnabled]);
 
   useEffect(() => {
+    if (!tienePermiso('reclamos:ver') || !hasAccess(usuario, 'MAX')) return;
     const fetchClaimsPending = async () => {
       try {
         const sellerId = usuario?.mercadolibre?.user?.user_id;
         if (!sellerId) return;
-        const { data } = await clienteAxios.get(`/claims/${sellerId}/pending-count`);
+        const token = localStorage.getItem('token');
+        const { data } = await clienteAxios.get(`/claims/${sellerId}/pending-count`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         setNumClaimsPending(data?.count || 0);
       } catch { /* ignore */ }
     };
@@ -437,7 +441,7 @@ function DashboardContent() {
             </IconButton>
           </Tooltip>
 
-          {tienePermiso('reclamos:ver') && (
+          {tienePermiso('reclamos:ver') && hasAccess(usuario, 'MAX') && (
           <Tooltip title="Acciones de agente pendientes">
             <IconButton size="small" onClick={() => handleNav('/app/reclamos')} sx={{ color: 'inherit' }}>
               <Badge badgeContent={numClaimsPending} color="error" invisible={numClaimsPending === 0}>
@@ -598,6 +602,9 @@ function DashboardContent() {
               <AnnouncementIcon color={isActive('/app/reclamos') ? 'primary' : 'inherit'} />
             </ListItemIcon>
             <ListItemText primary="Reclamos" primaryTypographyProps={{ noWrap: true }} />
+            {!hasAccess(usuario, 'MAX') && (
+              <LockIcon fontSize="small" sx={{ color: 'text.disabled', ml: 0.5 }} />
+            )}
           </ListItemButton>
           </>
           )}
