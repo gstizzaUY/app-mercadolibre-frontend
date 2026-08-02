@@ -76,6 +76,9 @@ const MensajesPostVenta = () => {
     const [lastMessagePreview, setLastMessagePreview] = useState({});
     const [copiedSaleId, setCopiedSaleId] = useState(null);
     const [conversationStatus, setConversationStatus] = useState(null);
+    const [needsHumanAttention, setNeedsHumanAttention] = useState(false);
+    const [iaPending, setIaPending] = useState(false);
+    const [segundosRestantes, setSegundosRestantes] = useState(0);
 
 
     // Cada venta es una conversacion independiente (agrupada por sale_id)
@@ -122,7 +125,14 @@ const MensajesPostVenta = () => {
                 sales: [sale],
                 sale_id: sale.sale_id,
                 date_created: bestTimestamp,
-                _status: getStatus(sale)
+                _status: getStatus(sale),
+                estado_conversacion: sale.estado_conversacion || 'activa',
+                blocked_substatus: sale.blocked_substatus || null,
+                last_sentiment: sale.last_sentiment || null,
+                ultimo_adjunto_procesado: sale.ultimo_adjunto_procesado || { tiene_adjuntos: false, cantidad: 0, tipos: [] },
+                timeline: sale.timeline || [],
+                claim_id: sale.claim_id || null,
+                return_id: sale.return_id || null
             };
         });
 
@@ -219,17 +229,62 @@ const MensajesPostVenta = () => {
         socket.on('msgPostVenta', (data) => {
             fetchAllData(true);
             const conv = selectedConversationRef.current;
-            if (conv) {
-                const saleIds = conv.sales.map(s => s.sale_id);
-                const now = Date.now();
-                if (data?.pack_id) {
-                    setMessageStatusMap(prev => ({ ...prev, [String(data.pack_id)]: { status: 'pending', ts: now } }));
+            const packId = data?.pack_id ? String(data.pack_id) : null;
+            const now = Date.now();
+
+            if (packId) {
+                setMessageStatusMap(prev => ({ ...prev, [packId]: { status: 'pending', ts: now } }));
+                if (data?.message) {
+                    setLastMessagePreview(prev => ({ ...prev, [packId]: { text: data.message, ts: now, dir: 'in' } }));
                 }
-                if (data?.pack_id && data?.message) {
-                    setLastMessagePreview(prev => ({ ...prev, [String(data.pack_id)]: { text: data.message, ts: now, dir: 'in' } }));
+            }
+
+            if (conv) {
+                const saleIds = conv.sales.map(s => String(s.sale_id));
+                if (packId && !saleIds.includes(packId)) {
+                    saleIds.push(packId);
                 }
                 appendNewMessages(saleIds);
+            } else if (packId) {
+                appendNewMessages([packId]);
             }
+        });
+
+        socket.on('postventa-mensaje-ia', (data) => {
+            const conv = selectedConversationRef.current;
+            if (conv && conv.sale_id === data.sale_id) {
+                fetchMessages([conv.sale_id]);
+            }
+            setMessageStatusMap(prev => ({ ...prev, [data.sale_id]: { status: 'answered', ts: Date.now() } }));
+            fetchAllData(true);
+        });
+
+        socket.on('postventa-handoff', (data) => {
+            const conv = selectedConversationRef.current;
+            if (conv && conv.sale_id === data.sale_id) {
+                setNeedsHumanAttention(true);
+            }
+            setMessageStatusMap(prev => ({ ...prev, [data.sale_id]: { status: 'needs_human', ts: Date.now() } }));
+            fetchAllData(true);
+        });
+
+        socket.on('postventa-ia-cancelada', (data) => {
+            const conv = selectedConversationRef.current;
+            if (conv && conv.sale_id === data.sale_id) {
+                setIaPending(false);
+            }
+        });
+
+        socket.on('postventa-claim', () => {
+            fetchAllData(true);
+        });
+
+        socket.on('postventa-mensajeria-bloqueada', (data) => {
+            const conv = selectedConversationRef.current;
+            if (conv && conv.sale_id === data.sale_id) {
+                fetchMessages([conv.sale_id]);
+            }
+            fetchAllData(true);
         });
         return () => {
             socket.disconnect();
@@ -363,7 +418,7 @@ const MensajesPostVenta = () => {
                 messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
             }, 100);
         } catch (e) {
-            // Silencioso
+            console.error('[appendNewMessages] Error al cargar mensajes nuevos:', e.response?.status, e.message);
         }
     };
 
@@ -548,6 +603,45 @@ const MensajesPostVenta = () => {
     };
 
     const sellerId = usuario.mercadolibre?.user?.user_id;
+
+    const handleCancelarIA = async () => {
+        if (!selectedConversation) return;
+        try {
+            const token = localStorage.getItem('token');
+            await clienteAxios.post(`/sales/interrumpir-ia/${selectedConversation.sale_id}`, {}, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            setIaPending(false);
+        } catch (error) {
+            console.error('Error al cancelar IA:', error);
+        }
+    };
+
+    const handleReanudarIA = async () => {
+        if (!selectedConversation) return;
+        try {
+            const token = localStorage.getItem('token');
+            await clienteAxios.put(`/sales/handoff/${selectedConversation.sale_id}/reanudar-ia`, {}, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            setNeedsHumanAttention(false);
+        } catch (error) {
+            console.error('Error al reanudar IA:', error);
+        }
+    };
+
+    const handleDerivarHumano = async () => {
+        if (!selectedConversation) return;
+        try {
+            const token = localStorage.getItem('token');
+            await clienteAxios.put(`/sales/handoff/${selectedConversation.sale_id}/derivar-humano`, {}, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            setNeedsHumanAttention(true);
+        } catch (error) {
+            console.error('Error al derivar:', error);
+        }
+    };
 
     return (
         <Box sx={{ display: 'flex', position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, overflow: 'hidden', bgcolor: 'background.default' }}>
@@ -739,6 +833,37 @@ const MensajesPostVenta = () => {
                                                     sx={{ height: 20, fontSize: '0.62rem', fontWeight: 600, bgcolor: 'success.main', color: '#fff' }} />
                                             )}
                                         </Box>
+                                        {/* Chips de estado de conversación y sentimiento */}
+                                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.3, mt: 0.3 }}>
+                                            {conv.estado_conversacion === 'activa' && (
+                                                <Chip label="Activa" size="small" color="info" sx={{ height: 18, fontSize: '0.58rem' }} />
+                                            )}
+                                            {conv.estado_conversacion === 'cerrada' && (
+                                                <Chip label="Cerrada" size="small" sx={{ height: 18, fontSize: '0.58rem', bgcolor: 'success.main', color: '#fff' }} />
+                                            )}
+                                            {conv.estado_conversacion === 'needs_human' && (
+                                                <Chip label="Requiere atención" size="small" color="error" sx={{ height: 18, fontSize: '0.58rem' }} />
+                                            )}
+                                            {conv.estado_conversacion === 'bloqueada' && (
+                                                <Chip label="Bloqueada" size="small" sx={{ height: 18, fontSize: '0.58rem', bgcolor: 'grey.600', color: '#fff' }} />
+                                            )}
+                                            {conv.last_sentiment === 'ENOJADO' && (
+                                                <Chip label="ENOJADO" size="small" color="warning" sx={{ height: 18, fontSize: '0.58rem' }} />
+                                            )}
+                                            {conv.claim_id && (
+                                                <Chip
+                                                    icon={<WarningAmberIcon sx={{ fontSize: 10 }} />}
+                                                    label="Reclamo"
+                                                    size="small"
+                                                    color="error"
+                                                    variant="outlined"
+                                                    sx={{ height: 18, fontSize: '0.58rem' }}
+                                                />
+                                            )}
+                                            {conv.ultimo_adjunto_procesado?.tiene_adjuntos && (
+                                                <Chip icon={<AttachFileIcon sx={{ fontSize: 10 }} />} label="Adjunto" size="small" color="secondary" variant="outlined" sx={{ height: 18, fontSize: '0.58rem' }} />
+                                            )}
+                                        </Box>
                                     </ListItemButton>
                             );
                         })
@@ -776,10 +901,20 @@ const MensajesPostVenta = () => {
                                 <Avatar sx={{ bgcolor: getAvatarColor(), color: 'text.secondary' }}>
                                     {selectedConversation.buyer?.nickname?.charAt(0).toUpperCase() || 'C'}
                                 </Avatar>
-                                <Box sx={{ minWidth: 0, flex: 1 }}>
+                                <Box sx={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Typography variant="subtitle1" fontWeight={700} noWrap>
                                         {selectedConversation.buyer?.nickname || 'Comprador'}
                                     </Typography>
+                                    {selectedConversation.claim_id && (
+                                        <Chip
+                                            icon={<WarningAmberIcon sx={{ fontSize: 12 }} />}
+                                            label="Reclamo activo"
+                                            size="small"
+                                            color="error"
+                                            variant="outlined"
+                                            sx={{ height: 20, fontSize: '0.62rem', flexShrink: 0 }}
+                                        />
+                                    )}
                                 </Box>
                             </Box>
 
@@ -792,16 +927,58 @@ const MensajesPostVenta = () => {
                             </Box>
                         </Paper>
 
+                        {/* Banner IA pendiente */}
+                        {iaPending && (
+                            <Alert severity="info" sx={{ borderRadius: 0 }}
+                                action={
+                                    <Button size="small" color="inherit" onClick={handleCancelarIA}>
+                                        Cancelar y responder yo
+                                    </Button>
+                                }
+                            >
+                                IA preparando respuesta... {segundosRestantes > 0 && `(${segundosRestantes}s)`}
+                            </Alert>
+                        )}
+
+                        {/* Banner de handoff */}
+                        {needsHumanAttention && (
+                            <Alert severity="warning" sx={{ borderRadius: 0 }}
+                                action={
+                                    <Button color="inherit" size="small" onClick={handleReanudarIA}>
+                                        Reanudar IA
+                                    </Button>
+                                }
+                            >
+                                Esta conversación fue derivada a atención humana. La IA no responderá hasta que se reactive.
+                            </Alert>
+                        )}
+
                         {/* Banner de conversacion bloqueada */}
                         {conversationStatus?.status === 'blocked' && (
                             <Alert severity="warning" icon={<WarningAmberIcon />} sx={{ borderRadius: 0, '& .MuiAlert-message': { flex: 1 } }}>
                                 <Typography variant="body2" fontWeight={600}>
-                                    Conversacion bloqueada
+                                    Conversación bloqueada
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
-                                    {conversationStatus.substatus
-                                        ? `Motivo: ${conversationStatus.substatus.replace(/_/g, ' ')}`
-                                        : 'No se pueden enviar mensajes en este momento.'}
+                                    {(() => {
+                                        const TRADUCCIONES_BLOQUEO = {
+                                            'blocked_by_mediation': 'Mediación en proceso',
+                                            'blocked_by_buyer': 'Comprador bloqueó la conversación',
+                                            'blocked_by_time': 'Tiempo de respuesta expirado',
+                                            'blocked_by_claim_change_open': 'Cambio de producto en proceso',
+                                            'blocked_by_claim_change_closed': 'Cambio de producto cerrado',
+                                            'blocked_by_refund': 'Reembolso realizado',
+                                            'blocked_by_cancelled_order': 'Venta cancelada',
+                                            'blocked_by_fulfillment': 'Venta Full (aún no entregada)',
+                                            'blocked_by_payment': 'Pago pendiente',
+                                        };
+                                        const substatus = conversationStatus.substatus || selectedConversation?.blocked_substatus;
+                                        if (substatus) {
+                                            const traduccion = TRADUCCIONES_BLOQUEO[substatus];
+                                            return `Motivo: ${traduccion || substatus.replace(/_/g, ' ')}`;
+                                        }
+                                        return 'No se pueden enviar mensajes en este momento.';
+                                    })()}
                                 </Typography>
                             </Alert>
                         )}
@@ -1280,6 +1457,46 @@ const MensajesPostVenta = () => {
                                 </Box>
                             </Box>
                         </Box>
+
+                        {selectedConversation.timeline?.length > 0 && (
+                            <Box sx={{ mt: 2 }}>
+                                <Divider sx={{ mb: 1.5 }} />
+                                <Typography variant="overline" color="text.secondary" display="block" sx={{ mb: 1, fontSize: '0.65rem', letterSpacing: '0.08em' }}>
+                                    Línea de Tiempo
+                                </Typography>
+                                <Box sx={{ pl: 0.5 }}>
+                                    {selectedConversation.timeline.slice(-15).reverse().map((evento, i) => {
+                                        const dotBg =
+                                            evento.tipo === 'handoff' || evento.tipo === 'mensajeria_bloqueada' ? '#d32f2f' :
+                                            evento.tipo === 'respuesta_ia' ? '#0288d1' :
+                                            evento.tipo === 'respuesta_manual' ? '#2e7d32' :
+                                            evento.sentimiento === 'ENOJADO' ? '#d32f2f' :
+                                            evento.sentimiento === 'INSATISFECHO' ? '#ed6c02' : '#757575';
+                                        return (
+                                            <Box key={i} sx={{ display: 'flex', mb: 0.5, alignItems: 'flex-start' }}>
+                                                <Box sx={{ position: 'relative', mr: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                                    <Box sx={{
+                                                        width: 10, height: 10, borderRadius: '50%',
+                                                        bgcolor: dotBg, flexShrink: 0, mt: 0.3
+                                                    }} />
+                                                    {i < Math.min(selectedConversation.timeline.length - 1, 14) && (
+                                                        <Box sx={{ width: 2, flex: 1, bgcolor: 'divider', my: -0.2, minHeight: 16 }} />
+                                                    )}
+                                                </Box>
+                                                <Box>
+                                                    <Typography variant="body2" sx={{ fontSize: '0.68rem', lineHeight: 1.3 }}>
+                                                        {evento.resumen}
+                                                    </Typography>
+                                                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>
+                                                        {new Date(evento.timestamp).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                                    </Typography>
+                                                </Box>
+                                            </Box>
+                                        );
+                                    })}
+                                </Box>
+                            </Box>
+                        )}
                     </Paper>
                 </Box>
             )}

@@ -49,6 +49,7 @@ import TableChartIcon from '@mui/icons-material/TableChart';
 import TextSnippetIcon from '@mui/icons-material/TextSnippet';
 import GridOnIcon from '@mui/icons-material/GridOn';
 import CategoryIcon from '@mui/icons-material/Category';
+import PostAddIcon from '@mui/icons-material/PostAdd';
 import PublicIcon from '@mui/icons-material/Public';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import { styled, alpha } from '@mui/material/styles';
@@ -165,7 +166,7 @@ const DropZone = ({ onFilesDrop, validateFiles }) => {
 
 // Componente principal con las nuevas funcionalidades
 const MostrarProductsDocsV2 = () => {
-    const { usuario } = useUsuario();
+    const { usuario, setUsuario } = useUsuario();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [uploadOpen, setUploadOpen] = useState(false);
@@ -182,10 +183,16 @@ const MostrarProductsDocsV2 = () => {
     const [filteredProducts, setFilteredProducts] = useState([]);
 
     // Estados para el sistema multinivel
-    const [activeTab, setActiveTab] = useState(0); // 0: Productos, 1: Categorías, 2: Global
+    const [activeTab, setActiveTab] = useState(0); // 0: Productos, 1: Categorías, 2: Global, 3: Post-Venta
     const [documentLevel, setDocumentLevel] = useState('product'); // 'product', 'category', 'global'
     const [globalDocuments, setGlobalDocuments] = useState([]);
     const [categoryDocuments, setCategoryDocuments] = useState([]);
+    const [postVentaDocuments, setPostVentaDocuments] = useState([]);
+    const [loadingPostVentaDocs, setLoadingPostVentaDocs] = useState(false);
+    const [uploadPostVentaOpen, setUploadPostVentaOpen] = useState(false);
+    const [postVentaDocLevel, setPostVentaDocLevel] = useState('global');
+    const [postVentaSelectedCategory, setPostVentaSelectedCategory] = useState('');
+    const [postVentaSelectedProduct, setPostVentaSelectedProduct] = useState(null);
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState('');
     const [loadingGlobalDocs, setLoadingGlobalDocs] = useState(false);
@@ -683,12 +690,38 @@ const MostrarProductsDocsV2 = () => {
 
     useEffect(() => {
         if (activeTab === 1) {
-            console.log('Cambiando a pestaña de categorías, cargando datos...');
             loadCategories();
         } else if (activeTab === 2) {
             fetchGlobalDocuments();
+        } else if (activeTab === 3) {
+            fetchPostVentaDocuments();
+            if (categories.length === 0 && products.length > 0) {
+                loadCategories(products);
+            } else if (products.length === 0 && !loading) {
+                setLoading(true);
+                clienteAxios.get(`/products/${usuario._id}?limit=100&offset=0`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                }).then(({ data }) => {
+                    const prods = data.products || data || [];
+                    if (Array.isArray(prods) && prods.length > 0) {
+                        setProducts(prods);
+                        loadCategories(prods);
+                    }
+                }).catch(err => {
+                    console.error('[PostVenta] Error al cargar productos:', err.message);
+                }).finally(() => {
+                    setLoading(false);
+                });
+            }
         }
     }, [activeTab]);
+
+    // Cargar categorías cuando los productos estén disponibles (para Post-Venta)
+    useEffect(() => {
+        if (activeTab === 3 && products.length > 0 && categories.length === 0 && !loading) {
+            loadCategories(products);
+        }
+    }, [products.length, activeTab, loading]);
 
     // Cargar documentos globales cuando se selecciona esa pestaña
     useEffect(() => {
@@ -732,6 +765,135 @@ const MostrarProductsDocsV2 = () => {
         });
 
         return errors;
+    };
+
+    // Cargar documentos post-venta - NUEVO
+    const fetchPostVentaDocuments = async () => {
+        try {
+            setLoadingPostVentaDocs(true);
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            const { data } = await clienteAxios.get(`/postventa/documents/${sellerId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            setPostVentaDocuments(Array.isArray(data) ? data : []);
+        } catch (error) {
+            console.error('Error al cargar documentos post-venta:', error);
+        } finally {
+            setLoadingPostVentaDocs(false);
+        }
+    };
+
+    const handleDeletePostVentaDocument = async (fileId) => {
+        if (!confirm('¿Está seguro de eliminar este documento?')) return;
+        try {
+            const token = localStorage.getItem('token');
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            await clienteAxios.delete(`/postventa/documents/${sellerId}/${fileId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            fetchPostVentaDocuments();
+        } catch (error) {
+            alert('Error: ' + (error.response?.data?.message || error.message));
+        }
+    };
+
+    // Subir archivos post-venta (atómico, un solo paso con auto-provisión de carpeta)
+    const handleUploadPostVentaFiles = async () => {
+        if (!selectedFiles.length) return;
+        setUploadingFile(true);
+        try {
+            const sellerId = usuario.mercadolibre?.user?.user_id;
+            if (!sellerId) throw new Error('Faltan datos necesarios del usuario');
+            const token = localStorage.getItem('token');
+
+            // Auto-provisión de carpeta post-venta en Google Drive + tabla Supabase
+            let sellerFolderId = usuario.google_drive_postventa?.id;
+            if (!sellerFolderId) {
+                const { data: folderResp } = await clienteAxios.post('/postventa/documents/create-folder', {
+                    seller_id: parseInt(sellerId)
+                }, { headers: { 'Authorization': `Bearer ${token}` } });
+                sellerFolderId = folderResp.google_drive_postventa?.id;
+                if (!sellerFolderId) throw new Error('No se pudo crear la carpeta post-venta en Google Drive');
+                setUsuario(prev => ({ ...prev, google_drive_postventa: folderResp.google_drive_postventa }));
+            }
+
+            // Determinar nivel y datos según la selección de la pestaña post-venta
+            let level, itemId, categoryId;
+            if (postVentaDocLevel === 'product') {
+                level = 'product';
+                itemId = postVentaSelectedProduct?.id;
+                if (!itemId) throw new Error('Selecciona un producto para subir el documento');
+            } else if (postVentaDocLevel === 'category') {
+                level = 'category';
+                categoryId = postVentaSelectedCategory;
+                if (!categoryId) throw new Error('Selecciona una categoría para subir el documento');
+            } else {
+                level = 'global';
+            }
+
+            const originalFileNames = selectedFiles.map(f => f.name);
+            const uploadResponses = [];
+            let hasErrors = false;
+            let errorMessage = '';
+
+            for (const file of selectedFiles) {
+                const formData = new FormData();
+                formData.append('seller_id', sellerId.toString());
+                formData.append('seller_folder_id', sellerFolderId.toString());
+                formData.append('doc_name', file.name);
+                formData.append('mimeType', file.type);
+                formData.append('level', level);
+
+                if (level === 'product') {
+                    formData.append('item_id', itemId);
+                    formData.append('sku', itemId);
+                    formData.append('item_name', postVentaSelectedProduct?.title || 'Producto');
+                } else if (level === 'category') {
+                    formData.append('category_id', categoryId);
+                }
+
+                formData.append('files', file);
+
+                try {
+                    const response = await clienteAxios.post('/postventa/documents/upload', formData, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
+                    });
+                    uploadResponses.push(response.data.document);
+                } catch (fileError) {
+                    console.error(`Error al subir archivo ${file.name}:`, fileError);
+                    hasErrors = true;
+                    errorMessage = fileError.response?.data?.message || fileError.message;
+                }
+            }
+
+            if (uploadResponses.length > 0) {
+                setUploadSuccess(true);
+                setSelectedFiles([]);
+                updateDocumentsLocally(uploadResponses, level, originalFileNames);
+                fetchPostVentaDocuments();
+                setTimeout(() => handleCloseUpload(), 3000);
+            } else {
+                alert('Error al subir archivos: ' + errorMessage);
+            }
+
+            if (hasErrors) {
+                console.warn('Algunos archivos se subieron correctamente, pero otros tuvieron errores');
+            }
+        } catch (error) {
+            console.error('Error general al subir archivos post-venta:', error);
+            alert('Error al subir archivos: ' + (error.response?.data?.message || error.message));
+        } finally {
+            setUploadingFile(false);
+        }
+    };
+
+    const handleUploadPostVentaOpen = (product, level = 'product') => {
+        setPostVentaSelectedProduct(level === 'product' ? product : null);
+        setPostVentaDocLevel(level);
+        setUploadSuccess(false);
+        setSelectedFiles([]);
+        setUploadPostVentaOpen(true);
     };
 
     // Cargar documentos globales - ACTUALIZADO A V2
@@ -806,6 +968,8 @@ const MostrarProductsDocsV2 = () => {
             fetchGlobalDocuments();
         } else if (newValue === 1 && selectedCategory) { // Categoría
             fetchCategoryDocuments(selectedCategory);
+        } else if (newValue === 3) { // Post-Venta
+            fetchPostVentaDocuments();
         }
     };
 
@@ -894,8 +1058,10 @@ const MostrarProductsDocsV2 = () => {
         setUploadOpen(false);
         setUploadGlobalOpen(false);
         setUploadCategoryOpen(false);
+        setUploadPostVentaOpen(false);
         setSelectedProduct(null);
         setSelectedFiles([]);
+        setUploadSuccess(false);
     };
 
     const handleCloseViewDocuments = () => {
@@ -928,6 +1094,16 @@ const MostrarProductsDocsV2 = () => {
             } else if (activeTab === 1 || documentLevel === 'category') {
                 level = 'category';
                 categoryId = selectedCategory;
+            } else if (activeTab === 3) {
+                if (postVentaDocLevel === 'product') {
+                    level = 'product';
+                    itemId = postVentaSelectedProduct?.id;
+                } else if (postVentaDocLevel === 'category') {
+                    level = 'category';
+                    categoryId = postVentaSelectedCategory;
+                } else {
+                    level = 'global';
+                }
             } else {
                 level = 'global';
             }
@@ -1061,28 +1237,34 @@ const MostrarProductsDocsV2 = () => {
 
         console.log(`Actualizando documentos de nivel ${level} localmente:`, formattedDocs);
 
-        // Actualizar según nivel
-        if (level === 'product') {
-            setProducts(prevProducts => prevProducts.map(p =>
-                p.id === selectedProduct.id ? {
-                    ...p,
-                    documents: [...(p.documents || []), ...formattedDocs],
-                    document_count: (p.document_count || 0) + formattedDocs.length
-                } : p
-            ));
+        // Actualizar según nivel (solo para pre-venta; post-venta se agrega al final)
+        if (activeTab !== 3) {
+            if (level === 'product') {
+                setProducts(prevProducts => prevProducts.map(p =>
+                    p.id === selectedProduct.id ? {
+                        ...p,
+                        documents: [...(p.documents || []), ...formattedDocs],
+                        document_count: (p.document_count || 0) + formattedDocs.length
+                    } : p
+                ));
 
-            if (viewDocumentsOpen) {
-                setDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
-            }
-        } else if (level === 'category') {
-            setCategoryDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
+                if (viewDocumentsOpen) {
+                    setDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
+                }
+            } else if (level === 'category') {
+                setCategoryDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
 
-            // También actualizar la vista actual si es necesario
-            if (activeTab === 1) {
-                console.log('Actualizando vista de categoría tras subida');
+                // También actualizar la vista actual si es necesario
+                if (activeTab === 1) {
+                    console.log('Actualizando vista de categoría tras subida');
+                }
+            } else if (level === 'global') {
+                setGlobalDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
             }
-        } else if (level === 'global') {
-            setGlobalDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
+        }
+
+        if (activeTab === 3) {
+            setPostVentaDocuments(prevDocs => [...prevDocs, ...formattedDocs]);
         }
     };
 
@@ -1358,7 +1540,7 @@ const MostrarProductsDocsV2 = () => {
                                         <IconButton
                                             size="small"
                                             color="error"
-                                            onClick={() => onDelete(doc._id)}
+                                            onClick={() => onDelete(level === 'postventa' ? doc.file_id : doc._id)}
                                         >
                                             <DeleteIcon fontSize="small" />
                                         </IconButton>
@@ -1888,6 +2070,11 @@ const MostrarProductsDocsV2 = () => {
                                     label="Documentos Globales"
                                     iconPosition="start"
                                 />
+                                <Tab
+                                    icon={<PostAddIcon />}
+                                    label="Post-Venta"
+                                    iconPosition="start"
+                                />
                             </Tabs>
                         </Box>
                         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 1, alignItems: { xs: 'stretch', md: 'center' }, mt: { xs: 0.5, md: 0 }, mb: { xs: 0.5, md: 0 } }}>
@@ -2301,6 +2488,205 @@ const MostrarProductsDocsV2 = () => {
                     </>
                 )}
 
+                {/* Panel de documentos post-venta */}
+                {activeTab === 3 && (
+                    <>
+                        <Box sx={{ mb: 3 }}>
+                            <Typography variant="h6">Documentos Post-Venta</Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Documentos para la IA post-venta. La IA usará esta información para responder consultas de compradores sobre envíos, garantía, devoluciones, etc.
+                            </Typography>
+                        </Box>
+
+                        {/* SECCIÓN A: Documentos globales */}
+                        <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                                <Typography variant="subtitle1" fontWeight={600}>Documentos Globales</Typography>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => handleUploadPostVentaOpen(null, 'global')}
+                                    startIcon={<UploadFileIcon />}
+                                    size="small"
+                                >
+                                    Subir documento global
+                                </Button>
+                            </Box>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                                Disponibles para todos los mensajes post-venta (políticas de devolución, garantía, FAQ general...)
+                            </Typography>
+                            {loadingPostVentaDocs ? (
+                                <Box sx={{ textAlign: 'center', py: 3 }}><CircularProgress /></Box>
+                            ) : postVentaDocuments.filter(d => d.level === 'global').length > 0 ? (
+                                <DocumentsTable
+                                    documents={postVentaDocuments.filter(d => d.level === 'global')}
+                                    onDelete={handleDeletePostVentaDocument}
+                                    level="postventa"
+                                />
+                            ) : (
+                                <Typography variant="body2" color="textSecondary">
+                                    No hay documentos globales post-venta.
+                                </Typography>
+                            )}
+                        </Paper>
+
+                        {/* SECCIÓN B: Documentos por categoría */}
+                        <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                                <Typography variant="subtitle1" fontWeight={600}>Documentos por Categoría</Typography>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => handleUploadPostVentaOpen(null, 'category')}
+                                    startIcon={<UploadFileIcon />}
+                                    size="small"
+                                    disabled={!postVentaSelectedCategory}
+                                >
+                                    Subir documento
+                                </Button>
+                            </Box>
+                            <FormControl size="small" sx={{ minWidth: 260, mb: 1 }}>
+                                <InputLabel>Categoría</InputLabel>
+                                <Select
+                                    value={postVentaSelectedCategory}
+                                    label="Categoría"
+                                    onChange={(e) => setPostVentaSelectedCategory(e.target.value)}
+                                >
+                                    <MenuItem value="" disabled>
+                                        <em>{categories.length === 0 ? 'Cargando categorías...' : 'Seleccionar categoría'}</em>
+                                    </MenuItem>
+                                    {categories.map(categoryId => (
+                                        <MenuItem key={categoryId} value={categoryId}>
+                                            {categoriesMap[categoryId] || categoryId}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            {!postVentaSelectedCategory ? (
+                                <Typography variant="body2" color="textSecondary">
+                                    Seleccioná una categoría para ver sus documentos o subir uno nuevo.
+                                </Typography>
+                            ) : postVentaDocuments.filter(d => d.level === 'category' && d.category_id === postVentaSelectedCategory).length > 0 ? (
+                                <DocumentsTable
+                                    documents={postVentaDocuments.filter(d => d.level === 'category' && d.category_id === postVentaSelectedCategory)}
+                                    onDelete={handleDeletePostVentaDocument}
+                                    level="postventa"
+                                />
+                            ) : (
+                                <Typography variant="body2" color="textSecondary">
+                                    No hay documentos post-venta para esta categoría.
+                                </Typography>
+                            )}
+                        </Paper>
+
+                        {/* SECCIÓN C: Documentos por producto */}
+                        <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
+                            <Box sx={{ mb: 1 }}>
+                                <Typography variant="subtitle1" fontWeight={600}>Documentos por Producto</Typography>
+                            </Box>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                Buscá un producto y usá el botón de subida para asociarle documentos post-venta específicos.
+                            </Typography>
+                            <MaterialReactTable
+                                columns={columns}
+                                data={filteredProducts}
+                                localization={{
+                                    ...MRT_Localization_ES,
+                                    noRecordsToDisplay: 'Cargando datos, por favor espere',
+                                }}
+                                enableColumnOrdering
+                                enableStickyHeader
+                                enableStickyFooter
+                                muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
+                                muiTablePaperProps={{
+                                    elevation: 0,
+                                    sx: {
+                                        borderRadius: 2,
+                                        border: '1px solid',
+                                        borderColor: 'divider',
+                                        overflow: 'hidden',
+                                    },
+                                }}
+                                muiTableHeadCellProps={{
+                                    sx: (theme) => ({
+                                        backgroundColor: theme.palette.background.paper,
+                                    }),
+                                }}
+                                initialState={{
+                                    sorting: [{ id: 'title', desc: false }],
+                                }}
+                                renderRowActions={({ row }) => {
+                                    const docsPostVenta = postVentaDocuments.filter(d => d.level === 'product' && d.item_id === row.original.id);
+
+                                    return (
+                                        <Box sx={{
+                                            display: 'flex',
+                                            gap: '0.5rem',
+                                            justifyContent: 'center',
+                                            padding: '8px'
+                                        }}>
+                                            <Tooltip title="Subir documentos post-venta">
+                                                <IconButton
+                                                    color="primary"
+                                                    onClick={() => handleUploadPostVentaOpen(row.original, 'product')}
+                                                    sx={{
+                                                        border: '1px solid',
+                                                        borderColor: 'primary.main',
+                                                        backgroundColor: 'primary.light',
+                                                        '&:hover': {
+                                                            backgroundColor: 'primary.main',
+                                                            color: 'white'
+                                                        }
+                                                    }}
+                                                    size="medium"
+                                                >
+                                                    <UploadFileIcon />
+                                                </IconButton>
+                                            </Tooltip>
+
+                                            {docsPostVenta.length > 0 && (
+                                                <Tooltip title={`${docsPostVenta.length} documento(s) post-venta`}>
+                                                    <Chip label={docsPostVenta.length} size="small" color="secondary" />
+                                                </Tooltip>
+                                            )}
+
+                                            <Tooltip title="Ver en Mercado Libre">
+                                                <IconButton
+                                                    color="info"
+                                                    component="a"
+                                                    href={row.original.permalink}
+                                                    target="_blank"
+                                                    sx={{
+                                                        border: '1px solid',
+                                                        borderColor: 'info.main'
+                                                    }}
+                                                    size="medium"
+                                                >
+                                                    <VisibilityIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
+                                    );
+                                }}
+                            />
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
+                                <Typography variant="caption" color="textSecondary">
+                                    {filteredProducts.length} productos visibles de {products.length} cargados
+                                    {totalScanned > products.length && ` (total: ${totalScanned})`}
+                                </Typography>
+                                {isLoadingBackground && (
+                                    <Chip
+                                        label="Cargando productos..."
+                                        size="small"
+                                        color="info"
+                                        icon={<CircularProgress size={12} sx={{ color: 'white' }} />}
+                                    />
+                                )}
+                            </Box>
+                        </Paper>
+                    </>
+                )}
+
                 {/* Diálogo para subida de archivos (productos) */}
                 <UploadDialog
                     open={uploadOpen}
@@ -2326,6 +2712,15 @@ const MostrarProductsDocsV2 = () => {
                     title="Subir documentos globales"
                     level="global"
                     onUpload={handleUploadFiles}
+                />
+
+                {/* Diálogo para subida de archivos (post-venta) */}
+                <UploadDialog
+                    open={uploadPostVentaOpen}
+                    onClose={handleCloseUpload}
+                    title="Subir documentos post-venta"
+                    level="postventa"
+                    onUpload={handleUploadPostVentaFiles}
                 />
 
                 {/* Diálogo para ver documentos asociados */}

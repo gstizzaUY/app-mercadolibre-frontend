@@ -7,13 +7,15 @@ import FormGroup from '@mui/material/FormGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import {
     Typography, Container, useTheme, useMediaQuery, Grid,
     Select, MenuItem, FormControl, InputLabel, IconButton, Divider,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    Accordion, AccordionSummary, AccordionDetails, Alert, Chip
+    Accordion, AccordionSummary, AccordionDetails, Alert, Chip,
+    Tabs, Tab, Slider
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
@@ -113,6 +115,26 @@ const MostrarConfiguracion = () => {
     const [scheduledModeEnabled, setScheduledModeEnabled] = useState(
         usuario.config?.scheduledMode?.enabled || false
     );
+
+    // Estado para tabs Pre-Venta / Post-Venta
+    const [activeConfigTab, setActiveConfigTab] = useState(0);
+
+    // Estados post-venta
+    const [postVentaChecked, setPostVentaChecked] = useState(usuario.config?.postVentaChatGPTEnabled || false);
+    const [postVentaPrompt, setPostVentaPrompt] = useState(usuario.config?.prompts?.promptPostVenta || '');
+    const [postVentaDelayEnabled, setPostVentaDelayEnabled] = useState(usuario.config?.postVentaResponseDelay?.enabled || false);
+    const [postVentaDelaySeconds, setPostVentaDelaySeconds] = useState(usuario.config?.postVentaResponseDelay?.seconds || 0);
+    const [agenteConversaciones, setAgenteConversaciones] = useState(usuario.config?.agenteConversacionesEnabled || false);
+    const [postVentaAlerta, setPostVentaAlerta] = useState(null);
+    const [autoEnabled, setAutoEnabled] = useState(usuario.config?.automatizacionReclamos?.enabled || false);
+    const [autoPNR, setAutoPNR] = useState(usuario.config?.automatizacionReclamos?.autoEnviarEvidenciaPNR ?? true);
+    const [autoPDD, setAutoPDD] = useState(usuario.config?.automatizacionReclamos?.autoAceptarDevolucionPDD || false);
+    const [autoReembolso, setAutoReembolso] = useState(usuario.config?.automatizacionReclamos?.autoReembolsoParcial || false);
+    const [autoDevolucionSimple, setAutoDevolucionSimple] = useState(usuario.config?.automatizacionReclamos?.autoAprobarDevolucionSimple || false);
+    const [autoMontoMax, setAutoMontoMax] = useState(usuario.config?.automatizacionReclamos?.montoMaximoAuto ?? 0);
+    const [autoMontoDev, setAutoMontoDev] = useState(usuario.config?.automatizacionReclamos?.montoMaximoDevolucionAuto ?? 0);
+    const [autoSupervisado, setAutoSupervisado] = useState(usuario.config?.automatizacionReclamos?.modoAgenteSupervisado ?? true);
+    const [autoGuardando, setAutoGuardando] = useState(false);
     const [timezone, setTimezone] = useState(
         usuario.config?.scheduledMode?.timezone || 'America/Argentina/Buenos_Aires'
     );
@@ -1107,12 +1129,104 @@ const MostrarConfiguracion = () => {
     // Filtrar solo las tiendas oficiales activas
     const activeOfficialStores = officialStores.filter(store => store.status === 'active');
 
+    const mostrarPostVentaAlerta = (tipo, mensaje) => {
+        setPostVentaAlerta({ tipo, mensaje });
+        setTimeout(() => setPostVentaAlerta(null), 4000);
+    };
+
+    const handlePostVentaToggle = async (e) => {
+        const enabled = e.target.checked;
+        setPostVentaChecked(enabled);
+        try {
+            await clienteAxios.put(`/configuracion/postventa-chatgpt-enabled/${usuario._id}`, {
+                postVentaChatGPTEnabled: enabled
+            });
+            mostrarPostVentaAlerta('success', 'Configuración guardada');
+        } catch (error) {
+            setPostVentaChecked(!enabled);
+            mostrarPostVentaAlerta('error', 'Error al guardar');
+        }
+    };
+
+    const handlePostVentaGuardarPrompt = async () => {
+        try {
+            await clienteAxios.put(`/configuracion/prompts/postventa/${usuario._id}`, {
+                config: { prompts: { promptPostVenta: postVentaPrompt } }
+            });
+            mostrarPostVentaAlerta('success', 'Prompt guardado correctamente');
+        } catch (error) {
+            mostrarPostVentaAlerta('error', 'Error al guardar');
+        }
+    };
+
+    const handlePostVentaToggleDelay = async (e) => {
+        const enabled = e.target.checked;
+        setPostVentaDelayEnabled(enabled);
+        try {
+            await clienteAxios.put(`/configuracion/postventa-response-delay/${usuario._id}`, {
+                postVentaResponseDelay: { enabled, seconds: postVentaDelaySeconds }
+            });
+        } catch (error) {
+            setPostVentaDelayEnabled(!enabled);
+        }
+    };
+
+    const handlePostVentaDelayCommit = async () => {
+        try {
+            await clienteAxios.put(`/configuracion/postventa-response-delay/${usuario._id}`, {
+                postVentaResponseDelay: { enabled: postVentaDelayEnabled, seconds: postVentaDelaySeconds }
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const handleAgenteConversacionesToggle = async (e) => {
+        const enabled = e.target.checked;
+        setAgenteConversaciones(enabled);
+        try {
+            await clienteAxios.put(`/configuracion/agente-conversaciones/${usuario._id}`, { enabled });
+            setUsuario(prev => ({ ...prev, config: { ...prev.config, agenteConversacionesEnabled: enabled } }));
+        } catch (error) {
+            setAgenteConversaciones(!enabled);
+        }
+    };
+
+    const handleAutoGuardar = async () => {
+        setAutoGuardando(true);
+        try {
+            const config = {
+                enabled: autoEnabled,
+                autoEnviarEvidenciaPNR: autoPNR,
+                autoAceptarDevolucionPDD: autoPDD,
+                autoReembolsoParcial: autoReembolso,
+                autoAprobarDevolucionSimple: autoDevolucionSimple,
+                montoMaximoAuto: autoMontoMax,
+                montoMaximoDevolucionAuto: autoMontoDev,
+                modoAgenteSupervisado: autoSupervisado
+            };
+            await clienteAxios.put(`/configuracion/automatizacion-reclamos/${usuario._id}`, { config });
+            setUsuario(prev => ({ ...prev, config: { ...prev.config, automatizacionReclamos: config } }));
+            mostrarPostVentaAlerta('success', 'Automatización guardada');
+        } catch (e) {
+            mostrarPostVentaAlerta('error', 'Error al guardar');
+        }
+        setAutoGuardando(false);
+    };
+
 
     return (
         <>
             <Container data-tour="configuracion-titulo" maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
 
+                <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+                    <Tabs value={activeConfigTab} onChange={(e, v) => setActiveConfigTab(v)}>
+                        <Tab label="Pre-Venta" />
+                        <Tab label="Post-Venta" />
+                    </Tabs>
+                </Box>
 
+                {activeConfigTab === 0 && (<>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         {/* Respuestas Automáticas */}
                         <Paper
@@ -2523,6 +2637,200 @@ const MostrarConfiguracion = () => {
                             </Paper>
                         </>) : null}
                     </Box>
+                </>)}
+
+                {activeConfigTab === 1 && (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        {postVentaAlerta && (
+                            <Alert severity={postVentaAlerta.tipo} onClose={() => setPostVentaAlerta(null)}>
+                                {postVentaAlerta.mensaje}
+                            </Alert>
+                        )}
+
+                        <Paper elevation={0} sx={{ p: 3, width: '100%', minHeight: 200, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
+                                Respuestas Automáticas Post-Venta
+                            </Typography>
+                            <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                La IA responderá automáticamente a los mensajes de tus compradores después de la venta.
+                            </Typography>
+                            <FormGroup>
+                                <FormControlLabel
+                                    control={<Switch color="primary" checked={postVentaChecked} onChange={handlePostVentaToggle} />}
+                                    label={
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <span>Responder mensajes post-venta con IA</span>
+                                            <Typography variant="caption" sx={{ fontWeight: 'medium', color: postVentaChecked ? 'success.main' : 'text.secondary', bgcolor: postVentaChecked ? alpha(theme.palette.success.main, 0.15) : 'action.hover', px: 1, py: 0.25, borderRadius: 1 }}>
+                                                {postVentaChecked ? 'ACTIVADO' : 'DESACTIVADO'}
+                                            </Typography>
+                                        </Box>
+                                    }
+                                />
+                            </FormGroup>
+                        </Paper>
+
+                        <Paper elevation={0} sx={{ p: 3, width: '100%', minHeight: 200, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
+                                Retardo de Respuesta Post-Venta
+                            </Typography>
+                            <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                Añade un retardo para poder intervenir manualmente antes de que la IA responda.
+                            </Typography>
+                            <FormGroup>
+                                <FormControlLabel
+                                    control={<Switch color="primary" checked={postVentaDelayEnabled} onChange={handlePostVentaToggleDelay} />}
+                                    label="Activar retraso en respuestas post-venta"
+                                />
+                            </FormGroup>
+                            {postVentaDelayEnabled && (
+                                <Box sx={{ mt: 2, px: 2 }}>
+                                    <Typography variant="body2" gutterBottom>
+                                        Segundos de retraso: {postVentaDelaySeconds}
+                                    </Typography>
+                                    <Slider value={postVentaDelaySeconds} onChange={(e, val) => setPostVentaDelaySeconds(val)} onChangeCommitted={handlePostVentaDelayCommit} min={0} max={900} step={5} valueLabelDisplay="auto" />
+                                    <Typography variant="caption" color="text.secondary">
+                                        La IA esperará este tiempo antes de enviar la respuesta.
+                                    </Typography>
+                                </Box>
+                            )}
+                        </Paper>
+
+                        <Paper elevation={0} sx={{ p: 3, width: '100%', minHeight: 200, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
+                                Prompt Personalizado Post-Venta
+                            </Typography>
+                            <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                Instrucciones específicas que la IA tendrá en cuenta al responder mensajes post-venta.
+                            </Typography>
+                            <TextField
+                                multiline minRows={6} maxRows={12} fullWidth
+                                value={postVentaPrompt}
+                                onChange={(e) => setPostVentaPrompt(e.target.value)}
+                                placeholder="Ej: Dar prioridad a consultas de envío. Si el pedido está en camino, recordar que el envío tarda entre 3 y 5 días hábiles..."
+                                helperText="Dejar vacío para usar solo las instrucciones generales."
+                                sx={{ mb: 2 }}
+                            />
+                            <Button variant="contained" onClick={handlePostVentaGuardarPrompt}>
+                                Guardar Prompt
+                            </Button>
+                        </Paper>
+
+                        <Paper elevation={0} sx={{ p: 3, width: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider', mt: 3 }}>
+                            <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
+                                Agente en Conversaciones Post-Venta
+                            </Typography>
+                            <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
+                                La IA usará herramientas (consultar tracking, estado del pedido) para responder con datos reales en vez de solo texto. Si no puede resolver, deriva a humano.
+                            </Typography>
+                            <FormGroup>
+                                <FormControlLabel
+                                    control={<Switch color="primary" checked={agenteConversaciones} onChange={handleAgenteConversacionesToggle} />}
+                                    label={
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <span>Activar agente con herramientas en conversaciones</span>
+                                            <Typography variant="caption" sx={{ fontWeight: 'medium', color: agenteConversaciones ? 'success.main' : 'text.secondary', bgcolor: agenteConversaciones ? alpha(theme.palette.success.main, 0.15) : 'action.hover', px: 1, py: 0.25, borderRadius: 1 }}>
+                                                {agenteConversaciones ? 'ACTIVADO' : 'DESACTIVADO'}
+                                            </Typography>
+                                        </Box>
+                                    }
+                                />
+                            </FormGroup>
+                        </Paper>
+
+                        <Paper elevation={0} sx={{ p: 3, width: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider', mt: 3 }}>
+                            <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
+                                Automatización de Reclamos
+                            </Typography>
+                            <Typography variant="body1" gutterBottom sx={{ mb: 3 }}>
+                                Configurá reglas automáticas para gestionar reclamos y devoluciones sin intervención manual.
+                            </Typography>
+
+                            <FormGroup>
+                                <FormControlLabel
+                                    control={<Switch color="primary" checked={autoEnabled} onChange={e => setAutoEnabled(e.target.checked)} />}
+                                    label={
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <span>Activar automatización de reclamos</span>
+                                            <Typography variant="caption" sx={{ fontWeight: 'medium', color: autoEnabled ? 'success.main' : 'text.secondary', bgcolor: autoEnabled ? alpha(theme.palette.success.main, 0.15) : 'action.hover', px: 1, py: 0.25, borderRadius: 1 }}>
+                                                {autoEnabled ? 'ACTIVADO' : 'DESACTIVADO'}
+                                            </Typography>
+                                        </Box>
+                                    }
+                                />
+                            </FormGroup>
+
+                            {autoEnabled && (
+                                <Box sx={{ mt: 2 }}>
+                                    <Typography variant="subtitle2" sx={{ mb: 1 }}>Producto no recibido (PNR)</Typography>
+                                    <FormGroup>
+                                        <FormControlLabel
+                                            control={<Switch color="primary" checked={autoPNR} onChange={e => setAutoPNR(e.target.checked)} size="small" />}
+                                            label={<Typography variant="body2">Enviar evidencia de tracking automáticamente</Typography>}
+                                        />
+                                    </FormGroup>
+
+                                    <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Producto con defecto / no coincide (PDD)</Typography>
+                                    <FormGroup>
+                                        <FormControlLabel
+                                            control={<Switch color="primary" checked={autoPDD} onChange={e => setAutoPDD(e.target.checked)} size="small" />}
+                                            label={<Typography variant="body2">Aceptar devolución automáticamente</Typography>}
+                                        />
+                                        <FormControlLabel
+                                            control={<Switch color="primary" checked={autoReembolso} onChange={e => setAutoReembolso(e.target.checked)} size="small" />}
+                                            label={<Typography variant="body2">Aceptar reembolso parcial automáticamente (oferta más baja)</Typography>}
+                                        />
+                                    </FormGroup>
+
+                                    <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Devolución simple</Typography>
+                                    <FormGroup>
+                                        <FormControlLabel
+                                            control={<Switch color="primary" checked={autoDevolucionSimple} onChange={e => setAutoDevolucionSimple(e.target.checked)} size="small" />}
+                                            label={<Typography variant="body2">Aprobar devolución automáticamente por motivos simples (arrepentimiento, no le gustó, talle incorrecto)</Typography>}
+                                        />
+                                    </FormGroup>
+                                    {autoDevolucionSimple && (
+                                        <TextField
+                                            label="Monto máximo para auto-aprobar devolución ($)"
+                                            type="number"
+                                            size="small"
+                                            value={autoMontoDev || ''}
+                                            onChange={e => setAutoMontoDev(Number(e.target.value))}
+                                            sx={{ mt: 1, width: 220 }}
+                                            InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
+                                        />
+                                    )}
+
+                                    <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Modo agente</Typography>
+                                    <FormGroup>
+                                        <FormControlLabel
+                                            control={<Switch color="primary" checked={autoSupervisado} onChange={e => setAutoSupervisado(e.target.checked)} size="small" />}
+                                            label={<Typography variant="body2">Modo supervisado (acciones mutantes requieren confirmación del operador)</Typography>}
+                                        />
+                                    </FormGroup>
+
+                                    <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Límites generales</Typography>
+                                    <TextField
+                                        label="Monto máximo para cualquier acción automática ($)"
+                                        type="number"
+                                        size="small"
+                                        value={autoMontoMax || ''}
+                                        onChange={e => setAutoMontoMax(Number(e.target.value))}
+                                        sx={{ width: 220 }}
+                                        helperText="0 = sin límite"
+                                        InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
+                                    />
+                                </Box>
+                            )}
+
+                            <Box sx={{ mt: 2 }}>
+                                <Button variant="contained" onClick={handleAutoGuardar} disabled={autoGuardando}>
+                                    {autoGuardando ? 'Guardando...' : 'Guardar automatización'}
+                                </Button>
+                            </Box>
+                        </Paper>
+                    </Box>
+                )}
+
                 </Container>
         </>
     );
