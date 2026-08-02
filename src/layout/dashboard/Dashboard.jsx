@@ -253,14 +253,12 @@ function DashboardContent() {
 
       socketRef.current.on('preguntas', (preguntas) => {
         const seller = usuario.mercadolibre.user.user_id;
-        console.log("Preguntas:", preguntas);
         const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
         const nuevoNumNot = preguntasFiltradas.length;
         const preguntasRequierenHumano = preguntasFiltradas.filter(
           p => p.answer?.status !== 'pending_delayed_response'
         );
         const nuevoNumHumano = preguntasRequierenHumano.length;
-        console.log("Preguntas filtradas:", preguntasFiltradas);
         setNumNot(nuevoNumNot);
         setPreguntasPorResponder(preguntasFiltradas);
         if (soundEnabledRef.current && nuevoNumHumano > prevNumNotRef.current) {
@@ -271,10 +269,7 @@ function DashboardContent() {
 
       socketRef.current.on('respuestas', (answers) => {
         const seller = usuario.mercadolibre.user.user_id;
-        console.log("Respuestas:", answers);
-        // filtrar las respuestas del array de objetos donde el seller_id sea igual al del usuario
         const respuestas = answers.filter(answer => answer.seller_id === seller);
-        console.log("Respuestas filtradas:", respuestas);
         setPreguntasRespondidas(respuestas);
       });
 
@@ -282,7 +277,6 @@ function DashboardContent() {
         setNumNot(numNot - 1);
         setPreguntasPorResponder(preguntasPorResponder);
         setPreguntasRespondidas(preguntasRespondidas);
-        console.log("Mensaje recibido:", msg);
       });
 
       socketRef.current.on('msgPostVenta', (data) => {
@@ -291,22 +285,18 @@ function DashboardContent() {
           postVentaPacksRef.current.add(key);
           setNumPostVentaNot(prev => prev + 1);
         }
-        console.log("Nuevo mensaje post-venta:", data);
       });
 
       socketRef.current.on('postventa-handoff', (data) => {
         setNumPostVentaNot(prev => prev + 1);
-        console.log("Post-venta handoff:", data);
       });
 
       socketRef.current.on('postventa-claim', (data) => {
         setNumPostVentaNot(prev => prev + 1);
-        console.log("Post-venta claim:", data);
       });
 
       socketRef.current.on('postventa-mensajeria-bloqueada', (data) => {
         setNumPostVentaNot(prev => prev + 1);
-        console.log("Post-venta bloqueada:", data);
       });
 
       socketRef.current.on('connect_error', (err) => {
