@@ -2485,7 +2485,7 @@ const MostrarConfiguracion = () => {
 
                             <Paper elevation={0} sx={{ mb: 2, p: 3, display: 'flex', flexDirection: 'column', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                                 <Typography variant="h5" fontWeight={700} color={'primary'} gutterBottom>
-                                    Otras instrucciones importantes. (20000 caracteres como máximo)
+                                    Otras instrucciones importantes. (30000 caracteres como máximo)
                                 </Typography>
                                 <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
                                     Da instrucciones al modelo para otros temas que consideres importantes. Por ejemplo sobre la disponibilidad del producto, sobre la reputación del vendedor, sobre la ubicación del vendedor, devoluciones, etc.
@@ -2498,8 +2498,8 @@ const MostrarConfiguracion = () => {
                                     value={textoOtros}
                                     disabled={!editarPromptOtros}
                                     onChange={handleChangePromptOtros}
-                                    error={textoOtros.length > 20000}
-                                    helperText={textoOtros.length > 20000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 20000 caracteres` : ''}
+                                    error={textoOtros.length > 30000}
+                                    helperText={textoOtros.length > 30000 ? `Caracteres: ${textoOtros.length}. Ingrese como máximo 30000 caracteres` : ''}
                                     sx={{ mt: 1 }}
                                 />
                                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -2508,7 +2508,7 @@ const MostrarConfiguracion = () => {
                                             Editar
                                         </Button>
                                     ) : (
-                                        textoOtros.length < 20000 ? (
+                                        textoOtros.length < 30000 ? (
                                             <Button variant="contained" size="medium" sx={{ margin: '8px' }} onClick={handleActualizarPromptOtros}>
                                                 Actualizar
                                             </Button>
