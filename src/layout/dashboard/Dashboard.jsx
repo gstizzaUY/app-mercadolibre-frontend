@@ -157,8 +157,8 @@ function DashboardContent() {
       }
     }
   }, [usuario?._id]);
-  const { preguntasPorResponder, setPreguntasPorResponder } = useUsuario();
-  const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
+  const { setPreguntasPorResponder } = useUsuario();
+  const { setPreguntasRespondidas } = useUsuario();
   const { numNot, setNumNot } = useUsuario();
   const [playSound] = useSound(notificacion);
   const { soundEnabled, setSoundEnabled } = useUsuario();
@@ -167,6 +167,8 @@ function DashboardContent() {
   const soundEnabledRef = useRef(false);
   const prevNumNotRef = useRef(0);
   const postVentaPacksRef = useRef(new Set());
+  // seller_id de ML sin cerrar sobre `usuario` (evita stale closure en handlers del socket).
+  const sellerIdRef = useRef(null);
   const [userTheme, setUserTheme] = useState(usuario.config.theme);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -182,6 +184,10 @@ function DashboardContent() {
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
+
+  useEffect(() => {
+    sellerIdRef.current = usuario?.mercadolibre?.user?.user_id ?? null;
+  }, [usuario?.mercadolibre?.user?.user_id]);
 
   useEffect(() => {
     if (!tienePermiso('reclamos:ver') || !hasAccess(usuario, 'MAX')) return;
@@ -239,81 +245,88 @@ function DashboardContent() {
   }, []);
 
   useEffect(() => {
-    if (!socketRef.current) {
-      const userID = usuario._id;
-      console.log("Intentando conectar con userId:", userID);
-      socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
-        transports: ["websocket"],
-        auth: { userId: usuario._id },
-      });
+    // No conectar sin usuario cargado: evita handshake con userId undefined (rechazado por el backend)
+    // y garantiza reconexión con el _id real cuando el perfil termina de cargar.
+    if (!usuario?._id) return;
 
-      socketRef.current.on("connect", () => {
-        console.log("🔗 Conectado al servidor");
-      });
-
-      socketRef.current.on('preguntas', (preguntas) => {
-        const seller = usuario.mercadolibre.user.user_id;
-        const preguntasFiltradas = preguntas.filter(pregunta => pregunta.seller_id == seller);
-        const nuevoNumNot = preguntasFiltradas.length;
-        const preguntasRequierenHumano = preguntasFiltradas.filter(
-          p => p.answer?.status !== 'pending_delayed_response'
-        );
-        const nuevoNumHumano = preguntasRequierenHumano.length;
-        setNumNot(nuevoNumNot);
-        setPreguntasPorResponder(preguntasFiltradas);
-        if (soundEnabledRef.current && nuevoNumHumano > prevNumNotRef.current) {
-          playSound();
-        }
-        prevNumNotRef.current = nuevoNumHumano;
-      });
-
-      socketRef.current.on('respuestas', (answers) => {
-        const seller = usuario.mercadolibre.user.user_id;
-        const respuestas = answers.filter(answer => answer.seller_id === seller);
-        setPreguntasRespondidas(respuestas);
-      });
-
-      socketRef.current.on('msg:', () => {
-        setNumNot(numNot - 1);
-        setPreguntasPorResponder(preguntasPorResponder);
-        setPreguntasRespondidas(preguntasRespondidas);
-      });
-
-      socketRef.current.on('msgPostVenta', (data) => {
-        const key = data.buyer_id || data.pack_id;
-        if (key && !postVentaPacksRef.current.has(key)) {
-          postVentaPacksRef.current.add(key);
-          setNumPostVentaNot(prev => prev + 1);
-        }
-      });
-
-      socketRef.current.on('postventa-handoff', (data) => {
-        setNumPostVentaNot(prev => prev + 1);
-      });
-
-      socketRef.current.on('postventa-claim', (data) => {
-        setNumPostVentaNot(prev => prev + 1);
-      });
-
-      socketRef.current.on('postventa-mensajeria-bloqueada', (data) => {
-        setNumPostVentaNot(prev => prev + 1);
-      });
-
-      socketRef.current.on('connect_error', (err) => {
-        console.log(`connect_error due to ${err.message}`);
-      });
-
-      socketRef.current.on('disconnect', () => {
-        console.log("🔌 Desconectado del servidor");
-      });
-
-      // socketRef.current.on('sales', (sales) => {
-      //   const seller = usuario.mercadolibre.user.user_id;
-      //   // filtrar las ventas del array de objetos donde el seller_id sea igual al del usuario
-      //   const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
-      //   console.log("Ventas filtradas:", ventasFiltradas);
-      // });
+    // Si cambió la cuenta, descartar el socket anterior antes de crear el nuevo.
+    if (socketRef.current) {
+      socketRef.current.disconnect();
+      socketRef.current = null;
     }
+
+    const userID = usuario._id;
+    console.log("Intentando conectar con userId:", userID);
+    socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
+      transports: ["websocket"],
+      auth: { userId: userID },
+    });
+
+    socketRef.current.on("connect", () => {
+      console.log("🔗 Conectado al servidor");
+    });
+
+    socketRef.current.on('preguntas', (preguntas) => {
+      if (!Array.isArray(preguntas)) return;
+      const seller = sellerIdRef.current;
+      if (seller == null) return;
+      const preguntasFiltradas = preguntas.filter(pregunta => String(pregunta.seller_id) === String(seller));
+      const nuevoNumNot = preguntasFiltradas.length;
+      const preguntasRequierenHumano = preguntasFiltradas.filter(
+        p => p.answer?.status !== 'pending_delayed_response'
+      );
+      const nuevoNumHumano = preguntasRequierenHumano.length;
+      setNumNot(nuevoNumNot);
+      setPreguntasPorResponder(preguntasFiltradas);
+      if (soundEnabledRef.current && nuevoNumHumano > prevNumNotRef.current) {
+        playSound();
+      }
+      prevNumNotRef.current = nuevoNumHumano;
+    });
+
+    socketRef.current.on('respuestas', (answers) => {
+      // El bridge puede emitir un objeto suelto en vez de array: normalizar.
+      const arr = Array.isArray(answers) ? answers : [answers];
+      const seller = sellerIdRef.current;
+      if (seller == null) return;
+      const respuestas = arr.filter(answer => answer && String(answer.seller_id) === String(seller));
+      setPreguntasRespondidas(respuestas);
+    });
+
+    socketRef.current.on('msgPostVenta', (data) => {
+      const key = data.buyer_id || data.pack_id;
+      if (key && !postVentaPacksRef.current.has(key)) {
+        postVentaPacksRef.current.add(key);
+        setNumPostVentaNot(prev => prev + 1);
+      }
+    });
+
+    socketRef.current.on('postventa-handoff', () => {
+      setNumPostVentaNot(prev => prev + 1);
+    });
+
+    socketRef.current.on('postventa-claim', () => {
+      setNumPostVentaNot(prev => prev + 1);
+    });
+
+    socketRef.current.on('postventa-mensajeria-bloqueada', () => {
+      setNumPostVentaNot(prev => prev + 1);
+    });
+
+    socketRef.current.on('connect_error', (err) => {
+      console.log(`connect_error due to ${err.message}`);
+    });
+
+    socketRef.current.on('disconnect', () => {
+      console.log("🔌 Desconectado del servidor");
+    });
+
+    // socketRef.current.on('sales', (sales) => {
+    //   const seller = sellerIdRef.current;
+    //   // filtrar las ventas del array de objetos donde el seller_id sea igual al del usuario
+    //   const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
+    //   console.log("Ventas filtradas:", ventasFiltradas);
+    // });
 
     return () => {
       if (socketRef.current) {

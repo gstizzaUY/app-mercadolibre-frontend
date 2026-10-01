@@ -36,6 +36,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EditIcon from '@mui/icons-material/Edit';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
+import { io } from 'socket.io-client';
 
 const PreguntasPreVenta = () => {
     const {
@@ -59,6 +60,53 @@ const PreguntasPreVenta = () => {
     const [isSending, setIsSending] = useState(false);
     const [rightPanelOpen, setRightPanelOpen] = useState(true);
     const [editingMessage, setEditingMessage] = useState(null); // Mensaje que se edita desde el panel inferior
+    const refetchTimerRef = useRef(null);
+
+    // Refetch silencioso de preguntas (sin spinner): fuente de verdad vía REST,
+    // disparado por eventos de socket. No depende del payload del evento.
+    const refetchPreguntas = async () => {
+        if (!usuario?._id) return;
+        try {
+            const [resPorResponder, resRespondidas] = await Promise.all([
+                clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
+                clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`)
+            ]);
+            setPreguntasPorResponder(resPorResponder.data || []);
+            setNumNot(resPorResponder.data?.length || 0);
+            setPreguntasRespondidas(resRespondidas.data || []);
+        } catch (error) {
+            console.error('Error al refrescar preguntas pre-venta:', error);
+        }
+    };
+
+    const scheduleRefetchPreguntas = () => {
+        // El backend emite 'preguntas' 2 veces por webhook: debounce para evitar doble GET masivo.
+        if (refetchTimerRef.current) clearTimeout(refetchTimerRef.current);
+        refetchTimerRef.current = setTimeout(() => {
+            refetchTimerRef.current = null;
+            refetchPreguntas();
+        }, 500);
+    };
+
+    // Socket propio de la página (red de seguridad además del socket global del Dashboard):
+    // ante 'preguntas'/'respuestas' hace refetch silencioso vía REST.
+    useEffect(() => {
+        if (!usuario?._id) return;
+        const socket = io(import.meta.env.VITE_BACKEND_URL, {
+            transports: ["websocket"],
+            auth: { userId: usuario._id },
+        });
+        socket.on('preguntas', scheduleRefetchPreguntas);
+        socket.on('respuestas', scheduleRefetchPreguntas);
+        return () => {
+            if (refetchTimerRef.current) {
+                clearTimeout(refetchTimerRef.current);
+                refetchTimerRef.current = null;
+            }
+            socket.disconnect();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [usuario._id]);
 
     // Agrupar preguntas por comprador y producto
     const groupedConversations = useMemo(() => {
