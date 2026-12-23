@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
@@ -8,9 +8,9 @@ import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import PaymentIcon from '@mui/icons-material/Payment';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import clienteAxios from '../config/axios';
 import crearSocket from '../config/socket';
-import { aplicarVenta } from '../helpers/ventas';
+import { aplicarVenta, pedirVentas, refrescarVentas, sumarVentas, VENTAS_POR_PAGINA, VENTAS_POR_TANDA } from '../helpers/ventas';
+import BotonCargarMas from '../components/BotonCargarMas';
 import useResincronizar from '../hooks/useResincronizar';
 
 
@@ -19,6 +19,11 @@ const MostrarVentas = () => {
     const [sales, setSales] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [hayMas, setHayMas] = useState(false);
+    const [cargandoMas, setCargandoMas] = useState(false);
+    const [errorMas, setErrorMas] = useState(false);
+    const hayMasRef = useRef(false); // Para el socket, que se crea una sola vez
+    hayMasRef.current = hayMas;
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
@@ -91,80 +96,53 @@ const MostrarVentas = () => {
         setSelectedSale(null);
     };
 
-    // Función para cargar ventas desde el servidor
-    useEffect(() => {
-        const fetchSales = async () => {
-            try {
-                setLoading(true);
-                setError(null); // Limpiar errores previos
-                const token = localStorage.getItem('token');
-                
-                if (!token) {
-                    const errorMsg = 'No hay token de autenticación';
-                    console.error(errorMsg);
-                    setError(errorMsg);
-                    return;
-                }
-
-                if (!usuario._id) {
-                    const errorMsg = 'No hay ID de usuario';
-                    console.error(errorMsg);
-                    setError(errorMsg);
-                    return;
-                }
-    
-                const startTime = Date.now();
-                const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    timeout: 45000 // Aumentar timeout a 45 segundos por el refreshToken
-                });
-                
-                const requestTime = Date.now() - startTime;
-                
-                const salesData = data || [];
-                setSales(salesData);
-                
-            } catch (error) {
-                const requestTime = Date.now() - (error.config?.startTime || 0);
-                console.error(`Error al cargar ventas después de ${requestTime}ms:`, error);
-                
-                // Configurar mensaje de error más descriptivo
-                let errorMessage = 'Error al cargar las ventas';
-                if (error.response?.status === 401) {
-                    errorMessage = 'Sesión expirada. Por favor, inicia sesión nuevamente.';
-                } else if (error.response?.status === 404) {
-                    errorMessage = 'Usuario no encontrado.';
-                } else if (error.code === 'ECONNABORTED') {
-                    errorMessage = 'Timeout: El servidor tardó demasiado en responder. Esto puede deberse a la sincronización con MercadoLibre.';
-                } else if (!error.response) {
-                    errorMessage = 'No se pudo conectar al servidor.';
-                } else if (error.response?.status >= 500) {
-                    errorMessage = 'Error interno del servidor. Por favor, intenta nuevamente en unos minutos.';
-                }
-                
-                setError(errorMessage);
-                setSales([]); // Establecer array vacío en caso de error
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        // Solo cargar si tenemos usuario válido
-        if (usuario._id && usuario.mercadolibre?.user?.user_id) {
-            fetchSales();
-        }
-    }, [usuario._id]); // Simplificar dependencias
-
-    // Recarga silenciosa: si falla conserva la lista actual
-    const vincularSocket = useResincronizar(async () => {
-        const token = localStorage.getItem('token');
-        if (!token || !usuario._id) return;
+    const cargarVentas = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
-                headers: { 'Authorization': `Bearer ${token}` },
-                timeout: 45000
-            });
-            setSales(data || []);
+            const pagina = await pedirVentas(usuario._id);
+            setSales((actuales) => refrescarVentas(actuales, pagina));
+            setHayMas(pagina.length >= VENTAS_POR_PAGINA);
+        } catch (e) {
+            console.error('Error al cargar ventas:', e);
+            let mensaje = 'Error al cargar las ventas';
+            if (e.response?.status === 401) mensaje = 'Sesión expirada. Por favor, inicia sesión nuevamente.';
+            else if (e.code === 'ECONNABORTED') mensaje = 'El servidor tardó demasiado en responder.';
+            else if (!e.response) mensaje = 'No se pudo conectar al servidor.';
+            setError(mensaje);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (usuario._id && usuario.mercadolibre?.user?.user_id) cargarVentas();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [usuario._id]);
+
+    const cargarMas = async () => {
+        setCargandoMas(true);
+        setErrorMas(false);
+        try {
+            const pagina = await pedirVentas(usuario._id, sales[sales.length - 1]);
+            setSales((actuales) => sumarVentas(actuales, pagina));
+            setHayMas(pagina.length >= VENTAS_POR_TANDA);
+        } catch (e) {
+            console.error('Error al cargar más ventas:', e);
+            setErrorMas(true);
+        } finally {
+            setCargandoMas(false);
+        }
+    };
+
+    // Recarga silenciosa: suma lo nuevo y, si falla, conserva la lista actual
+    const vincularSocket = useResincronizar(async () => {
+        if (!usuario._id) return;
+        try {
+            const pagina = await pedirVentas(usuario._id);
+            setSales((actuales) => refrescarVentas(actuales, pagina));
+            // Si la lista se reinició por un hueco, vuelve a haber más para cargar
+            if (pagina.length >= VENTAS_POR_PAGINA) setHayMas(true);
             setError(null);
         } catch (error) {
             console.error('Error al resincronizar ventas:', error);
@@ -184,7 +162,7 @@ const MostrarVentas = () => {
         // Llega solo la venta que cambió
         socket.on('venta-actualizada', (venta) => {
             if (String(venta?.seller_id) !== String(usuario.mercadolibre.user.user_id)) return;
-            setSales((actuales) => aplicarVenta(actuales, sanitizeSaleData(venta)));
+            setSales((actuales) => aplicarVenta(actuales, sanitizeSaleData(venta), hayMasRef.current));
         });
     
         socket.on('connect_error', (err) => {
@@ -355,56 +333,11 @@ const MostrarVentas = () => {
                             <Typography color="error">
                                 ⚠️ {error}
                             </Typography>
-                            {error.includes('Timeout') && (
-                                <Typography variant="caption" display="block" sx={{ mt: 1 }}>
-                                    💡 Esto es normal en la primera carga debido a la sincronización con MercadoLibre. 
-                                    Las próximas cargas serán más rápidas.
-                                </Typography>
-                            )}
                             <Button 
                                 variant="outlined" 
                                 size="small" 
                                 sx={{ mt: 1 }}
-                                onClick={() => {
-                                    setError(null);
-                                    // Triggear un nuevo fetch
-                                    if (usuario._id && usuario.mercadolibre?.user?.user_id) {
-                                        const fetchSales = async () => {
-                                            try {
-                                                setLoading(true);
-                                                setError(null);
-                                                const token = localStorage.getItem('token');
-                                                
-                                                if (!token) {
-                                                    setError('No hay token de autenticación');
-                                                    return;
-                                                }
-                                        
-                                                const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
-                                                    headers: { 'Authorization': `Bearer ${token}` },
-                                                    timeout: 45000
-                                                });
-                                                
-                                                setSales(data || []);
-                                            } catch (error) {
-                                                console.error('Error en reintento:', error);
-                                                
-                                                let errorMessage = 'Error al cargar las ventas';
-                                                if (error.response?.status === 401) {
-                                                    errorMessage = 'Sesión expirada. Por favor, inicia sesión nuevamente.';
-                                                } else if (error.code === 'ECONNABORTED') {
-                                                    errorMessage = 'Timeout: El servidor tardó demasiado en responder.';
-                                                }
-                                                
-                                                setError(errorMessage);
-                                                setSales([]);
-                                            } finally {
-                                                setLoading(false);
-                                            }
-                                        };
-                                        fetchSales();
-                                    }
-                                }}
+                                onClick={cargarVentas}
                             >
                                 🔄 Reintentar
                             </Button>
@@ -416,7 +349,7 @@ const MostrarVentas = () => {
                         data={sales || []}
                         localization={{
                             ...MRT_Localization_ES,
-                            noRecordsToDisplay: 'Cargando datos, por favor espere',
+                            noRecordsToDisplay: loading ? 'Cargando datos, por favor espere' : 'No hay ventas para mostrar',
                         }}
                         enableColumnOrdering
                         enableStickyHeader
@@ -543,6 +476,14 @@ const MostrarVentas = () => {
                         )}
                     />
                     
+                    <BotonCargarMas
+                        hayMas={hayMas}
+                        cargando={cargandoMas}
+                        error={errorMas}
+                        cargarMas={cargarMas}
+                        ayuda={`Se muestran las ${sales.length} ventas más recientes. La búsqueda y los filtros se aplican sobre las ya cargadas.`}
+                    />
+
                     {/* Modal para ver preguntas */}
                     <Dialog
                         open={questionsModalOpen}

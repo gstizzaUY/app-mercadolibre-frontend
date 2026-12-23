@@ -163,23 +163,7 @@ const MensajesPostVenta = () => {
         });
     }, [groupedConversations, searchQuery, activeFilter]);
 
-    // Cargar Ventas al montar
-    const fetchSales = async () => {
-        try {
-            const token = localStorage.getItem('token');
-            if (!token || !usuario._id) return;
-            
-            const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
-                headers: { 'Authorization': `Bearer ${token}` },
-                params: { _t: Date.now() }
-            });
-            setSales(data || []);
-        } catch (error) {
-            console.error('Error al cargar ventas:', error);
-        }
-    };
-
-    // Cargar Conversaciones activas con mensajes de MercadoLibre
+    // Cada conversación trae los datos de su venta. Si falla, se conserva la lista actual.
     const fetchConversations = async () => {
         try {
             setLoadingConversations(true);
@@ -192,9 +176,9 @@ const MensajesPostVenta = () => {
             });
             const results = data.results || [];
             setConversationData(results);
+            setSales(results.filter((r) => r.sale_id));
         } catch (error) {
             console.error('Error al cargar conversaciones:', error);
-            setConversationData([]);
         } finally {
             setLoadingConversations(false);
         }
@@ -203,10 +187,7 @@ const MensajesPostVenta = () => {
     const fetchAllData = async (silent = false) => {
         if (!silent) setLoadingSales(true);
         try {
-            await Promise.all([
-                fetchSales(),
-                fetchConversations()
-            ]);
+            await fetchConversations();
         } catch (error) {
             console.error('Error cargando datos de ventas/conversaciones:', error);
         } finally {

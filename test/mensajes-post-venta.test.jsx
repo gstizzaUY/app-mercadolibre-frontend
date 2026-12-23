@@ -59,8 +59,10 @@ function makeContexto(overrides = {}) {
 function setupAxiosDefaults(sales = [], conversations = [], messages = []) {
   clienteAxios.get.mockImplementation((url) => {
     if (url.startsWith('/sales/messages/')) return Promise.resolve({ data: { messages } });
-    if (url === '/sales/conversations/list') return Promise.resolve({ data: { results: conversations } });
-    if (url.startsWith('/sales/')) return Promise.resolve({ data: sales });
+    if (url === '/sales/conversations/list') {
+      const pendiente = (v) => conversations.some((c) => c.pack_id === String(v.sale_id) && c.message?.from?.role === 'buyer');
+      return Promise.resolve({ data: { results: sales.map((v) => ({ last_message_at: v.date_created, ...v, pack_id: v.sale_id, has_pending: pendiente(v) })) } });
+    }
     return Promise.resolve({ data: [] });
   });
 }
@@ -76,7 +78,7 @@ function renderConContexto(contextValue) {
 }
 
 /** Placeholder del textarea de respuesta */
-const MSG_PLACEHOLDER = 'Escribe tu mensaje post-venta aquí...';
+const MSG_PLACEHOLDER = 'Escribe tu mensaje post-venta aqui...';
 
 // ─── Tests ─────────────────────────────────────────────────────────────────
 describe('MensajesPostVenta', () => {
@@ -102,7 +104,7 @@ describe('MensajesPostVenta', () => {
   });
 
   // ── 3. Llamadas a la API en el montaje ───────────────────────────────────
-  test('llama a /sales/:userId y /sales/conversations/list al montar', async () => {
+  test('al montar pide solo las conversaciones, no la lista de ventas', async () => {
     setupAxiosDefaults();
     renderConContexto(makeContexto());
     await waitFor(() => {
@@ -111,7 +113,7 @@ describe('MensajesPostVenta', () => {
         url.startsWith('/sales/') && !url.includes('conversations') && !url.includes('messages')
       );
       const hasConvCall = urls.includes('/sales/conversations/list');
-      expect(hasSalesCall).toBe(true);
+      expect(hasSalesCall).toBe(false);
       expect(hasConvCall).toBe(true);
     });
   });
