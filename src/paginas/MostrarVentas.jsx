@@ -10,6 +10,7 @@ import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import clienteAxios from '../config/axios';
 import crearSocket from '../config/socket';
+import { aplicarVenta } from '../helpers/ventas';
 import useResincronizar from '../hooks/useResincronizar';
 
 
@@ -180,32 +181,10 @@ const MostrarVentas = () => {
     
         vincularSocket(socket);
     
-        socket.on('sales', (updatedSales) => {
-            
-            // Verificar que las ventas incluyan seller_id
-            const firstSale = updatedSales[0];
-            if (firstSale && !firstSale.seller_id) {
-                console.warn("Las ventas de WebSocket no incluyen seller_id, utilizando todas las ventas recibidas");
-                // Si no hay seller_id, asumimos que el backend ya filtró correctamente
-                const sanitizedSales = updatedSales.map(sanitizeSaleData);
-                setSales(sanitizedSales);
-                return;
-            }
-            
-            // El backend ya debería filtrar por usuario, pero aplicamos doble filtro por seguridad
-            const seller = usuario.mercadolibre.user.user_id;
-            
-            // Usar comparación flexible para manejar string vs number
-            const ventasFiltradas = updatedSales.filter(sale => {
-                const match = sale.seller_id == seller; // Usar == para comparación flexible
-                return match;
-            });
-            
-            // Sanitizar datos antes de aplicar filtros
-            const sanitizedSales = ventasFiltradas.map(sanitizeSaleData);
-            
-            setSales(sanitizedSales);
-            
+        // Llega solo la venta que cambió
+        socket.on('venta-actualizada', (venta) => {
+            if (String(venta?.seller_id) !== String(usuario.mercadolibre.user.user_id)) return;
+            setSales((actuales) => aplicarVenta(actuales, sanitizeSaleData(venta)));
         });
     
         socket.on('connect_error', (err) => {
