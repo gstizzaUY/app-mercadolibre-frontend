@@ -40,6 +40,7 @@ import DoneAllIcon from '@mui/icons-material/DoneAll';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
 import { io } from 'socket.io-client';
+import useResincronizar from '../../hooks/useResincronizar';
 
 const MensajesPostVenta = () => {
     const { usuario, numPostVentaNot, setNumPostVentaNot } = useUsuario();
@@ -219,6 +220,13 @@ const MensajesPostVenta = () => {
         }
     }, [usuario._id]);
 
+    // Recupera lo perdido durante una desconexión, sin spinner ni recargar todo el chat
+    const vincularSocket = useResincronizar(() => {
+        fetchAllData(true);
+        const conv = selectedConversationRef.current;
+        if (conv) appendNewMessages(conv.sales.map(s => s.sale_id));
+    });
+
     // Escuchar nuevos mensajes post-venta para refrescar la lista
     useEffect(() => {
         if (!usuario._id) return;
@@ -226,6 +234,7 @@ const MensajesPostVenta = () => {
             transports: ["websocket"],
             auth: { userId: usuario._id },
         });
+        vincularSocket(socket);
         socket.on('msgPostVenta', (data) => {
             fetchAllData(true);
             const conv = selectedConversationRef.current;

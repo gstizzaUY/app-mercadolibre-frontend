@@ -43,6 +43,7 @@ import { hasAccess } from '../../utils/planUtils';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { io } from 'socket.io-client';
+import useResincronizar from '../../hooks/useResincronizar';
 import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
@@ -208,30 +209,33 @@ function DashboardContent() {
   }, [usuario?.mercadolibre?.user?.user_id]);
 
   // 🔧 CARGAR DATOS INICIALES AL MONTAR EL DASHBOARD
-  useEffect(() => {
-    const cargarDatosIniciales = async () => {
-      if (usuario && usuario._id) {
-        console.log('📊 Cargando datos iniciales del Dashboard...');
-        try {
-          // Cargar preguntas por responder
-          const preguntasPorResponderRes = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
-          setPreguntasPorResponder(preguntasPorResponderRes.data);
-          setNumNot(preguntasPorResponderRes.data.length);
-          prevNumNotRef.current = preguntasPorResponderRes.data.length;
-          console.log(`✅ Preguntas por responder cargadas: ${preguntasPorResponderRes.data.length}`);
+  const cargarDatosIniciales = async () => {
+    if (usuario && usuario._id) {
+      console.log('📊 Cargando datos iniciales del Dashboard...');
+      try {
+        // Cargar preguntas por responder
+        const preguntasPorResponderRes = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
+        setPreguntasPorResponder(preguntasPorResponderRes.data);
+        setNumNot(preguntasPorResponderRes.data.length);
+        prevNumNotRef.current = preguntasPorResponderRes.data.length;
+        console.log(`✅ Preguntas por responder cargadas: ${preguntasPorResponderRes.data.length}`);
 
-          // Cargar preguntas respondidas
-          const preguntasRespondidasRes = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
-          setPreguntasRespondidas(preguntasRespondidasRes.data);
-          console.log(`✅ Preguntas respondidas cargadas: ${preguntasRespondidasRes.data.length}`);
-        } catch (error) {
-          console.error('❌ Error cargando datos iniciales:', error);
-        }
+        // Cargar preguntas respondidas
+        const preguntasRespondidasRes = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
+        setPreguntasRespondidas(preguntasRespondidasRes.data);
+        console.log(`✅ Preguntas respondidas cargadas: ${preguntasRespondidasRes.data.length}`);
+      } catch (error) {
+        console.error('❌ Error cargando datos iniciales:', error);
       }
-    };
+    }
+  };
 
+  useEffect(() => {
     cargarDatosIniciales();
   }, [usuario._id]); // Se ejecuta cuando el usuario está disponible
+
+  // Recupera lo perdido durante una desconexión. Actualiza el contexto, así que cubre también PreguntasPreVenta.
+  const vincularSocket = useResincronizar(cargarDatosIniciales);
 
   const socketRef = useRef(null);
 
@@ -261,6 +265,7 @@ function DashboardContent() {
       transports: ["websocket"],
       auth: { userId: userID },
     });
+    vincularSocket(socketRef.current);
 
     socketRef.current.on("connect", () => {
       console.log("🔗 Conectado al servidor");

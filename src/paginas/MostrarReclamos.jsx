@@ -30,6 +30,7 @@ import BlockIcon from '@mui/icons-material/Block';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import clienteAxios from '../config/axios';
 import { io } from 'socket.io-client';
+import useResincronizar from '../hooks/useResincronizar';
 
 const ICONOS_TIMELINE = {
     ia_pensamiento: { icon: <SmartToyIcon sx={{ fontSize: 14 }} />, color: '#7c3aed' },
@@ -113,15 +114,42 @@ const MostrarReclamos = () => {
     const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
     const theme = useTheme();
 
-    const fetchClaims = async () => {
+    const fetchClaims = async (silent = false) => {
         if (!sellerId) return;
-        setLoading(true);
+        if (!silent) setLoading(true);
         try {
             const { data } = await clienteAxios.get(`/claims/${sellerId}`, { headers: authHeaders });
             setClaims(Array.isArray(data) ? data : []);
         } catch (e) { console.error(e); }
-        setLoading(false);
+        if (!silent) setLoading(false);
     };
+
+    // Con el detalle abierto refresca solo mensajes y timeline: recargar la lista
+    // reabriría el reclamo y borraría el mensaje que se esté escribiendo.
+    const claimAbiertoRef = useRef(null);
+    claimAbiertoRef.current = verDetalle ? selectedClaim?.claim_id : null;
+    const vincularSocket = useResincronizar(async () => {
+        if (!sellerId) return;
+        if (!verDetalle || !selectedClaim) {
+            fetchClaims(true);
+            return;
+        }
+        const claimId = selectedClaim.claim_id;
+        const [msgRes, timelineRes] = await Promise.allSettled([
+            clienteAxios.get(`/claims/${sellerId}/${claimId}/messages`, { headers: authHeaders }),
+            selectedClaim.sale_id
+                ? clienteAxios.get(`/sales/timeline/${selectedClaim.sale_id}`, { headers: authHeaders })
+                : Promise.reject(new Error('sin venta asociada'))
+        ]);
+        if (claimAbiertoRef.current !== claimId) return; // se abrió otro reclamo mientras cargaba
+        if (msgRes.status === 'fulfilled') {
+            const data = msgRes.value.data;
+            setClaimMessages(Array.isArray(data) ? data : data?.messages || []);
+        }
+        if (timelineRes.status === 'fulfilled' && Array.isArray(timelineRes.value.data)) {
+            setSaleTimeline(timelineRes.value.data);
+        }
+    });
 
     const handleSyncReclamos = async () => {
         if (!sellerId) return;
@@ -150,6 +178,7 @@ const MostrarReclamos = () => {
         if (!sellerId || !verDetalle || !selectedClaim) return;
         const socketUrl = import.meta.env.VITE_BACKEND_URL || window.location.origin;
         const socket = io(socketUrl, { transports: ['websocket'], auth: { userId: usuario._id } });
+        vincularSocket(socket);
         socket.on('ia-agente-evento', (data) => {
             if (data.claim_id === selectedClaim.claim_id) {
                 setSaleTimeline(prev => [...prev, {
@@ -205,6 +234,7 @@ const MostrarReclamos = () => {
         navigate('/app/reclamos', { replace: true });
         setVerDetalle(false);
         setSelectedClaim(null);
+        fetchClaims(true);
     };
 
     const handleEnviarMensaje = async () => {

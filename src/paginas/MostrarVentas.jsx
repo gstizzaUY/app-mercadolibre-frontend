@@ -10,6 +10,7 @@ import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import clienteAxios from '../config/axios';
 import io from 'socket.io-client';
+import useResincronizar from '../hooks/useResincronizar';
 
 
 const MostrarVentas = () => {
@@ -160,6 +161,22 @@ const MostrarVentas = () => {
         }
     }, [usuario._id]); // Simplificar dependencias
 
+    // Recarga silenciosa: si falla conserva la lista actual
+    const vincularSocket = useResincronizar(async () => {
+        const token = localStorage.getItem('token');
+        if (!token || !usuario._id) return;
+        try {
+            const { data } = await clienteAxios.get(`/sales/${usuario._id}`, {
+                headers: { 'Authorization': `Bearer ${token}` },
+                timeout: 45000
+            });
+            setSales(data || []);
+            setError(null);
+        } catch (error) {
+            console.error('Error al resincronizar ventas:', error);
+        }
+    });
+
     // Configurar socket en un useEffect separado
     useEffect(() => {
         if (!usuario._id || !usuario.mercadolibre?.user?.user_id) {
@@ -173,8 +190,7 @@ const MostrarVentas = () => {
             }
         });
     
-        socket.on('connect', () => {
-        });
+        vincularSocket(socket);
     
         socket.on('sales', (updatedSales) => {
             
