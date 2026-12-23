@@ -1,29 +1,33 @@
+import { Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Dashboard from './layout/dashboard/Dashboard';
 import DashboardHome from './layout/dashboard/DashboardHome';
 import { UsuarioProvider } from './context/UsuarioProvider';
 import Denegado from './paginas/Denegado';
 import RutaProtegida from './layout/RutaProtegida';
-import SuscripcionExitosa from './paginas/SuscripcionExitosa';
 import Autenticar from './paginas/Autenticar';
 import Login from './paginas/Login';
-import ConfirmarCuentaAppUser from './paginas/ConfirmarCuentaAppUser';
-import OlvidePassword from './paginas/OlvidePassword';
-import NuevoPassword from './paginas/NuevoPassword';
 import ThemeWrapper from './layout/ThemeWrapper';
-import MostrarPreguntas from './paginas/MostrarPreguntas';
-import MostrarConfiguracion from './paginas/MostrarConfiguracion';
-import RespuestasChatGPT from './components/RespuestasChatGPT';
-import CuentaUsuario from './components/CuentaUsuario';
-import AppUsers from './components/AppUsers';
-import PreguntasDetalladas from './components/Informes/PreguntasDetalladas';
-import PublicacionesSinInfo from './components/Informes/PublicacionesSinInfo';
-import MostrarProductsDocsV2 from './paginas/MostrarProductsDocsV2';
-import MostrarVentas from './paginas/MostrarVentas';
-import PreguntasPreVenta from './paginas/Chat/PreguntasPreVenta';
-import MensajesPostVenta from './paginas/Chat/MensajesPostVenta';
-import MostrarReclamos from './paginas/MostrarReclamos';
 import PlanGuard from './components/PlanGuard';
+import { cargarPagina, Cargando } from './helpers/cargarPagina';
+
+// Cada página se descarga recién al abrirla
+const MostrarPreguntas = cargarPagina(() => import('./paginas/MostrarPreguntas'));
+const MostrarConfiguracion = cargarPagina(() => import('./paginas/MostrarConfiguracion'));
+const RespuestasChatGPT = cargarPagina(() => import('./components/RespuestasChatGPT'));
+const CuentaUsuario = cargarPagina(() => import('./components/CuentaUsuario'));
+const AppUsers = cargarPagina(() => import('./components/AppUsers'));
+const PreguntasDetalladas = cargarPagina(() => import('./components/Informes/PreguntasDetalladas'));
+const PublicacionesSinInfo = cargarPagina(() => import('./components/Informes/PublicacionesSinInfo'));
+const MostrarProductsDocsV2 = cargarPagina(() => import('./paginas/MostrarProductsDocsV2'));
+const MostrarVentas = cargarPagina(() => import('./paginas/MostrarVentas'));
+const PreguntasPreVenta = cargarPagina(() => import('./paginas/Chat/PreguntasPreVenta'));
+const MensajesPostVenta = cargarPagina(() => import('./paginas/Chat/MensajesPostVenta'));
+const MostrarReclamos = cargarPagina(() => import('./paginas/MostrarReclamos'));
+const SuscripcionExitosa = cargarPagina(() => import('./paginas/SuscripcionExitosa'));
+const ConfirmarCuentaAppUser = cargarPagina(() => import('./paginas/ConfirmarCuentaAppUser'));
+const OlvidePassword = cargarPagina(() => import('./paginas/OlvidePassword'));
+const NuevoPassword = cargarPagina(() => import('./paginas/NuevoPassword'));
 
 function App() {
 
@@ -31,6 +35,7 @@ function App() {
     <BrowserRouter>
       <UsuarioProvider>
         <ThemeWrapper>
+        <Suspense fallback={<Cargando />}>
         <Routes>
 
           <Route path="/" element={<div>Servidor Funcionando</div>} />
@@ -62,6 +67,7 @@ function App() {
           <Route path="/usuarios/olvide-password/:token" element={<NuevoPassword />} />
 
         </Routes>
+        </Suspense>
         </ThemeWrapper>
       </UsuarioProvider>
     </BrowserRouter>

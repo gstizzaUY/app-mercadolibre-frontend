@@ -3,6 +3,7 @@ import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
 import { pedirNombresCategorias } from '../helpers/categorias';
 import { agregarProductos, PRODUCTOS_POR_PAGINA } from '../helpers/productos';
+import { guardarCopia, iniciarCopia, leerCopia, sumarACopia } from '../helpers/copiaProductos';
 import PlanGuard from '../components/PlanGuard';
 import {
     Box,
@@ -216,6 +217,7 @@ const MostrarProductsDocsV2 = () => {
     const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
     const [initialLoadComplete, setInitialLoadComplete] = useState(false); // ✅ Evita que loadMoreInBackground se ejecute antes de la carga inicial
     const docsPorProducto = useRef({}); // Documentos por item_id, para no volver a pedirlos en cada página
+    const copia = useRef(null); // Productos tal como llegan, para guardarlos en el navegador al completar la lista
     const cargaActual = useRef(0); // Descarta páginas de una carga anterior a un reinicio
     const turnoCategorias = useRef(0); // Descarta respuestas de categorías que quedaron viejas
     const [fetchError, setFetchError] = useState(null); // Error al cargar productos
@@ -420,6 +422,7 @@ const MostrarProductsDocsV2 = () => {
                 setHasMoreProducts(productsData.hasMore || false);
                 setTotalScanned(productsData.totalScanned || productsData.total);
                 setProductsLoaded(productsData.products?.length || 0);
+                copia.current = iniciarCopia(productsData);
 
                 // ✅ CARGAR DOCUMENTOS (con manejo de errores independiente)
                 let docsByProduct = {};
@@ -489,6 +492,17 @@ const MostrarProductsDocsV2 = () => {
         try {
             setIsLoadingBackground(true);
             setCargaPausada(false);
+
+            // Si la lista no cambió desde la última visita, alcanza con la guardada en el navegador
+            const guardados = copia.current && await leerCopia(usuario._id, copia.current);
+            if (carga !== cargaActual.current) return;
+            if (guardados) {
+                setProducts(previos => agregarProductos(previos, guardados, docsPorProducto.current));
+                setProductsLoaded(guardados.length);
+                setHasMoreProducts(false);
+                return;
+            }
+
             const { data } = await clienteAxios.get(
                 `/products/${usuario._id}?limit=${PRODUCTOS_POR_PAGINA}&offset=${productsLoaded}`,
                 { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
@@ -498,6 +512,8 @@ const MostrarProductsDocsV2 = () => {
             setProducts(previos => agregarProductos(previos, data.products, docsPorProducto.current));
             setProductsLoaded(data.loaded ?? productsLoaded + (data.products?.length || 0));
             setHasMoreProducts(Boolean(data.hasMore));
+            copia.current = sumarACopia(copia.current, data);
+            if (!data.hasMore && copia.current) guardarCopia(usuario._id, copia.current);
         } catch (error) {
             console.error('Error al cargar más productos:', error);
             if (carga === cargaActual.current) setCargaPausada(true);
@@ -1163,6 +1179,7 @@ const MostrarProductsDocsV2 = () => {
             setHasMoreProducts(Boolean(refreshData.hasMore)); // El resto se carga por páginas
             setTotalScanned(refreshData.totalScanned || refreshData.total);
             setProductsLoaded(refreshData.products?.length || 0);
+            copia.current = iniciarCopia(refreshData);
             
             // ✅ Actualizar fecha de última actualización (desde API)
             setLastUpdated(new Date());
@@ -1250,6 +1267,7 @@ const MostrarProductsDocsV2 = () => {
                 setHasMoreProducts(productsData.hasMore || false);
                 setTotalScanned(productsData.totalScanned || productsData.total);
                 setProductsLoaded(productsData.products?.length || 0);
+                copia.current = iniciarCopia(productsData);
 
                 // Obtener documentos del vendedor - USANDO RUTA V2
                 const sellerId = usuario.mercadolibre?.user?.user_id;

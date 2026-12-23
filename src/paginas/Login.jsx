@@ -1,3 +1,4 @@
+import { borrarCopias } from '../helpers/copiaProductos';
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Alerta from '../components/Alerta';
@@ -23,6 +24,7 @@ const UsuarioLogin = () => {
     // Limpiar cualquier sesión previa una sola vez al montar la página de login
     useEffect(() => {
         localStorage.removeItem('token');
+        borrarCopias();
     }, []);
 
     const handleSubmit = async e => {

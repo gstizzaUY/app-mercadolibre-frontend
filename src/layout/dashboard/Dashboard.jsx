@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { useEffect, useState, useRef } from 'react';
+import { Cargando } from '../../helpers/cargarPagina';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { styled, useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -704,7 +706,10 @@ function DashboardContent() {
       <Box component="main" sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <Toolbar sx={{ flexShrink: 0, minHeight: { xs: 48, sm: 52 } }} />
         <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-          <Outlet />
+          {/* Al abrir una página el menú sigue visible */}
+          <Suspense fallback={<Cargando />}>
+            <Outlet />
+          </Suspense>
         </Box>
       </Box>
     </Box>
