@@ -29,7 +29,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import BlockIcon from '@mui/icons-material/Block';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import clienteAxios from '../config/axios';
-import { io } from 'socket.io-client';
+import crearSocket from '../config/socket';
 import useResincronizar from '../hooks/useResincronizar';
 
 const ICONOS_TIMELINE = {
@@ -176,8 +176,7 @@ const MostrarReclamos = () => {
 
     useEffect(() => {
         if (!sellerId || !verDetalle || !selectedClaim) return;
-        const socketUrl = import.meta.env.VITE_BACKEND_URL || window.location.origin;
-        const socket = io(socketUrl, { transports: ['websocket'], auth: { userId: usuario._id } });
+        const socket = crearSocket(usuario._id);
         vincularSocket(socket);
         socket.on('ia-agente-evento', (data) => {
             if (data.claim_id === selectedClaim.claim_id) {

@@ -9,7 +9,7 @@ import PaymentIcon from '@mui/icons-material/Payment';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import clienteAxios from '../config/axios';
-import io from 'socket.io-client';
+import crearSocket from '../config/socket';
 import useResincronizar from '../hooks/useResincronizar';
 
 
@@ -183,12 +183,7 @@ const MostrarVentas = () => {
             return;
         }
 
-        const socket = io(import.meta.env.VITE_BACKEND_URL, {
-            transports: ["websocket"], // Forzar WebSocket
-            auth: {
-                userId: usuario._id
-            }
-        });
+        const socket = crearSocket(usuario._id);
     
         vincularSocket(socket);
     

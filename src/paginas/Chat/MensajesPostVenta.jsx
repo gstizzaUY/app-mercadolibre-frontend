@@ -39,7 +39,7 @@ import DoneIcon from '@mui/icons-material/Done';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
-import { io } from 'socket.io-client';
+import crearSocket from '../../config/socket';
 import useResincronizar from '../../hooks/useResincronizar';
 
 const MensajesPostVenta = () => {
@@ -230,10 +230,7 @@ const MensajesPostVenta = () => {
     // Escuchar nuevos mensajes post-venta para refrescar la lista
     useEffect(() => {
         if (!usuario._id) return;
-        const socket = io(import.meta.env.VITE_BACKEND_URL, {
-            transports: ["websocket"],
-            auth: { userId: usuario._id },
-        });
+        const socket = crearSocket(usuario._id);
         vincularSocket(socket);
         socket.on('msgPostVenta', (data) => {
             fetchAllData(true);

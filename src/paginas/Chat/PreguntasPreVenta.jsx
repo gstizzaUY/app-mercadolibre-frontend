@@ -36,7 +36,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EditIcon from '@mui/icons-material/Edit';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
-import { io } from 'socket.io-client';
+import crearSocket from '../../config/socket';
 
 const PreguntasPreVenta = () => {
     const {
@@ -92,10 +92,7 @@ const PreguntasPreVenta = () => {
     // ante 'preguntas'/'respuestas' hace refetch silencioso vía REST.
     useEffect(() => {
         if (!usuario?._id) return;
-        const socket = io(import.meta.env.VITE_BACKEND_URL, {
-            transports: ["websocket"],
-            auth: { userId: usuario._id },
-        });
+        const socket = crearSocket(usuario._id);
         socket.on('preguntas', scheduleRefetchPreguntas);
         socket.on('respuestas', scheduleRefetchPreguntas);
         return () => {

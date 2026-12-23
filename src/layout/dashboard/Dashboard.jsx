@@ -42,7 +42,7 @@ import AnnouncementIcon from '@mui/icons-material/Announcement';
 import { hasAccess } from '../../utils/planUtils';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import { io } from 'socket.io-client';
+import crearSocket from '../../config/socket';
 import useResincronizar from '../../hooks/useResincronizar';
 import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
@@ -261,10 +261,7 @@ function DashboardContent() {
 
     const userID = usuario._id;
     console.log("Intentando conectar con userId:", userID);
-    socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
-      transports: ["websocket"],
-      auth: { userId: userID },
-    });
+    socketRef.current = crearSocket(userID);
     vincularSocket(socketRef.current);
 
     socketRef.current.on("connect", () => {
