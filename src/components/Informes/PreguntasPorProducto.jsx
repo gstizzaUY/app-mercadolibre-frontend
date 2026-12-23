@@ -15,7 +15,6 @@ const PreguntasPorProducto = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    console.log(mesActual);
 
     useEffect(() => {
         const obtenerPreguntas = async () => {
@@ -23,7 +22,7 @@ const PreguntasPorProducto = () => {
                 const response = await clienteAxios.get('/informes/preguntas-detalladas/' + usuario.mercadolibre.user.user_id);
                 setPreguntas(response.data);
             } catch (error) {
-                console.log(error);
+                console.error(error);
             }
         };
         obtenerPreguntas();
@@ -49,7 +48,6 @@ const PreguntasPorProducto = () => {
         }
     }, [preguntas]);
 
-    console.log(preguntasPorProducto);
 
 
 

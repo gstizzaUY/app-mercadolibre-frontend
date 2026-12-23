@@ -30,7 +30,7 @@ const Example = () => {
                 setTableData(data);
             }
             catch (error) {
-                console.log(error);
+                console.error(error);
             }
         }
         obtenerAppUsers();
@@ -45,7 +45,7 @@ const Example = () => {
                 });
                 setRolesConPermisos(data || {});
             } catch (error) {
-                console.log('Error al cargar roles disponibles:', error);
+                console.error('Error al cargar roles disponibles:', error);
                 setRolesConPermisos({});
             }
         };
@@ -63,7 +63,7 @@ const Example = () => {
                 setTableData(data);
             }
             catch (error) {
-                console.log(error);
+                console.error(error);
             }
         }
         obtenerAppUsers();
@@ -83,7 +83,7 @@ const Example = () => {
             } else if (error.response && error.response.status === 500) {
                 alert(error.response.data.message);
             } else {
-                console.log(`Respuesta inesperada: ${error.response ? error.response.status : 'No response'}`);
+                console.error(`Respuesta inesperada: ${error.response ? error.response.status : 'No response'}`);
                 alert(`Respuesta inesperada: ${error.response ? error.response.status : 'No response'}`);
             }
         }
@@ -98,7 +98,7 @@ const Example = () => {
                 exitEditingMode();
             }
             catch (error) {
-                console.log(error);
+                console.error(error);
             }
         }
     };
@@ -147,7 +147,7 @@ const Example = () => {
                 setTableData(tableData.filter(usuario => usuario._id !== row.getValue('_id')));
             }
             catch (error) {
-                console.log(error);
+                console.error(error);
             }
 
         },

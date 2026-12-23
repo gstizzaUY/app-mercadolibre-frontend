@@ -125,14 +125,7 @@ const MostrarVentas = () => {
                 
             } catch (error) {
                 const requestTime = Date.now() - (error.config?.startTime || 0);
-                console.error(`❌ Error al cargar ventas después de ${requestTime}ms:`, error);
-                console.error('🔍 Error details:', {
-                    message: error.message,
-                    status: error.response?.status,
-                    statusText: error.response?.statusText,
-                    url: error.config?.url,
-                    timeout: error.code === 'ECONNABORTED'
-                });
+                console.error(`Error al cargar ventas después de ${requestTime}ms:`, error);
                 
                 // Configurar mensaje de error más descriptivo
                 let errorMessage = 'Error al cargar las ventas';
@@ -192,7 +185,7 @@ const MostrarVentas = () => {
             // Verificar que las ventas incluyan seller_id
             const firstSale = updatedSales[0];
             if (firstSale && !firstSale.seller_id) {
-                console.warn("⚠️ Las ventas de WebSocket no incluyen seller_id, utilizando todas las ventas recibidas");
+                console.warn("Las ventas de WebSocket no incluyen seller_id, utilizando todas las ventas recibidas");
                 // Si no hay seller_id, asumimos que el backend ya filtró correctamente
                 const sanitizedSales = updatedSales.map(sanitizeSaleData);
                 setSales(sanitizedSales);
@@ -216,7 +209,7 @@ const MostrarVentas = () => {
         });
     
         socket.on('connect_error', (err) => {
-            console.error('❌ Error de conexión WebSocket:', err.message);
+            console.error('Error de conexión WebSocket:', err.message);
         });
 
         socket.on('disconnect', (reason) => {
@@ -415,7 +408,7 @@ const MostrarVentas = () => {
                                                 
                                                 setSales(data || []);
                                             } catch (error) {
-                                                console.error('❌ Error en reintento:', error);
+                                                console.error('Error en reintento:', error);
                                                 
                                                 let errorMessage = 'Error al cargar las ventas';
                                                 if (error.response?.status === 401) {

@@ -50,14 +50,14 @@ const Autenticar = () => {
         } catch (error) {
             if (error.response) {
                 // La solicitud fue realizada y el servidor respondió con un código de estado fuera del rango 2xx
-                console.log('Respuesta del servidor:', error.response.data);
-                console.log('Código de estado:', error.response.status);
+                console.error('Respuesta del servidor:', error.response.data);
+                console.error('Código de estado:', error.response.status);
             } else if (error.request) {
                 // La solicitud fue realizada pero no se recibió respuesta
-                console.log('No se recibió respuesta del servidor');
+                console.error('No se recibió respuesta del servidor');
             } else {
                 // Hubo un error al configurar la solicitud
-                console.log('Error al configurar la solicitud:', error.message);
+                console.error('Error al configurar la solicitud:', error.message);
             }
         }
     }

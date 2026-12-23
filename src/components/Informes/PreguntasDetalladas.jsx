@@ -20,7 +20,7 @@ const PreguntasDetalladas = () => {
                 const response = await clienteAxios.get('/informes/preguntas-detalladas/' + usuario.mercadolibre.user.user_id);
                 setPreguntas(response.data);
             } catch (error) {
-                console.log(error);
+                console.error(error);
             }
         };
         obtenerPreguntas();

@@ -211,21 +211,18 @@ function DashboardContent() {
   // 🔧 CARGAR DATOS INICIALES AL MONTAR EL DASHBOARD
   const cargarDatosIniciales = async () => {
     if (usuario && usuario._id) {
-      console.log('📊 Cargando datos iniciales del Dashboard...');
       try {
         // Cargar preguntas por responder
         const preguntasPorResponderRes = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
         setPreguntasPorResponder(preguntasPorResponderRes.data);
         setNumNot(preguntasPorResponderRes.data.length);
         prevNumNotRef.current = preguntasPorResponderRes.data.length;
-        console.log(`✅ Preguntas por responder cargadas: ${preguntasPorResponderRes.data.length}`);
 
         // Cargar preguntas respondidas
         const preguntasRespondidasRes = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
         setPreguntasRespondidas(preguntasRespondidasRes.data);
-        console.log(`✅ Preguntas respondidas cargadas: ${preguntasRespondidasRes.data.length}`);
       } catch (error) {
-        console.error('❌ Error cargando datos iniciales:', error);
+        console.error('Error cargando datos iniciales:', error);
       }
     }
   };
@@ -260,13 +257,8 @@ function DashboardContent() {
     }
 
     const userID = usuario._id;
-    console.log("Intentando conectar con userId:", userID);
     socketRef.current = crearSocket(userID);
     vincularSocket(socketRef.current);
-
-    socketRef.current.on("connect", () => {
-      console.log("🔗 Conectado al servidor");
-    });
 
     socketRef.current.on('preguntas', (preguntas) => {
       if (!Array.isArray(preguntas)) return;
@@ -316,18 +308,13 @@ function DashboardContent() {
     });
 
     socketRef.current.on('connect_error', (err) => {
-      console.log(`connect_error due to ${err.message}`);
-    });
-
-    socketRef.current.on('disconnect', () => {
-      console.log("🔌 Desconectado del servidor");
+      console.error('Error de conexión del socket:', err.message);
     });
 
     // socketRef.current.on('sales', (sales) => {
     //   const seller = sellerIdRef.current;
     //   // filtrar las ventas del array de objetos donde el seller_id sea igual al del usuario
     //   const ventasFiltradas = sales.filter(sale => sale.seller_id == seller);
-    //   console.log("Ventas filtradas:", ventasFiltradas);
     // });
 
     return () => {

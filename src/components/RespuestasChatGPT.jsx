@@ -17,13 +17,11 @@ const RespuestasChatGPT = () => {
     useEffect(() => {
         const cargarDatosIniciales = async () => {
             if (usuario && usuario._id && preguntasRespondidas.length === 0) {
-                console.log('📊 Cargando preguntas respondidas iniciales...');
                 try {
                     const { data } = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
                     setPreguntasRespondidas(data);
-                    console.log(`✅ Preguntas respondidas cargadas: ${data.length}`);
                 } catch (error) {
-                    console.error('❌ Error cargando preguntas respondidas:', error);
+                    console.error('Error cargando preguntas respondidas:', error);
                 }
             }
         };

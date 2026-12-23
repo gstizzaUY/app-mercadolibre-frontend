@@ -417,7 +417,6 @@ const MostrarConfiguracion = () => {
                 }
             };
 
-            console.log("Enviando configuración:", scheduledModeConfig);
 
             const { data } = await clienteAxios.put(
                 `/configuracion/scheduled-mode/${usuario._id}`,
@@ -448,7 +447,7 @@ const MostrarConfiguracion = () => {
         const newChatGPTEnabled = !checked;
         setChecked(newChatGPTEnabled);
         try { await actualizarConfiguracion(usuario._id, { chatGPTEnabled: newChatGPTEnabled }); }
-        catch (error) { console.log(error); }
+        catch (error) { console.error(error); }
     };
 
     /**
@@ -465,7 +464,7 @@ const MostrarConfiguracion = () => {
                 ...prevState,
                 config: { ...prevState.config, chatGPTEnabled: data.config.chatGPTEnabled, },
             }));
-        } catch (error) { console.log(error); }
+        } catch (error) { console.error(error); }
     };
 
     // Funciones para manejo de prompts de precio
@@ -496,7 +495,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
@@ -538,7 +537,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
@@ -580,7 +579,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
@@ -618,18 +617,9 @@ const MostrarConfiguracion = () => {
                 }
             };
             
-            console.log('[Frontend] 📤 Enviando datos de envíos:', requestData);
             
             const { data } = await clienteAxios.put(`/configuracion/prompts/envio/${usuario._id}`, requestData);
             
-            console.log('[Frontend] 📥 Respuesta del servidor:', {
-                envios: data?.config?.prompts?.envios?.substring(0, 50) + '...',
-                enviosMe1: data?.config?.prompts?.enviosMe1 ? '✓' : '✗',
-                enviosMe2: data?.config?.prompts?.enviosMe2 ? '✓' : '✗',
-                enviosFull: data?.config?.prompts?.enviosFull ? '✓' : '✗',
-                enviosRetiroLocal: data?.config?.prompts?.enviosRetiroLocal ? '✓' : '✗',
-                enviosCustom: data?.config?.prompts?.enviosCustom ? '✓' : '✗'
-            });
             
             setUsuario((prevState) => ({
                 ...prevState,
@@ -648,9 +638,8 @@ const MostrarConfiguracion = () => {
                 },
             }));
             
-            console.log('[Frontend] ✅ Estado actualizado correctamente');
         } catch (error) {
-            console.error('[Frontend] ❌ Error al actualizar prompts de envíos:', error);
+            console.error('[Frontend] Error al actualizar prompts de envíos:', error);
         }
     };
 
@@ -696,7 +685,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
@@ -742,7 +731,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
@@ -788,7 +777,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
@@ -858,7 +847,7 @@ const MostrarConfiguracion = () => {
             });
             setRespuestaPrueba(data);
         } catch (error) {
-            console.log(error);
+            console.error(error);
             alert('Error al procesar la prueba. Por favor, inténtalo de nuevo.');
         } finally {
             setLoadingPrueba(false);
@@ -1121,7 +1110,7 @@ const MostrarConfiguracion = () => {
                 },
             }));
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 

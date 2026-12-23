@@ -43,7 +43,7 @@ const UsuarioLogin = () => {
             // (usuario, preguntas, badges) desde cero con el nuevo token
             window.location.href = '/app';
         } catch (error) {
-            console.log(error);
+            console.error('Error al iniciar sesión:', error.message);
             setAlerta({
                 msg: error.response.data.message,
                 error: true

@@ -366,7 +366,6 @@ const MensajesPostVenta = () => {
                 const isBlockedOrExpired = resolvedConvStatus?.status === 'blocked';
                 // Auto-resolver si: todas las llamadas OK, 0 mensajes, y o bien no hay status (no existe en ML) o esta bloqueada
                 if (allOk && (isBlockedOrExpired || !resolvedConvStatus)) {
-                    console.log(`[fetchMessages] Auto-resolviendo venta ${saleId} (sin mensajes, conv_status=${resolvedConvStatus?.status || 'inexistente'})`);
                     clienteAxios.put(`/sales/resolve/${saleId}`, {}, {
                         headers: { 'Authorization': `Bearer ${token}` }
                     }).then(() => {

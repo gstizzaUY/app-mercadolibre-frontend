@@ -21,21 +21,17 @@ const TablaPreguntasPorResponder = () => {
     // const socketRef = React.useRef(null);
     // const [soundEnabled, setSoundEnabled] = useState(false);
 
-    console.log('Sonido habilitado:', soundEnabled);
-    // console.log('Socket:', socketRef.current);
     
     // 🔧 CARGAR DATOS INICIALES AL MONTAR EL COMPONENTE
     useEffect(() => {
         const cargarDatosIniciales = async () => {
             if (usuario && usuario._id && preguntasPorResponder.length === 0) {
-                console.log('📊 Cargando preguntas por responder iniciales...');
                 try {
                     const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
                     setPreguntasPorResponder(data);
                     setNumNot(data.length);
-                    console.log(`✅ Preguntas por responder cargadas: ${data.length}`);
                 } catch (error) {
-                    console.error('❌ Error cargando preguntas por responder:', error);
+                    console.error('Error cargando preguntas por responder:', error);
                 }
             }
         };
@@ -61,7 +57,6 @@ const TablaPreguntasPorResponder = () => {
     //                 setPreguntasPorResponder(preguntasFiltradas);
     //                 setNumNot(preguntasFiltradas.length);
     //                 if (soundEnabled) {
-    //                     console.log('Suena la notificación');
     //                     playSound();
     //                 }
     //             }
@@ -88,7 +83,7 @@ const TablaPreguntasPorResponder = () => {
             });
         }
         catch (error) {
-            console.log(error);
+            console.error(error);
         }
         // Actualizar la tabla
         try {
@@ -98,7 +93,7 @@ const TablaPreguntasPorResponder = () => {
             const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
             setPreguntasRespondidas(respuestas.data);
         } catch (error) {
-            console.log(error);
+            console.error(error);
         }
     };
 
