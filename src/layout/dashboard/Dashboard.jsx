@@ -48,6 +48,7 @@ import useUsuario from '../../hooks/useUsuario';
 import useSound from 'use-sound';
 import notificacion from '../../assets/notification-begin.mp3';
 import clienteAxios from '../../config/axios';
+import { pedirRespondidas, refrescarRespondidas } from '../../helpers/preguntasRespondidas';
 import OnboardingTour from '../../components/OnboardingTour';
 
 const drawerWidth = 240;
@@ -219,8 +220,8 @@ function DashboardContent() {
         prevNumNotRef.current = preguntasPorResponderRes.data.length;
 
         // Cargar preguntas respondidas
-        const preguntasRespondidasRes = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
-        setPreguntasRespondidas(preguntasRespondidasRes.data);
+        const respondidas = await pedirRespondidas(usuario._id);
+        setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
       } catch (error) {
         console.error('Error cargando datos iniciales:', error);
       }
@@ -284,7 +285,7 @@ function DashboardContent() {
       const seller = sellerIdRef.current;
       if (seller == null) return;
       const respuestas = arr.filter(answer => answer && String(answer.seller_id) === String(seller));
-      setPreguntasRespondidas(respuestas);
+      setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respuestas));
     });
 
     socketRef.current.on('msgPostVenta', (data) => {

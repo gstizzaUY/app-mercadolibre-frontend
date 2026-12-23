@@ -37,6 +37,9 @@ import EditIcon from '@mui/icons-material/Edit';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
 import crearSocket from '../../config/socket';
+import { pedirRespondidas, refrescarRespondidas } from '../../helpers/preguntasRespondidas';
+import useCargarMasRespondidas from '../../hooks/useCargarMasRespondidas';
+import BotonCargarMas from '../../components/BotonCargarMas';
 
 const PreguntasPreVenta = () => {
     const {
@@ -48,6 +51,7 @@ const PreguntasPreVenta = () => {
         setNumNot
     } = useUsuario();
 
+    const masRespondidas = useCargarMasRespondidas();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const messagesEndRef = useRef(null);
@@ -69,11 +73,11 @@ const PreguntasPreVenta = () => {
         try {
             const [resPorResponder, resRespondidas] = await Promise.all([
                 clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
-                clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`)
+                pedirRespondidas(usuario._id)
             ]);
             setPreguntasPorResponder(resPorResponder.data || []);
             setNumNot(resPorResponder.data?.length || 0);
-            setPreguntasRespondidas(resRespondidas.data || []);
+            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, resRespondidas));
         } catch (error) {
             console.error('Error al refrescar preguntas pre-venta:', error);
         }
@@ -315,12 +319,12 @@ const PreguntasPreVenta = () => {
             // Refrescar preguntas
             const [resPorResponder, resRespondidas] = await Promise.all([
                 clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
-                clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`)
+                pedirRespondidas(usuario._id)
             ]);
 
             setPreguntasPorResponder(resPorResponder.data || []);
             setNumNot(resPorResponder.data?.length || 0);
-            setPreguntasRespondidas(resRespondidas.data || []);
+            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, resRespondidas));
             
             setReplyText('');
             setEditingMessage(null);
@@ -351,11 +355,11 @@ const PreguntasPreVenta = () => {
 
             const [resPorResponder, resRespondidas] = await Promise.all([
                 clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
-                clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`)
+                pedirRespondidas(usuario._id)
             ]);
             setPreguntasPorResponder(resPorResponder.data || []);
             setNumNot(resPorResponder.data?.length || 0);
-            setPreguntasRespondidas(resRespondidas.data || []);
+            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, resRespondidas));
         } catch (error) {
             console.error('Error al enviar respuesta:', error);
             alert('Ocurrió un error al enviar la respuesta a MercadoLibre.');
@@ -583,6 +587,12 @@ const PreguntasPreVenta = () => {
                                     </ListItemButton>
                             );
                         })
+                    )}
+                    {activeFilter !== 'pendientes' && (
+                        <BotonCargarMas
+                            {...masRespondidas}
+                            ayuda={searchQuery ? 'Se buscó solo en las preguntas ya cargadas.' : undefined}
+                        />
                     )}
                 </List>
             </Box>

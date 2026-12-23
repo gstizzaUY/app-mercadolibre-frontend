@@ -5,11 +5,14 @@ import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@mui/material';
 import Container from '@mui/material/Container';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
-import clienteAxios from '../config/axios';
+import { pedirRespondidas, refrescarRespondidas } from '../helpers/preguntasRespondidas';
+import useCargarMasRespondidas from '../hooks/useCargarMasRespondidas';
+import BotonCargarMas from './BotonCargarMas';
 
 const RespuestasChatGPT = () => {
     const { usuario, setUsuario } = useUsuario();
     const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
+    const masRespondidas = useCargarMasRespondidas();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -18,8 +21,8 @@ const RespuestasChatGPT = () => {
         const cargarDatosIniciales = async () => {
             if (usuario && usuario._id && preguntasRespondidas.length === 0) {
                 try {
-                    const { data } = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
-                    setPreguntasRespondidas(data);
+                    const respondidas = await pedirRespondidas(usuario._id);
+                    setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
                 } catch (error) {
                     console.error('Error cargando preguntas respondidas:', error);
                 }
@@ -215,6 +218,10 @@ const RespuestasChatGPT = () => {
                                 </Grid>
                             </Box>
                         )}
+                    />
+                    <BotonCargarMas
+                        {...masRespondidas}
+                        ayuda={`Mostrando las ${preguntasRespondidas.length} más recientes. La búsqueda y los filtros se aplican sobre las cargadas.`}
                     />
                 </Container>
         </>

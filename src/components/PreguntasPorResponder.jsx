@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, Typography, useTheme, useMediaQuery } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
+import { pedirRespondidas, refrescarRespondidas } from '../helpers/preguntasRespondidas';
 import useSound from 'use-sound';
 import notificacion from '../assets/notification-begin.mp3';
 import Container from '@mui/material/Container';
@@ -90,8 +91,8 @@ const TablaPreguntasPorResponder = () => {
             const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
             setPreguntasPorResponder(data);
             setNumNot(data.length);
-            const respuestas = await clienteAxios.get(`/obtener-preguntas/respondidas/${usuario._id}`);
-            setPreguntasRespondidas(respuestas.data);
+            const respondidas = await pedirRespondidas(usuario._id);
+            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
         } catch (error) {
             console.error(error);
         }
