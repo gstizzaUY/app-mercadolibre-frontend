@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
 import { pedirNombresCategorias } from '../helpers/categorias';
+import { agregarProductos, PRODUCTOS_POR_PAGINA } from '../helpers/productos';
 import PlanGuard from '../components/PlanGuard';
 import {
     Box,
@@ -57,7 +58,6 @@ import InventoryIcon from '@mui/icons-material/Inventory';
 import { styled, alpha } from '@mui/material/styles';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import AddIcon from '@mui/icons-material/Add';
 
 import BulkImportDialog from '../helpers/BulkImportDialog.jsx';
 import { Upload } from '@mui/icons-material';
@@ -182,7 +182,6 @@ const MostrarProductsDocsV2 = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [refreshing, setRefreshing] = useState(false);
-    const [filteredProducts, setFilteredProducts] = useState([]);
 
     // Estados para el sistema multinivel
     const [activeTab, setActiveTab] = useState(0); // 0: Productos, 1: Categorías, 2: Global, 3: Post-Venta
@@ -207,7 +206,7 @@ const MostrarProductsDocsV2 = () => {
 
     const [bulkImportOpen, setBulkImportOpen] = useState(false);
     const [productStats, setProductStats] = useState(null); // Estadísticas de carga de productos
-    const [loadingMore, setLoadingMore] = useState(false); // Estado para cargar más productos
+    const [cargaPausada, setCargaPausada] = useState(false); // Falló la carga automática; se reintenta a mano
     const [hasMoreProducts, setHasMoreProducts] = useState(false); // Hay más productos?
     const [totalScanned, setTotalScanned] = useState(0); // Total de productos escaneados
     const [isLoadingBackground, setIsLoadingBackground] = useState(false); // ✅ Cargando en background
@@ -216,11 +215,14 @@ const MostrarProductsDocsV2 = () => {
     const [lastUpdated, setLastUpdated] = useState(null); // ✅ Fecha de última actualización desde API
     const [cacheInfo, setCacheInfo] = useState(null); // ✅ Información del caché (completeness, age, etc)
     const [initialLoadComplete, setInitialLoadComplete] = useState(false); // ✅ Evita que loadMoreInBackground se ejecute antes de la carga inicial
-    const [fetchingMissing, setFetchingMissing] = useState(false); // ✅ Indica si se están obteniendo productos faltantes en background
+    const docsPorProducto = useRef({}); // Documentos por item_id, para no volver a pedirlos en cada página
+    const cargaActual = useRef(0); // Descarta páginas de una carga anterior a un reinicio
+    const turnoCategorias = useRef(0); // Descarta respuestas de categorías que quedaron viejas
     const [fetchError, setFetchError] = useState(null); // Error al cargar productos
 
     // Cargar categorías 
     const loadCategories = async (productsToUse = null) => {
+        const turno = ++turnoCategorias.current;
         try {
             setLoadingCategories(true);
             setCategoryError(null);
@@ -332,6 +334,7 @@ const MostrarProductsDocsV2 = () => {
             // PASO 3: NUEVO - Obtener nombres reales de categorías desde MercadoLibre
             const categoryIds = Array.from(uniqueCategoryIds);
             const enhancedCategoryMap = { ...categoryMap, ...(await pedirNombresCategorias(categoryIds)) };
+            if (turno !== turnoCategorias.current) return;
 
             // PASO 4: ORDENAR CATEGORÍAS ALFABÉTICAMENTE POR NOMBRE
             if (hasCategories) {
@@ -376,7 +379,6 @@ const MostrarProductsDocsV2 = () => {
             try {
                 // ✅ IMPORTANTE: Limpiar estados ANTES de cargar para evitar race conditions
                 setProducts([]);
-                setFilteredProducts([]);
                 setInitialLoadComplete(false);
                 setLoading(true);
                 const token = localStorage.getItem('token');
@@ -399,15 +401,8 @@ const MostrarProductsDocsV2 = () => {
                         setCacheInfo({
                             cached: productsData.cached || 0,
                             total: productsData.totalScanned || 0,
-                            completeness: productsData.cacheCompleteness || 0,
-                            ageMinutes: productsData.cacheAgeMinutes || 0,
-                            missing: productsData.missingProducts || 0
+                            completeness: productsData.cacheCompleteness || 0
                         });
-                        
-                        // Detectar si se están obteniendo productos faltantes
-                        if (productsData.fetchingMissing) {
-                            setFetchingMissing(true);
-                        }
                     }
                 } else {
                     setLoadingFromCache(false);
@@ -452,6 +447,8 @@ const MostrarProductsDocsV2 = () => {
                     // No bloqueamos la carga de productos si fallan los documentos
                 }
 
+                docsPorProducto.current = docsByProduct;
+
                 // ✅ OPTIMIZACIÓN: Asociar documentos más eficientemente
                 const productsWithDocs = (productsData.products || []).map(product => ({
                     ...product,
@@ -469,7 +466,6 @@ const MostrarProductsDocsV2 = () => {
 
 
                 setProducts(sortedProducts);
-                setFilteredProducts(sortedProducts);
                 setInitialLoadComplete(true); // ✅ Marcar carga inicial como completa
                 
                 // ✅ Cargar categorías DESPUÉS de tener productos (evita petición duplicada)
@@ -487,152 +483,43 @@ const MostrarProductsDocsV2 = () => {
         }
     }, [usuario._id, usuario.mercadolibre?.user?.user_id]);
 
-    // ✅ NUEVA FUNCIÓN: Cargar más productos en background automáticamente
-    const loadMoreInBackground = async () => {
-        if (loadingMore || isLoadingBackground || !hasMoreProducts || loading || !initialLoadComplete) {
-            return; // ✅ No cargar si la carga inicial no ha terminado
-        }
-
+    // Trae la página siguiente. Los documentos ya se pidieron en la carga inicial.
+    const cargarMasProductos = async () => {
+        const carga = cargaActual.current;
         try {
             setIsLoadingBackground(true);
-            const token = localStorage.getItem('token');
-            const currentOffset = products.length;
-            
-
-            const { data: moreProductsData } = await clienteAxios.get(
-                `/products/${usuario._id}?limit=100&offset=${currentOffset}`,
-                { headers: { 'Authorization': `Bearer ${token}` } }
+            setCargaPausada(false);
+            const { data } = await clienteAxios.get(
+                `/products/${usuario._id}?limit=${PRODUCTOS_POR_PAGINA}&offset=${productsLoaded}`,
+                { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
             );
+            if (carga !== cargaActual.current) return;
 
-            if (moreProductsData.products?.length > 0) {
-                // Obtener documentos para los nuevos productos
-                const sellerId = usuario.mercadolibre?.user?.user_id;
-                const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                // Asociar documentos a nuevos productos
-                const newProductsWithDocs = moreProductsData.products.map(product => {
-                    const productDocs = (documentsData || []).filter(doc =>
-                        doc.item_id === product.id && (doc.level === 'product' || !doc.level)
-                    );
-                    return {
-                        ...product,
-                        documents: productDocs,
-                        document_count: productDocs.length
-                    };
-                });
-
-                // Agregar a la lista existente
-                const updatedProducts = [...products, ...newProductsWithDocs];
-                
-                // ✅ Ordenar todos los productos por prioridad de status (activos primero)
-                const statusPriority = {
-                    'active': 1,
-                    'paused': 2,
-                    'under_review': 3,
-                    'closed': 4,
-                    'inactive': 5
-                };
-                
-                const sortedProducts = updatedProducts.sort((a, b) => {
-                    const priorityA = statusPriority[a.status] || 999;
-                    const priorityB = statusPriority[b.status] || 999;
-                    return priorityA - priorityB;
-                });
-                
-                setProducts(sortedProducts);
-                
-                setFilteredProducts(updatedProducts);
-                
-                // Actualizar estado de paginación
-                setHasMoreProducts(moreProductsData.hasMore || false);
-                setProductsLoaded(updatedProducts.length);
-                
-            } else {
-                setHasMoreProducts(false);
-            }
+            setProducts(previos => agregarProductos(previos, data.products, docsPorProducto.current));
+            setProductsLoaded(data.loaded ?? productsLoaded + (data.products?.length || 0));
+            setHasMoreProducts(Boolean(data.hasMore));
         } catch (error) {
-            console.error('Error al auto-cargar productos:', error);
-            // No mostrar alert para no molestar, solo detener
-            setHasMoreProducts(false);
+            console.error('Error al cargar más productos:', error);
+            if (carga === cargaActual.current) setCargaPausada(true);
         } finally {
             setIsLoadingBackground(false);
         }
     };
 
-    // ✅ Auto-cargar productos en background cuando haya más disponibles
+    // Cargar el resto de a una página; la tabla se puede usar mientras tanto
     useEffect(() => {
-        if (hasMoreProducts && !loading && !loadingMore && !isLoadingBackground && initialLoadComplete) {
-            // Esperar 2 segundos antes de cargar el siguiente lote
-            const timer = setTimeout(() => {
-                loadMoreInBackground();
-            }, 2000);
-
+        if (hasMoreProducts && !loading && !isLoadingBackground && !cargaPausada && initialLoadComplete) {
+            const timer = setTimeout(cargarMasProductos, 300);
             return () => clearTimeout(timer);
         }
-    }, [hasMoreProducts, loading, loadingMore, isLoadingBackground, products.length, initialLoadComplete]);
+    }, [hasMoreProducts, loading, isLoadingBackground, cargaPausada, productsLoaded, initialLoadComplete]);
 
-    // ✅ NUEVA FUNCIÓN: Cargar más productos
-    const handleLoadMore = async () => {
-        try {
-            setLoadingMore(true);
-            const token = localStorage.getItem('token');
-            
-            // Calcular offset basado en productos ya cargados
-            const currentOffset = products.length;
-            
-
-            // Cargar siguientes 100 productos
-            const { data: moreProductsData } = await clienteAxios.get(
-                `/products/${usuario._id}?limit=100&offset=${currentOffset}`,
-                { headers: { 'Authorization': `Bearer ${token}` } }
-            );
-
-
-            // Obtener documentos para los nuevos productos
-            const sellerId = usuario.mercadolibre?.user?.user_id;
-            const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-
-            // Asociar documentos a nuevos productos
-            const newProductsWithDocs = (moreProductsData.products || []).map(product => {
-                const productDocs = (documentsData || []).filter(doc =>
-                    doc.item_id === product.id && (doc.level === 'product' || !doc.level)
-                );
-                return {
-                    ...product,
-                    documents: productDocs,
-                    document_count: productDocs.length
-                };
-            });
-
-            // Agregar a la lista existente y ordenar por status
-            const updatedProducts = [...products, ...newProductsWithDocs];
-            
-            // ✅ Ordenar todos los productos por prioridad de status (activos primero)
-            const statusPriority = { 'active': 1, 'paused': 2, 'under_review': 3, 'closed': 4, 'inactive': 5 };
-            const sortedProducts = updatedProducts.sort((a, b) => {
-                const priorityA = statusPriority[a.status] || 999;
-                const priorityB = statusPriority[b.status] || 999;
-                return priorityA - priorityB;
-            });
-            
-            setProducts(sortedProducts);
-            setFilteredProducts(sortedProducts);
-            
-            // Actualizar estado de paginación
-            setHasMoreProducts(moreProductsData.hasMore || false);
-            setProductsLoaded(updatedProducts.length);
-            
-        } catch (error) {
-            console.error('Error al cargar más productos:', error);
-            alert(`Error al cargar más productos: ${error.response?.data?.message || error.message}`);
-        } finally {
-            setLoadingMore(false);
-        }
-    };
+    // Con la lista completa, rehacer las categorías (la primera vez se armaron con la primera página)
+    const faltabanProductos = useRef(false);
+    useEffect(() => {
+        if (faltabanProductos.current && !hasMoreProducts && initialLoadComplete) loadCategories(products);
+        faltabanProductos.current = hasMoreProducts;
+    }, [hasMoreProducts, initialLoadComplete]);
 
     useEffect(() => {
         if (activeTab === 1) {
@@ -1255,8 +1142,9 @@ const MostrarProductsDocsV2 = () => {
         try {
             setRefreshing(true);
             setInitialLoadComplete(false); // ✅ Resetear bandera antes de refresh
+            cargaActual.current++;
+            setCargaPausada(false);
             setProducts([]);
-            setFilteredProducts([]);
             
             const token = localStorage.getItem('token');
             
@@ -1272,7 +1160,7 @@ const MostrarProductsDocsV2 = () => {
             }
             
             // ✅ Actualizar info de paginación
-            setHasMoreProducts(false); // Refresh trae TODO
+            setHasMoreProducts(Boolean(refreshData.hasMore)); // El resto se carga por páginas
             setTotalScanned(refreshData.totalScanned || refreshData.total);
             setProductsLoaded(refreshData.products?.length || 0);
             
@@ -1307,6 +1195,8 @@ const MostrarProductsDocsV2 = () => {
                 // No bloqueamos la actualización si fallan los documentos
             }
 
+            docsPorProducto.current = docsByProduct;
+
             // Asociar documentos a productos
             const productsWithDocs = (refreshData.products || []).map(product => ({
                 ...product,
@@ -1323,13 +1213,14 @@ const MostrarProductsDocsV2 = () => {
             });
 
             setProducts(sortedProducts);
-            setFilteredProducts(sortedProducts);
             setInitialLoadComplete(true); // ✅ Marcar carga completa después de refresh
             
             // ✅ Cargar categorías
             loadCategories(sortedProducts);
             
-            alert(`✅ Actualización completa: ${sortedProducts.length} productos cargados de ${refreshData.totalScanned || sortedProducts.length} totales`);
+            alert(refreshData.hasMore
+                ? `✅ Lista actualizada: ${refreshData.totalScanned} productos. El resto se está cargando; podés seguir trabajando.`
+                : `✅ Actualización completa: ${sortedProducts.length} productos cargados`);
         } catch (error) {
             console.error('Error al actualizar productos:', error);
             alert('Error al actualizar productos: ' + (error.response?.data?.message || error.message));
@@ -1345,8 +1236,9 @@ const MostrarProductsDocsV2 = () => {
             try {
                 setLoading(true);
                 setInitialLoadComplete(false); // ✅ Resetear bandera
+                cargaActual.current++;
+                setCargaPausada(false);
                 setProducts([]); // ✅ Limpiar productos antes de recargar
-                setFilteredProducts([]);
                 const token = localStorage.getItem('token');
 
                 // ✅ Obtener solo primeros 100 productos (evita timeout)
@@ -1363,6 +1255,13 @@ const MostrarProductsDocsV2 = () => {
                 const sellerId = usuario.mercadolibre?.user?.user_id;
                 const { data: documentsData } = await clienteAxios.get(`/v2/documents/seller/${sellerId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                docsPorProducto.current = {};
+                (documentsData || []).forEach(doc => {
+                    if (doc.item_id && (doc.level === 'product' || !doc.level)) {
+                        (docsPorProducto.current[doc.item_id] ||= []).push(doc);
+                    }
                 });
 
                 // Asociar documentos a productos
@@ -1386,7 +1285,6 @@ const MostrarProductsDocsV2 = () => {
                 });
 
                 setProducts(sortedProducts);
-                setFilteredProducts(sortedProducts);
                 setInitialLoadComplete(true); // ✅ Marcar carga completa
                 
                 // ✅ Cargar categorías después
@@ -2032,19 +1930,14 @@ const MostrarProductsDocsV2 = () => {
                 {/* Panel de productos */}
                 {activeTab === 0 && (
                     <>
-                        {/* ✅ Botón Cargar Más */}
-                        {hasMoreProducts && !isLoadingBackground && (
-                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
-                                <Button
-                                    variant="outlined"
-                                    color="secondary"
-                                    onClick={handleLoadMore}
-                                    disabled={loadingMore}
-                                    startIcon={loadingMore ? <CircularProgress size={20} /> : <AddIcon />}
-                                >
-                                    Acelerar carga
-                                </Button>
-                            </Box>
+                        {hasMoreProducts && cargaPausada && (
+                            <Alert
+                                severity="warning"
+                                sx={{ mb: 2 }}
+                                action={<Button color="inherit" size="small" onClick={cargarMasProductos}>Reintentar</Button>}
+                            >
+                                Se cargaron {products.length} de {totalScanned} productos y la carga se interrumpió. El buscador solo encuentra los ya cargados.
+                            </Alert>
                         )}
 
                         {/* ✅ Información de última actualización */}
@@ -2061,35 +1954,7 @@ const MostrarProductsDocsV2 = () => {
                                     })}
                                     {loadingFromCache && cacheInfo && (
                                         <span> • Caché: {cacheInfo.cached} de {cacheInfo.total} productos ({cacheInfo.completeness}%)
-                        {fetchingMissing && cacheInfo.missing > 0 && (
-                            <span style={{ color: theme.palette.warning.main }}> • 🔄 Obteniendo {cacheInfo.missing} faltantes en background...</span>
-                        )}
                         </span>
-                                    )}
-                                </Typography>
-                            </Alert>
-                        )}
-
-                        {/* ✅ Alerta si el caché está incompleto */}
-                        {!loading && cacheInfo && cacheInfo.completeness < 100 && !isLoadingBackground && (
-                            <Alert severity={fetchingMissing ? "info" : "warning"} sx={{ mb: 2 }}>
-                                <Typography variant="body2" fontWeight="bold">
-                                    {fetchingMissing ? '🔄 Actualizando caché' : '⚠️ Caché incompleto'}
-                                </Typography>
-                                <Typography variant="caption">
-                                    {fetchingMissing ? (
-                                        <>
-                                            Se están obteniendo {cacheInfo.missing || (cacheInfo.total - cacheInfo.cached)} productos faltantes en segundo plano. 
-                                            Ya tienes {cacheInfo.cached} de {cacheInfo.total} productos disponibles ({cacheInfo.completeness}%).
-                                            <br />
-                                            <strong>Puedes trabajar normalmente mientras se completa la actualización.</strong>
-                                        </>
-                                    ) : (
-                                        <>
-                                            Solo {cacheInfo.cached} de {cacheInfo.total} productos están en caché ({cacheInfo.completeness}%). 
-                                            Los productos restantes se cargarán automáticamente en segundo plano.
-                                            {cacheInfo.cached < 1000 && ' Este proceso puede tomar varios minutos.'}
-                                        </>
                                     )}
                                 </Typography>
                             </Alert>
@@ -2111,29 +1976,19 @@ const MostrarProductsDocsV2 = () => {
                             </Alert>
                         )}
 
-                        {/* Alerta informativa cuando está cargando en background */}
-                        {isLoadingBackground && (
+                        {hasMoreProducts && !loading && !cargaPausada && (
                             <Alert severity="info" sx={{ mb: 2 }}>
                                 <Typography variant="body2">
-                                    ⌛ <strong>Carga en progreso:</strong> Se están cargando más productos automáticamente (priorizando activos). 
-                                    Puedes trabajar con la tabla mientras se completa ({products.length}/{totalScanned}).
+                                    ⌛ <strong>Carga en progreso:</strong> Ya hay {products.length} de {totalScanned} productos.
+                                    Podés trabajar con la tabla; el buscador encuentra los ya cargados.
                                 </Typography>
                             </Alert>
                         )}
 
-                        {/* Alerta informativa cuando hay más productos por cargar */}
-                        {hasMoreProducts && !loading && !isLoadingBackground && (
-                            <Alert severity="info" sx={{ mb: 2 }}>
-                                <Typography variant="body2">
-                                    📦 <strong>Carga automática:</strong> Se cargaron los primeros {products.length} productos de {totalScanned} totales. 
-                                    {' '}Los demás se están cargando automáticamente en segundo plano. Puedes usar la tabla mientras tanto.
-                                </Typography>
-                            </Alert>
-                        )}
 
                         <MaterialReactTable
                             columns={columns}
-                            data={filteredProducts}
+                            data={products}
                             localization={{
                                 ...MRT_Localization_ES,
                                 noRecordsToDisplay: 'Cargando datos, por favor espere',
@@ -2225,7 +2080,7 @@ const MostrarProductsDocsV2 = () => {
                             />
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
                             <Typography variant="caption" color="textSecondary">
-                                {filteredProducts.length} productos visibles de {products.length} cargados
+                                {products.length} productos visibles de {products.length} cargados
                                 {totalScanned > products.length && ` (total: ${totalScanned})`}
                                 {' | '}Activos: {products.filter(p => p.status === 'active').length}
                                 {' | '}Pausados: {products.filter(p => p.status === 'paused').length}
@@ -2512,7 +2367,7 @@ const MostrarProductsDocsV2 = () => {
                             </Typography>
                             <MaterialReactTable
                                 columns={columns}
-                                data={filteredProducts}
+                                data={products}
                                 localization={{
                                     ...MRT_Localization_ES,
                                     noRecordsToDisplay: 'Cargando datos, por favor espere',
@@ -2594,7 +2449,7 @@ const MostrarProductsDocsV2 = () => {
                             />
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
                                 <Typography variant="caption" color="textSecondary">
-                                    {filteredProducts.length} productos visibles de {products.length} cargados
+                                    {products.length} productos visibles de {products.length} cargados
                                     {totalScanned > products.length && ` (total: ${totalScanned})`}
                                 </Typography>
                                 {isLoadingBackground && (
