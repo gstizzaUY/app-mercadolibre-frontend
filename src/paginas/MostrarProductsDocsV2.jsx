@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
+import { pedirNombresCategorias } from '../helpers/categorias';
 import PlanGuard from '../components/PlanGuard';
 import {
     Box,
@@ -330,25 +331,7 @@ const MostrarProductsDocsV2 = () => {
 
             // PASO 3: NUEVO - Obtener nombres reales de categorías desde MercadoLibre
             const categoryIds = Array.from(uniqueCategoryIds);
-            const enhancedCategoryMap = { ...categoryMap };
-
-            // Obtener nombres reales de las categorías desde MercadoLibre
-            await Promise.all(categoryIds.map(async (categoryId) => {
-                try {
-                    const { data } = await clienteAxios.get(`/v2/documents/proxy/categories/${categoryId}`, {
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        params: { seller_id: sellerId }
-                    });
-
-                    if (data && data.name) {
-                        // Usar el display_name si está disponible, o crear uno personalizado
-                        enhancedCategoryMap[categoryId] = data.display_name || `${data.name} - ${categoryId}`;
-                    }
-                } catch (error) {
-                    console.warn(`No se pudo obtener el nombre de la categoría ${categoryId}:`, error.message);
-                    // Mantener el nombre original si hay error
-                }
-            }));
+            const enhancedCategoryMap = { ...categoryMap, ...(await pedirNombresCategorias(categoryIds)) };
 
             // PASO 4: ORDENAR CATEGORÍAS ALFABÉTICAMENTE POR NOMBRE
             if (hasCategories) {

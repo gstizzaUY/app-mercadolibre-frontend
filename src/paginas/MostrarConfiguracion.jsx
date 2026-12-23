@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
+import { pedirNombresCategorias } from '../helpers/categorias';
 import Paper from '@mui/material/Paper';
 import FormGroup from '@mui/material/FormGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -916,32 +917,9 @@ const MostrarConfiguracion = () => {
             );
             const rawCategories = data || [];
 
-            const token = localStorage.getItem('token');
-            const sellerId = usuario.mercadolibre.user.user_id;
-
-            // Resolver nombres reales desde ML para cada categoria
-            const resolvedCategories = await Promise.all(
-                rawCategories.map(async (cat) => {
-                    try {
-                        const { data: mlData } = await clienteAxios.get(
-                            `/v2/documents/proxy/categories/${cat.category_id}`,
-                            {
-                                headers: { 'Authorization': `Bearer ${token}` },
-                                params: { seller_id: sellerId }
-                            }
-                        );
-                        if (mlData && mlData.name) {
-                            return {
-                                ...cat,
-                                name: mlData.display_name || mlData.name
-                            };
-                        }
-                    } catch (e) {
-                        // Mantener el ID como nombre si falla
-                    }
-                    return cat;
-                })
-            );
+            // Resolver nombres reales desde ML; si falta alguno queda el ID
+            const nombres = await pedirNombresCategorias(rawCategories.map((cat) => cat.category_id));
+            const resolvedCategories = rawCategories.map((cat) => ({ ...cat, name: nombres[cat.category_id] || cat.name }));
 
             // Ordenar alfabeticamente por nombre
             resolvedCategories.sort((a, b) =>
