@@ -213,14 +213,13 @@ function DashboardContent() {
   const cargarDatosIniciales = async () => {
     if (usuario && usuario._id) {
       try {
-        // Cargar preguntas por responder
-        const preguntasPorResponderRes = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
+        const [preguntasPorResponderRes, respondidas] = await Promise.all([
+          clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
+          pedirRespondidas(usuario._id),
+        ]);
         setPreguntasPorResponder(preguntasPorResponderRes.data);
         setNumNot(preguntasPorResponderRes.data.length);
         prevNumNotRef.current = preguntasPorResponderRes.data.length;
-
-        // Cargar preguntas respondidas
-        const respondidas = await pedirRespondidas(usuario._id);
         setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
       } catch (error) {
         console.error('Error cargando datos iniciales:', error);

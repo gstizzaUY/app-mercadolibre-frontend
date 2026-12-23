@@ -1,7 +1,6 @@
 import { useState, useEffect, createContext } from "react";
 import PropTypes from 'prop-types';
 import clienteAxios from "../config/axios";
-import { pedirRespondidas, refrescarRespondidas } from '../helpers/preguntasRespondidas';
 
 /**
  * Contexto para manejar el estado del usuario autenticado
@@ -115,23 +114,7 @@ const UsuarioProvider = ({ children }) => {
                 setLoading(false);
             }
 
-            // Cargar preguntas en segundo plano (paralelo, no bloquea el dashboard)
-            if (userData?._id) {
-                try {
-                    const [preguntasResponder, respuestas] = await Promise.all([
-                        clienteAxios.get(`/obtener-preguntas/por-responder/${userData._id}`),
-                        pedirRespondidas(userData._id)
-                    ]);
-                    setPreguntasPorResponder(preguntasResponder.data || []);
-                    setNumNot(preguntasResponder.data?.length || 0);
-                    setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respuestas));
-                } catch (error) {
-                    console.error('Error al cargar preguntas:', error);
-                    setPreguntasPorResponder([]);
-                    setPreguntasRespondidas([]);
-                    setNumNot(0);
-                }
-            }
+            // Las preguntas las carga el Dashboard, que envuelve a todas las páginas con sesión
         };
         
         obtenerUsuario();

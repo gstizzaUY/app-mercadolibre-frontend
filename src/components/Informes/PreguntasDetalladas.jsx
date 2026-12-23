@@ -1,30 +1,78 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useUsuario from '../../hooks/useUsuario';
-import clienteAxios from '../../config/axios';
-import { Box, Button, Container, Typography, useTheme, useMediaQuery } from '@mui/material';
+import { pedirPreguntasPeriodo } from '../../helpers/informePreguntas';
+import { Alert, Box, Button, Container, TextField, ToggleButton, ToggleButtonGroup, Typography, useTheme, useMediaQuery } from '@mui/material';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 
+const hoy = () => dayjs().format('YYYY-MM-DD');
+const haceDias = (dias) => dayjs().subtract(dias, 'day').format('YYYY-MM-DD');
+const INICIO_HISTORIAL = '2020-01-01';
+
 const PreguntasDetalladas = () => {
     const { usuario } = useUsuario();
+    const sellerId = usuario.mercadolibre.user.user_id;
     const [preguntas, setPreguntas] = useState([]);
+    const [estado, setEstado] = useState('cargando'); // 'cargando' | 'completo' | 'detenido' | 'error'
+    const [dias, setDias] = useState(30); // null: fechas elegidas a mano
+    const [desde, setDesde] = useState(haceDias(30));
+    const [hasta, setHasta] = useState(hoy());
+    const periodo = useRef(null); // El que se está mostrando; los campos pueden cambiar sin haber buscado
+    const carga = useRef(0); // Al cambiar, la carga anterior se abandona
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    useEffect(() => {
-        const obtenerPreguntas = async () => {
-            try {
-                const response = await clienteAxios.get('/informes/preguntas-detalladas/' + usuario.mercadolibre.user.user_id);
-                setPreguntas(response.data);
-            } catch (error) {
-                console.error(error);
-            }
+    const cargar = async (previas) => {
+        const turno = ++carga.current;
+        const vigente = () => turno === carga.current;
+        setEstado('cargando');
+        setPreguntas(previas);
+        try {
+            await pedirPreguntasPeriodo(sellerId, periodo.current, previas, (acumuladas) => {
+                if (vigente()) setPreguntas(acumuladas);
+                return vigente();
+            });
+            if (vigente()) setEstado('completo');
+        } catch (error) {
+            console.error('Error al cargar las preguntas:', error);
+            if (vigente()) setEstado('error');
+        }
+    };
+
+    const buscar = (nuevoDesde, nuevoHasta) => {
+        periodo.current = {
+            desde: dayjs(nuevoDesde).startOf('day').toISOString(),
+            hasta: dayjs(nuevoHasta).endOf('day').toISOString(),
         };
-        obtenerPreguntas();
-    }, [usuario.mercadolibre.user.user_id]);
+        cargar([]);
+    };
+
+    const elegirPeriodo = (cantidad) => {
+        if (cantidad === null) return;
+        const inicio = cantidad ? haceDias(cantidad) : INICIO_HISTORIAL;
+        setDias(cantidad);
+        setDesde(inicio);
+        setHasta(hoy());
+        buscar(inicio, hoy());
+    };
+
+    const detener = () => {
+        carga.current++;
+        setEstado('detenido');
+    };
+
+    useEffect(() => {
+        elegirPeriodo(30);
+        return () => { carga.current++; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sellerId]);
+
+    const cargando = estado === 'cargando';
+    const incompleto = estado === 'detenido' || estado === 'error';
+    const fechasValidas = Boolean(desde && hasta && desde <= hasta);
 
     const columns = [
         {
@@ -196,10 +244,7 @@ const PreguntasDetalladas = () => {
     
         // Ajustar el ancho de las columnas al contenido
         const maxLengths = headers.map(header => {
-            return Math.max(
-                header.length,
-                ...flattenedData.map(item => (item[header] ? item[header].toString().length : 0))
-            );
+            return flattenedData.reduce((max, item) => Math.max(max, String(item[header] || '').length), header.length);
         });
     
         worksheet['!cols'] = maxLengths.map(length => ({ wch: length }));
@@ -226,11 +271,46 @@ const PreguntasDetalladas = () => {
                         Exportar preguntas
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                        Descargá el historial completo de preguntas en formato Excel. Seleccioná filas
-                        específicas o exportá todo el listado.
+                        Elegí el período y descargá las preguntas en formato Excel. Podés exportar todo el
+                        listado o solo las filas seleccionadas.
                     </Typography>
                 </Box>
             </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+                <ToggleButtonGroup
+                    size="small"
+                    exclusive
+                    value={dias}
+                    onChange={(_, valor) => elegirPeriodo(valor)}
+                    aria-label="Período"
+                >
+                    <ToggleButton value={7}>7 días</ToggleButton>
+                    <ToggleButton value={30}>30 días</ToggleButton>
+                    <ToggleButton value={90}>90 días</ToggleButton>
+                    <ToggleButton value={0}>Todo</ToggleButton>
+                </ToggleButtonGroup>
+                <TextField
+                    label="Desde" type="date" size="small" value={desde} InputLabelProps={{ shrink: true }}
+                    onChange={(e) => { setDesde(e.target.value); setDias(null); }}
+                />
+                <TextField
+                    label="Hasta" type="date" size="small" value={hasta} InputLabelProps={{ shrink: true }}
+                    onChange={(e) => { setHasta(e.target.value); setDias(null); }}
+                />
+                <Button variant="outlined" disabled={!fechasValidas} onClick={() => buscar(desde, hasta)}>
+                    Buscar
+                </Button>
+            </Box>
+            {cargando && (
+                <Alert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={detener}>Detener</Button>}>
+                    Cargando preguntas: {preguntas.length} hasta ahora. Los períodos largos pueden tardar varios minutos.
+                </Alert>
+            )}
+            {incompleto && (
+                <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => cargar(preguntas)}>Continuar</Button>}>
+                    {estado === 'error' ? 'La carga se interrumpió' : 'Detuviste la carga'}: hay {preguntas.length} preguntas, las más recientes del período. El Excel solo incluirá esas.
+                </Alert>
+            )}
             <MaterialReactTable
                 muiTablePaperProps={{
                     elevation: 0,
@@ -245,7 +325,7 @@ const PreguntasDetalladas = () => {
                 data={preguntas}
                 localization={{
                     ...MRT_Localization_ES,
-                    noRecordsToDisplay: 'Cargando datos, por favor espere',
+                    noRecordsToDisplay: cargando ? 'Cargando datos, por favor espere' : 'No hay preguntas en este período',
                 }}
                 globalFilterFn="contains"
                 muiTableContainerProps={{ sx: { maxHeight: 'calc(100vh - 300px)' } }}
@@ -258,6 +338,7 @@ const PreguntasDetalladas = () => {
                     <Box sx={{ display: 'flex', gap: '1rem', p: '0.5rem', flexWrap: 'wrap' }}>
                         <Button
                             color="primary"
+                            disabled={cargando || !preguntas.length}
                             onClick={() => handleExportToExcel(preguntas)}
                             startIcon={<FileDownloadIcon />}
                             variant="contained"
