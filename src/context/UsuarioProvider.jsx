@@ -39,11 +39,8 @@ const UsuarioProvider = ({ children }) => {
      */
     const [preguntasRespondidas, setPreguntasRespondidas] = useState([]);
     
-    /**
-     * Número de notificaciones pendientes (preguntas por responder)
-     * @type {[number, Function]}
-     */
-    const [numNot, setNumNot] = useState(0);
+    /** Preguntas por responder (badge). Se deriva de la lista para que nunca difieran */
+    const numNot = preguntasPorResponder.length;
 
     // AGREGAR: Estado para controlar el sonido globalmente
     const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('yobot_sound') === 'true');
@@ -70,7 +67,6 @@ const UsuarioProvider = ({ children }) => {
                 setUsuario({});
                 setPreguntasPorResponder([]);
                 setPreguntasRespondidas([]);
-                setNumNot(0);
                 setLoading(false);
                 return;
             }
@@ -130,7 +126,6 @@ const UsuarioProvider = ({ children }) => {
             preguntasRespondidas,
             setPreguntasRespondidas,
             numNot,
-            setNumNot,
             soundEnabled,
             setSoundEnabled,
             numPostVentaNot,

@@ -54,7 +54,6 @@ function makeContexto(overrides = {}) {
     preguntasRespondidas: [],
     setPreguntasRespondidas: vi.fn(),
     numNot: 0,
-    setNumNot: vi.fn(),
     ...overrides,
   };
 }
@@ -238,13 +237,11 @@ describe('PreguntasPreVenta', () => {
     const pregunta = makePregunta({ from: { id: 88, nickname: 'COMP_SEND' } });
     const setPreguntasPorResponder = vi.fn();
     const setPreguntasRespondidas = vi.fn();
-    const setNumNot = vi.fn();
 
     renderConContexto(makeContexto({
       preguntasPorResponder: [pregunta],
       setPreguntasPorResponder,
       setPreguntasRespondidas,
-      setNumNot,
     }));
 
     await waitFor(() => screen.getByRole('button', { name: /Enviar Respuesta/i }));
@@ -269,21 +266,18 @@ describe('PreguntasPreVenta', () => {
   });
 
   // ── 13. Tras envío exitoso se refresca la lista de preguntas ──────────────
-  test('después de enviar, llama a setPreguntasPorResponder con la lista actualizada', async () => {
+  test('después de enviar, mueve la pregunta a respondidas sin volver a pedir las listas', async () => {
     const pregunta = makePregunta({ from: { id: 99, nickname: 'COMP_REFRESH' } });
     const setPreguntasPorResponder = vi.fn();
     const setPreguntasRespondidas = vi.fn();
-    const setNumNot = vi.fn();
 
-    clienteAxios.get
-      .mockResolvedValueOnce({ data: [] })
-      .mockResolvedValueOnce({ data: [{ ...pregunta, status: 'ANSWERED', answer: { text: 'ok' } }] });
+    const respondida = { ...pregunta, status: 'ANSWERED', answer: { text: 'ok' } };
+    clienteAxios.post.mockResolvedValue({ data: respondida });
 
     renderConContexto(makeContexto({
       preguntasPorResponder: [pregunta],
       setPreguntasPorResponder,
       setPreguntasRespondidas,
-      setNumNot,
     }));
 
     await waitFor(() => screen.getByRole('button', { name: /Enviar Respuesta/i }));
@@ -294,9 +288,11 @@ describe('PreguntasPreVenta', () => {
     fireEvent.click(screen.getByRole('button', { name: /Enviar Respuesta/i }));
 
     await waitFor(() => {
-      expect(setPreguntasPorResponder).toHaveBeenCalledWith([]);
-      expect(setNumNot).toHaveBeenCalledWith(0);
+      expect(setPreguntasPorResponder).toHaveBeenCalled();
     });
+    expect(setPreguntasPorResponder.mock.calls[0][0]([pregunta])).toEqual([]);
+    expect(setPreguntasRespondidas.mock.calls[0][0]([])).toEqual([respondida]);
+    expect(clienteAxios.get).not.toHaveBeenCalled();
   });
 
   // ── 14. Una pregunta nueva en el contexto aparece en la lista ─────────────

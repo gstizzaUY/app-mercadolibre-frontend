@@ -36,8 +36,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EditIcon from '@mui/icons-material/Edit';
 import useUsuario from '../../hooks/useUsuario';
 import clienteAxios from '../../config/axios';
-import crearSocket from '../../config/socket';
-import { pedirRespondidas, refrescarRespondidas } from '../../helpers/preguntasRespondidas';
+import useAplicarRespondida from '../../hooks/useAplicarRespondida';
 import useCargarMasRespondidas from '../../hooks/useCargarMasRespondidas';
 import BotonCargarMas from '../../components/BotonCargarMas';
 
@@ -45,11 +44,10 @@ const PreguntasPreVenta = () => {
     const {
         usuario,
         preguntasPorResponder,
-        setPreguntasPorResponder,
-        preguntasRespondidas,
-        setPreguntasRespondidas,
-        setNumNot
+        preguntasRespondidas
     } = useUsuario();
+
+    const aplicarRespondida = useAplicarRespondida();
 
     const masRespondidas = useCargarMasRespondidas();
     const theme = useTheme();
@@ -64,50 +62,8 @@ const PreguntasPreVenta = () => {
     const [isSending, setIsSending] = useState(false);
     const [rightPanelOpen, setRightPanelOpen] = useState(true);
     const [editingMessage, setEditingMessage] = useState(null); // Mensaje que se edita desde el panel inferior
-    const refetchTimerRef = useRef(null);
 
-    // Refetch silencioso de preguntas (sin spinner): fuente de verdad vía REST,
-    // disparado por eventos de socket. No depende del payload del evento.
-    const refetchPreguntas = async () => {
-        if (!usuario?._id) return;
-        try {
-            const [resPorResponder, resRespondidas] = await Promise.all([
-                clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
-                pedirRespondidas(usuario._id)
-            ]);
-            setPreguntasPorResponder(resPorResponder.data || []);
-            setNumNot(resPorResponder.data?.length || 0);
-            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, resRespondidas));
-        } catch (error) {
-            console.error('Error al refrescar preguntas pre-venta:', error);
-        }
-    };
-
-    const scheduleRefetchPreguntas = () => {
-        // El backend emite 'preguntas' 2 veces por webhook: debounce para evitar doble GET masivo.
-        if (refetchTimerRef.current) clearTimeout(refetchTimerRef.current);
-        refetchTimerRef.current = setTimeout(() => {
-            refetchTimerRef.current = null;
-            refetchPreguntas();
-        }, 500);
-    };
-
-    // Socket propio de la página (red de seguridad además del socket global del Dashboard):
-    // ante 'preguntas'/'respuestas' hace refetch silencioso vía REST.
-    useEffect(() => {
-        if (!usuario?._id) return;
-        const socket = crearSocket(usuario._id);
-        socket.on('preguntas', scheduleRefetchPreguntas);
-        socket.on('respuestas', scheduleRefetchPreguntas);
-        return () => {
-            if (refetchTimerRef.current) {
-                clearTimeout(refetchTimerRef.current);
-                refetchTimerRef.current = null;
-            }
-            socket.disconnect();
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [usuario._id]);
+    // Las novedades llegan por el contexto: el socket del Dashboard lo actualiza y recupera lo perdido al reconectar
 
     // Agrupar preguntas por comprador y producto
     const groupedConversations = useMemo(() => {
@@ -308,7 +264,7 @@ const PreguntasPreVenta = () => {
                 ? (usuario.mercadolibre?.user?.nickname || 'Vendedor')
                 : `${usuario.appUsers[0].nombre} ${usuario.appUsers[0].apellido}`;
 
-            await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
+            const { data: respondida } = await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
                 _id: msgToSend._id,
                 id: msgToSend.id,
                 seller_id: msgToSend.seller_id,
@@ -316,15 +272,7 @@ const PreguntasPreVenta = () => {
                 appUser: appUser,
             });
 
-            // Refrescar preguntas
-            const [resPorResponder, resRespondidas] = await Promise.all([
-                clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
-                pedirRespondidas(usuario._id)
-            ]);
-
-            setPreguntasPorResponder(resPorResponder.data || []);
-            setNumNot(resPorResponder.data?.length || 0);
-            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, resRespondidas));
+            aplicarRespondida(respondida);
             
             setReplyText('');
             setEditingMessage(null);
@@ -345,7 +293,7 @@ const PreguntasPreVenta = () => {
                 ? (usuario.mercadolibre?.user?.nickname || 'Vendedor')
                 : `${usuario.appUsers[0].nombre} ${usuario.appUsers[0].apellido}`;
 
-            await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
+            const { data: respondida } = await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
                 _id: msg._id,
                 id: msg.id,
                 seller_id: msg.seller_id,
@@ -353,13 +301,7 @@ const PreguntasPreVenta = () => {
                 appUser: appUser,
             });
 
-            const [resPorResponder, resRespondidas] = await Promise.all([
-                clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`),
-                pedirRespondidas(usuario._id)
-            ]);
-            setPreguntasPorResponder(resPorResponder.data || []);
-            setNumNot(resPorResponder.data?.length || 0);
-            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, resRespondidas));
+            aplicarRespondida(respondida);
         } catch (error) {
             console.error('Error al enviar respuesta:', error);
             alert('Ocurrió un error al enviar la respuesta a MercadoLibre.');

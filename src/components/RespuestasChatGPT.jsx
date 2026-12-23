@@ -1,36 +1,17 @@
-import { useState, useEffect } from 'react';
 import useUsuario from '../hooks/useUsuario';
 import { MaterialReactTable } from 'material-react-table';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
 import { Box, Grid, Typography, Link, Button, useTheme, useMediaQuery } from '@mui/material';
 import Container from '@mui/material/Container';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
-import { pedirRespondidas, refrescarRespondidas } from '../helpers/preguntasRespondidas';
 import useCargarMasRespondidas from '../hooks/useCargarMasRespondidas';
 import BotonCargarMas from './BotonCargarMas';
 
 const RespuestasChatGPT = () => {
-    const { usuario, setUsuario } = useUsuario();
-    const { preguntasRespondidas, setPreguntasRespondidas } = useUsuario();
+    const { preguntasRespondidas } = useUsuario();
     const masRespondidas = useCargarMasRespondidas();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-    // 🔧 CARGAR DATOS INICIALES AL MONTAR EL COMPONENTE
-    useEffect(() => {
-        const cargarDatosIniciales = async () => {
-            if (usuario && usuario._id && preguntasRespondidas.length === 0) {
-                try {
-                    const respondidas = await pedirRespondidas(usuario._id);
-                    setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
-                } catch (error) {
-                    console.error('Error cargando preguntas respondidas:', error);
-                }
-            }
-        };
-
-        cargarDatosIniciales();
-    }, [usuario._id]); // Solo cargar al montar o cuando cambia el usuario
 
     const columns = [
         {

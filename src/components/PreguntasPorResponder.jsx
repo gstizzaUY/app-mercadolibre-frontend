@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, Link, TextField, Typography, useTheme, useMediaQuery } from '@mui/material';
 import useUsuario from '../hooks/useUsuario';
 import clienteAxios from '../config/axios';
-import { pedirRespondidas, refrescarRespondidas } from '../helpers/preguntasRespondidas';
-import useSound from 'use-sound';
-import notificacion from '../assets/notification-begin.mp3';
+import useAplicarRespondida from '../hooks/useAplicarRespondida';
 import Container from '@mui/material/Container';
 import EditNotificationsIcon from '@mui/icons-material/EditNotifications';
 import { MaterialReactTable } from 'material-react-table';
@@ -12,89 +10,31 @@ import { MRT_Localization_ES } from 'material-react-table/locales/es';
 // import { io } from 'socket.io-client';
 
 const TablaPreguntasPorResponder = () => {
-    const { usuario, setUsuario, preguntasPorResponder, setPreguntasPorResponder, preguntasRespondidas, setPreguntasRespondidas, numNot, setNumNot, soundEnabled, setSoundEnabled } = useUsuario();
+    const { usuario, preguntasPorResponder } = useUsuario();
     const [editarRespuesta, setEditarRespuesta] = useState('');
     const [open, setOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState(null);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const [playSound] = useSound(notificacion);
     // const socketRef = React.useRef(null);
     // const [soundEnabled, setSoundEnabled] = useState(false);
 
-    
-    // 🔧 CARGAR DATOS INICIALES AL MONTAR EL COMPONENTE
-    useEffect(() => {
-        const cargarDatosIniciales = async () => {
-            if (usuario && usuario._id && preguntasPorResponder.length === 0) {
-                try {
-                    const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
-                    setPreguntasPorResponder(data);
-                    setNumNot(data.length);
-                } catch (error) {
-                    console.error('Error cargando preguntas por responder:', error);
-                }
-            }
-        };
-
-        cargarDatosIniciales();
-    }, [usuario._id]); // Solo cargar al montar o cuando cambia el usuario
-
-    // useEffect(() => {
-    //     // Configurar socket
-    //     if (!socketRef.current) {
-    //         socketRef.current = io(import.meta.env.VITE_BACKEND_URL, {
-    //             transports: ["websocket"],
-    //             auth: { userId: usuario._id },
-    //         });
-
-    //         socketRef.current.on('preguntas', (preguntas) => {
-    //             const seller = usuario.mercadolibre.user.user_id;
-    //             const preguntasFiltradas = preguntas.filter(pregunta =>
-    //                 pregunta.seller_id === seller
-    //             );
-
-    //             if (preguntasFiltradas.length > 0) {
-    //                 setPreguntasPorResponder(preguntasFiltradas);
-    //                 setNumNot(preguntasFiltradas.length);
-    //                 if (soundEnabled) {
-    //                     playSound();
-    //                 }
-    //             }
-    //         });
-    //     }
-
-    //     return () => {
-    //         if (socketRef.current) {
-    //             socketRef.current.disconnect();
-    //             socketRef.current = null;
-    //         }
-    //     };
-    // }, [usuario._id, setPreguntasPorResponder, setNumNot, soundEnabled, playSound]);
+    const aplicarRespondida = useAplicarRespondida();
 
     const handleSaveRowEdits = async ({ }) => {
         handleClose();
         try {
-            const { data } = await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
+            const { data: respondida } = await clienteAxios.post('/enviar-respuesta-manual-ml/envio', {
                 _id: selectedRow._id,
                 id: selectedRow.id,
                 seller_id: selectedRow.seller_id,
                 respuestaEditada: editarRespuesta,
                 appUser: usuario.appUsers.length == 0 ? usuario.mercadolibre.user.nickname : usuario.appUsers[0].nombre + ' ' + usuario.appUsers[0].apellido,
             });
-        }
-        catch (error) {
-            console.error(error);
-        }
-        // Actualizar la tabla
-        try {
-            const { data } = await clienteAxios.get(`/obtener-preguntas/por-responder/${usuario._id}`);
-            setPreguntasPorResponder(data);
-            setNumNot(data.length);
-            const respondidas = await pedirRespondidas(usuario._id);
-            setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
+            aplicarRespondida(respondida);
         } catch (error) {
-            console.error(error);
+            console.error('Error al enviar respuesta:', error);
+            alert('Ocurrió un error al enviar la respuesta a MercadoLibre.');
         }
     };
 

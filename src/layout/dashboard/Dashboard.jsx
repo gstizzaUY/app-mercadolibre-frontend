@@ -161,7 +161,7 @@ function DashboardContent() {
   }, [usuario?._id]);
   const { setPreguntasPorResponder } = useUsuario();
   const { setPreguntasRespondidas } = useUsuario();
-  const { numNot, setNumNot } = useUsuario();
+  const { numNot } = useUsuario();
   const [playSound] = useSound(notificacion);
   const { soundEnabled, setSoundEnabled } = useUsuario();
   const { numPostVentaNot, setNumPostVentaNot } = useUsuario();
@@ -218,7 +218,6 @@ function DashboardContent() {
           pedirRespondidas(usuario._id),
         ]);
         setPreguntasPorResponder(preguntasPorResponderRes.data);
-        setNumNot(preguntasPorResponderRes.data.length);
         prevNumNotRef.current = preguntasPorResponderRes.data.length;
         setPreguntasRespondidas((actuales) => refrescarRespondidas(actuales, respondidas));
       } catch (error) {
@@ -265,12 +264,10 @@ function DashboardContent() {
       const seller = sellerIdRef.current;
       if (seller == null) return;
       const preguntasFiltradas = preguntas.filter(pregunta => String(pregunta.seller_id) === String(seller));
-      const nuevoNumNot = preguntasFiltradas.length;
       const preguntasRequierenHumano = preguntasFiltradas.filter(
         p => p.answer?.status !== 'pending_delayed_response'
       );
       const nuevoNumHumano = preguntasRequierenHumano.length;
-      setNumNot(nuevoNumNot);
       setPreguntasPorResponder(preguntasFiltradas);
       if (soundEnabledRef.current && nuevoNumHumano > prevNumNotRef.current) {
         playSound();

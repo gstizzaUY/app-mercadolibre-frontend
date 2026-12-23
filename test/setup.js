@@ -54,12 +54,13 @@ vi.mock('use-sound', () => ({
 }));
 
 // ─── socket.io-client mock ──────────────────────────────────────────────────
-vi.mock('socket.io-client', () => ({
-  default: () => ({
+vi.mock('socket.io-client', () => {
+  const io = () => ({
     on: vi.fn(),
     off: vi.fn(),
     emit: vi.fn(),
     disconnect: vi.fn(),
     connected: false,
-  }),
-}));
+  });
+  return { default: io, io };
+});
